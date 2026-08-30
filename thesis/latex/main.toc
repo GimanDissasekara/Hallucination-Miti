@@ -1,0 +1,206 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Declaration}{i}{chapter*.1}%
+\contentsline {chapter}{Dedication}{ii}{chapter*.2}%
+\contentsline {chapter}{Acknowledgement}{iii}{chapter*.3}%
+\contentsline {chapter}{Abstract}{iv}{chapter*.4}%
+\contentsline {chapter}{List of Figures}{xii}{chapter*.4}%
+\contentsline {chapter}{List of Tables}{xiii}{chapter*.4}%
+\contentsline {chapter}{List of Abbreviations}{xv}{chapter*.5}%
+\contentsline {chapter}{List of Appendices}{xvii}{chapter*.6}%
+\contentsline {chapter}{\numberline {1}Introduction}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introduction}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objectives}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Problem in Brief}{2}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Background and Motivation}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Novel Approach to Mitigating Geometric Hallucinations in Generated 3D Assets}{4}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Resource Requirements}{5}{section.1.6}%
+\contentsline {subsection}{\numberline {1.6.1}Hardware Requirements}{5}{subsection.1.6.1}%
+\contentsline {subsection}{\numberline {1.6.2}Software Requirements}{7}{subsection.1.6.2}%
+\contentsline {subsection}{\numberline {1.6.3}Data Requirements}{7}{subsection.1.6.3}%
+\contentsline {section}{\numberline {1.7}Structure of the Thesis}{8}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Summary}{8}{section.1.8}%
+\contentsline {chapter}{\numberline {2}Geometric Hallucination in Generative 3D Content}{10}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Introduction}{10}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Two Meanings of Three Dimensional Hallucination}{11}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Chronological Review of Prior Work}{11}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Early Development of Generative 3D Assets}{11}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Recent Developments and Persistent Failure Modes}{12}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Issues and Research Challenges}{13}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Comparative Analysis of Existing Methods}{14}{section.2.4}%
+\contentsline {section}{\numberline {2.5}The Closest Prior Work, Hallo3D, at the Level of Mechanism}{15}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Strengths and Limitations of Current Approaches}{17}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Summary of Issues}{18}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Research Gap}{18}{section.2.8}%
+\contentsline {subsection}{\numberline {2.8.1}Definition of the Research Gap}{18}{subsection.2.8.1}%
+\contentsline {section}{\numberline {2.9}Summary}{19}{section.2.9}%
+\contentsline {chapter}{\numberline {3}Spectral and Topological Foundations for Mesh Quality Assessment}{20}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduction}{20}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Overview of Existing Theory}{20}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Score Distillation and Its Geometric Blindness}{20}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Spectral Graph Theory}{21}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Algebraic Topology}{22}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Graph Neural Networks}{23}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Self Distillation as Bounded Refinement}{23}{subsection.3.2.5}%
+\contentsline {section}{\numberline {3.3}Positioning within the Artificial Intelligence Body of Knowledge}{24}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Terminology and the Sense in Which This Work Is Adversarial}{24}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Revisiting the Research Gap in Technological Terms}{25}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}The Absence of a Geometric Energy Term}{25}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}The Absence of Spatially Localized Signals}{25}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}The Information Capacity of the Feedback Channel}{25}{subsection.3.5.3}%
+\contentsline {subsection}{\numberline {3.5.4}Topology Is Unreachable by Vertex Motion}{26}{subsection.3.5.4}%
+\contentsline {section}{\numberline {3.6}Rationale for the Proposed Framework}{27}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Characteristics of the Proposed Framework}{28}{section.3.7}%
+\contentsline {section}{\numberline {3.8}Strengths and Limitations of the Underlying Technology}{29}{section.3.8}%
+\contentsline {subsection}{\numberline {3.8.1}Strengths}{29}{subsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.8.2}Limitations}{30}{subsection.3.8.2}%
+\contentsline {section}{\numberline {3.9}Bridging the Research Gap with the Proposed Framework}{31}{section.3.9}%
+\contentsline {section}{\numberline {3.10}Summary}{32}{section.3.10}%
+\contentsline {chapter}{\numberline {4}A Novel Approach to Geometrically Grounded Hallucination Correction}{34}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Introduction}{34}{section.4.1}%
+\contentsline {section}{\numberline {4.2}The Proposed Framework, Adversarial Geometric Distillation}{34}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Formal Statement of the Correction Operator}{35}{subsection.4.2.1}%
+\contentsline {section}{\numberline {4.3}Hypothesis and Its Inspiration}{35}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Statement of the Hypothesis}{35}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Inspiration}{36}{subsection.4.3.2}%
+\contentsline {section}{\numberline {4.4}Inputs and Outputs of the Framework}{37}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Inputs}{37}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Outputs}{37}{subsection.4.4.2}%
+\contentsline {section}{\numberline {4.5}Process Workflow of the Framework}{38}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Stage 1, Topology Repair}{38}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Stage 2, Multi View Rendering}{39}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Stage 3, Detection}{39}{subsection.4.5.3}%
+\contentsline {subsection}{\numberline {4.5.4}Stage 4, Geometric Grounding}{40}{subsection.4.5.4}%
+\contentsline {subsection}{\numberline {4.5.5}Stage 5, Refinement}{41}{subsection.4.5.5}%
+\contentsline {subsection}{\numberline {4.5.6}Stage 6, Scoring and the Geometry Preservation Guard}{41}{subsection.4.5.6}%
+\contentsline {section}{\numberline {4.6}Technologies Identified}{42}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Features of the Proposed Framework}{43}{section.4.7}%
+\contentsline {section}{\numberline {4.8}Target Users and Use Scenarios}{44}{section.4.8}%
+\contentsline {section}{\numberline {4.9}How the Process Addresses the Technological Gap}{44}{section.4.9}%
+\contentsline {section}{\numberline {4.10}Summary}{45}{section.4.10}%
+\contentsline {chapter}{\numberline {5}Analysis and Design}{47}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Introduction}{47}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Architectural Drivers}{47}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Rationale for the Design of the Framework}{48}{section.5.3}%
+\contentsline {section}{\numberline {5.4}Top Level Architecture}{49}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Presentation Layer}{50}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Orchestration Layer}{50}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Generation Layer}{50}{subsection.5.4.3}%
+\contentsline {subsection}{\numberline {5.4.4}Correction Layer}{51}{subsection.5.4.4}%
+\contentsline {subsection}{\numberline {5.4.5}Analysis Layer}{51}{subsection.5.4.5}%
+\contentsline {section}{\numberline {5.5}Module Decomposition}{51}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}The Critic and the Discriminator Are Distinct}{52}{subsection.5.5.1}%
+\contentsline {subsection}{\numberline {5.5.2}Two Renderers, Deliberately}{52}{subsection.5.5.2}%
+\contentsline {section}{\numberline {5.6}Data Flow and Interaction Design}{53}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}The Generation Quality Gate}{53}{subsection.5.6.1}%
+\contentsline {subsection}{\numberline {5.6.2}Interfaces and Substitution Points}{54}{subsection.5.6.2}%
+\contentsline {section}{\numberline {5.7}Process and Deployment Architecture}{55}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Positioning the Extended Contribution}{55}{section.5.8}%
+\contentsline {section}{\numberline {5.9}Summary}{56}{section.5.9}%
+\contentsline {chapter}{\numberline {6}Implementation}{58}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Introduction}{58}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Overall Development Environment}{58}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Two Isolated Runtime Environments}{58}{subsection.6.2.1}%
+\contentsline {section}{\numberline {6.3}Hardware and Software Platforms}{59}{section.6.3}%
+\contentsline {section}{\numberline {6.4}Module wise Implementation}{59}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Mesh Ingestion and the Vertex Welding Requirement}{59}{subsection.6.4.1}%
+\contentsline {subsection}{\numberline {6.4.2}Discriminator}{60}{subsection.6.4.2}%
+\contentsline {subsection}{\numberline {6.4.3}Critic}{60}{subsection.6.4.3}%
+\contentsline {subsubsection}{Training the Learned Critic, and Its Ceiling}{61}{subsubsection*.31}%
+\contentsline {subsection}{\numberline {6.4.4}Multi View Renderer}{62}{subsection.6.4.4}%
+\contentsline {subsection}{\numberline {6.4.5}Detectors}{62}{subsection.6.4.5}%
+\contentsline {subsection}{\numberline {6.4.6}Topology Repair and Volumetric Re extraction}{63}{subsection.6.4.6}%
+\contentsline {subsection}{\numberline {6.4.7}Optimizers}{63}{subsection.6.4.7}%
+\contentsline {subsubsection}{Conditioning the Displacement Rather Than the Gradient}{64}{subsubsection*.32}%
+\contentsline {subsection}{\numberline {6.4.8}Differentiable Renderer}{64}{subsection.6.4.8}%
+\contentsline {subsection}{\numberline {6.4.9}The Geometry Preservation Guard}{65}{subsection.6.4.9}%
+\contentsline {subsection}{\numberline {6.4.10}Generation Quality Gate}{65}{subsection.6.4.10}%
+\contentsline {subsection}{\numberline {6.4.11}Web Application}{65}{subsection.6.4.11}%
+\contentsline {section}{\numberline {6.5}Algorithms and Pseudocode}{67}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}The Correction Loop}{67}{subsection.6.5.1}%
+\contentsline {subsection}{\numberline {6.5.2}Volumetric Re extraction}{69}{subsection.6.5.2}%
+\contentsline {subsection}{\numberline {6.5.3}Grounding}{70}{subsection.6.5.3}%
+\contentsline {section}{\numberline {6.6}Workflow Diagram}{71}{section.6.6}%
+\contentsline {section}{\numberline {6.7}Integration of Components}{73}{section.6.7}%
+\contentsline {section}{\numberline {6.8}Testing During Development}{73}{section.6.8}%
+\contentsline {section}{\numberline {6.9}Summary}{74}{section.6.9}%
+\contentsline {chapter}{\numberline {7}Evaluation}{75}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Introduction}{75}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Evaluation Strategy}{75}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}Two Traps This Design Avoids}{75}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Experimental Design}{76}{subsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.2.3}Participants}{76}{subsection.7.2.3}%
+\contentsline {section}{\numberline {7.3}Experimental Setup and Datasets}{77}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Ground Truth Corpus}{77}{subsection.7.3.1}%
+\contentsline {subsubsection}{Choice of Dataset}{77}{subsubsection*.37}%
+\contentsline {subsection}{\numberline {7.3.2}The Corruption Model}{77}{subsection.7.3.2}%
+\contentsline {subsection}{\numberline {7.3.3}Real Mesh Corpus}{78}{subsection.7.3.3}%
+\contentsline {section}{\numberline {7.4}Performance Metrics}{78}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Statistical Properties of the Distance Metrics}{79}{subsection.7.4.1}%
+\contentsline {section}{\numberline {7.5}Experiment A, Ground Truth Recovery}{79}{section.7.5}%
+\contentsline {subsection}{\numberline {7.5.1}Design}{79}{subsection.7.5.1}%
+\contentsline {subsection}{\numberline {7.5.2}Results}{80}{subsection.7.5.2}%
+\contentsline {subsection}{\numberline {7.5.3}Significance}{80}{subsection.7.5.3}%
+\contentsline {subsection}{\numberline {7.5.4}Interpretation}{80}{subsection.7.5.4}%
+\contentsline {subsection}{\numberline {7.5.5}Behaviour of the Preservation Guard}{82}{subsection.7.5.5}%
+\contentsline {section}{\numberline {7.6}Experiment B, Component Wise Ablation on Real Output}{83}{section.7.6}%
+\contentsline {subsection}{\numberline {7.6.1}Design}{83}{subsection.7.6.1}%
+\contentsline {subsection}{\numberline {7.6.2}Results}{84}{subsection.7.6.2}%
+\contentsline {subsection}{\numberline {7.6.3}Interpretation}{84}{subsection.7.6.3}%
+\contentsline {subsection}{\numberline {7.6.4}Baseline Conditions}{85}{subsection.7.6.4}%
+\contentsline {section}{\numberline {7.7}Experiment C, Cross Generator Defect Survey}{86}{section.7.7}%
+\contentsline {subsection}{\numberline {7.7.1}Motivation}{86}{subsection.7.7.1}%
+\contentsline {subsection}{\numberline {7.7.2}Results}{86}{subsection.7.7.2}%
+\contentsline {subsection}{\numberline {7.7.3}Interpretation}{86}{subsection.7.7.3}%
+\contentsline {section}{\numberline {7.8}Experiment D, Assessment of View Based Multimodal Detection}{88}{section.7.8}%
+\contentsline {subsection}{\numberline {7.8.1}Motivation and Design}{88}{subsection.7.8.1}%
+\contentsline {subsection}{\numberline {7.8.2}Results}{88}{subsection.7.8.2}%
+\contentsline {subsection}{\numberline {7.8.3}Interpretation}{88}{subsection.7.8.3}%
+\contentsline {subsection}{\numberline {7.8.4}The Deeper Reason, and Why It Justifies the Architecture}{89}{subsection.7.8.4}%
+\contentsline {section}{\numberline {7.9}Experiment E, Controlled Validation of Image Grounded Correction}{90}{section.7.9}%
+\contentsline {subsection}{\numberline {7.9.1}Motivation}{90}{subsection.7.9.1}%
+\contentsline {subsection}{\numberline {7.9.2}Design and Results}{90}{subsection.7.9.2}%
+\contentsline {subsection}{\numberline {7.9.3}Interpretation}{91}{subsection.7.9.3}%
+\contentsline {section}{\numberline {7.10}Qualitative Results}{91}{section.7.10}%
+\contentsline {subsection}{\numberline {7.10.1}A Case Where the Loop's Own Score Diverges from Topology}{91}{subsection.7.10.1}%
+\contentsline {subsection}{\numberline {7.10.2}The Precondition Finding}{92}{subsection.7.10.2}%
+\contentsline {section}{\numberline {7.11}Threats to Validity}{93}{section.7.11}%
+\contentsline {section}{\numberline {7.12}Summary}{94}{section.7.12}%
+\contentsline {chapter}{\numberline {8}Conclusion and Further Work}{96}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Introduction}{96}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Summary of Achievements}{96}{section.8.2}%
+\contentsline {section}{\numberline {8.3}Achievement of the Objectives}{98}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Objective 1, Critical Review of the Literature}{98}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Objective 2, Study of the Technology and Definition of the Gap}{98}{subsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.3.3}Objective 3, Design and Development of the Framework}{98}{subsection.8.3.3}%
+\contentsline {subsection}{\numberline {8.3.4}Objective 4, Evaluation of the Contribution}{99}{subsection.8.3.4}%
+\contentsline {section}{\numberline {8.4}Limitations}{99}{section.8.4}%
+\contentsline {section}{\numberline {8.5}Problems Encountered}{100}{section.8.5}%
+\contentsline {subsection}{\numberline {8.5.1}Silent Failures Were the Costliest Class}{100}{subsection.8.5.1}%
+\contentsline {subsection}{\numberline {8.5.2}Hardware Constraints as Engineering Problems}{101}{subsection.8.5.2}%
+\contentsline {subsection}{\numberline {8.5.3}A Numerical Pathology in the Cotangent Laplacian}{101}{subsection.8.5.3}%
+\contentsline {subsection}{\numberline {8.5.4}An Instructive Surprise About the Generator}{101}{subsection.8.5.4}%
+\contentsline {section}{\numberline {8.6}Further Work}{102}{section.8.6}%
+\contentsline {section}{\numberline {8.7}Summary}{103}{section.8.7}%
+\contentsline {chapter}{\numberline {A}Commands for Reproducing the Reported Results}{110}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Experiment A, Ground Truth Recovery}{110}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Experiment B, Component Wise Ablation}{111}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Experiment C, Cross Generator Defect Survey}{111}{section.A.3}%
+\contentsline {section}{\numberline {A.4}Single Mesh Correction}{111}{section.A.4}%
+\contentsline {section}{\numberline {A.5}Interactive Application}{111}{section.A.5}%
+\contentsline {chapter}{\numberline {B}Reference Implementations of Key Functions}{112}{appendix.B}%
+\contentsline {section}{\numberline {B.1}Topological Invariants}{112}{section.B.1}%
+\contentsline {section}{\numberline {B.2}Discriminator Composite Score}{113}{section.B.2}%
+\contentsline {section}{\numberline {B.3}Per Vertex Critic Features}{113}{section.B.3}%
+\contentsline {section}{\numberline {B.4}Grounding: Projection with a Visibility Test}{114}{section.B.4}%
+\contentsline {section}{\numberline {B.5}Ground Truth Corruption and Error Measurement}{115}{section.B.5}%
+\contentsline {section}{\numberline {B.6}The Geometry Preservation Guard}{116}{section.B.6}%
+\contentsline {chapter}{\numberline {C}Per Mesh Ground Truth Recovery Results}{117}{appendix.C}%
+\contentsline {chapter}{\numberline {D}Extended Implementation Detail and Configuration Defaults}{120}{appendix.D}%
+\contentsline {chapter}{\numberline {E}User Guide for the Interactive Web Application}{122}{appendix.E}%
+\contentsline {section}{\numberline {E.1}Purpose}{122}{section.E.1}%
+\contentsline {section}{\numberline {E.2}Operation}{122}{section.E.2}%
+\contentsline {section}{\numberline {E.3}Interpreting the Output}{123}{section.E.3}%
+\contentsline {chapter}{\numberline {F}Plan of Action}{124}{appendix.F}%
+\contentsline {section}{\numberline {F.1}Phased Plan and Outcome}{124}{section.F.1}%
+\contentsline {section}{\numberline {F.2}Deviations from the Original Plan}{125}{section.F.2}%
+\contentsline {section}{\numberline {F.3}Risk Management}{125}{section.F.3}%

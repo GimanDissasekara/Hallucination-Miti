@@ -1,0 +1,105 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Implementation}{58}{chapter.6}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{ch:implementation}{{6}{58}{Implementation}{chapter.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Introduction}{58}{section.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Overall Development Environment}{58}{section.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2.1}Two Isolated Runtime Environments}{58}{subsection.6.2.1}\protected@file@percent }
+\citation{jun2023shape}
+\citation{liu2023llava}
+\citation{liu2019softras}
+\@writefile{toc}{\contentsline {section}{\numberline {6.3}Hardware and Software Platforms}{59}{section.6.3}\protected@file@percent }
+\newlabel{sec:impl-platform}{{6.3}{59}{Hardware and Software Platforms}{section.6.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.1}{\ignorespaces Implementation adaptations forced by the available hardware}}{59}{table.caption.29}\protected@file@percent }
+\newlabel{tab:impl-adaptations}{{6.1}{59}{Implementation adaptations forced by the available hardware}{table.caption.29}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.4}Module wise Implementation}{59}{section.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.1}Mesh Ingestion and the Vertex Welding Requirement}{59}{subsection.6.4.1}\protected@file@percent }
+\newlabel{sec:impl-ingestion}{{6.4.1}{59}{Mesh Ingestion and the Vertex Welding Requirement}{subsection.6.4.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6.2}{\ignorespaces Effect of unmerged texture seam vertices on observed connectivity}}{60}{table.caption.30}\protected@file@percent }
+\newlabel{tab:uvseam}{{6.2}{60}{Effect of unmerged texture seam vertices on observed connectivity}{table.caption.30}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.2}Discriminator}{60}{subsection.6.4.2}\protected@file@percent }
+\newlabel{sec:impl-discriminator}{{6.4.2}{60}{Discriminator}{subsection.6.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.3}Critic}{60}{subsection.6.4.3}\protected@file@percent }
+\newlabel{sec:impl-critic}{{6.4.3}{60}{Critic}{subsection.6.4.3}{}}
+\citation{kipf2017gcn}
+\citation{wu2015modelnet}
+\newlabel{eq:gcn-critic}{{6.1}{61}{Critic}{equation.6.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Training the Learned Critic, and Its Ceiling}{61}{subsubsection*.31}\protected@file@percent }
+\newlabel{eq:critic-loss}{{6.2}{61}{Training the Learned Critic, and Its Ceiling}{equation.6.2}{}}
+\citation{radford2021clip}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.4}Multi View Renderer}{62}{subsection.6.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.5}Detectors}{62}{subsection.6.4.5}\protected@file@percent }
+\citation{lorensen1987marching}
+\citation{desbrun1999implicit}
+\citation{rombach2022latentdiffusion}
+\citation{liu2023zero123}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.6}Topology Repair and Volumetric Re extraction}{63}{subsection.6.4.6}\protected@file@percent }
+\newlabel{sec:impl-repair}{{6.4.6}{63}{Topology Repair and Volumetric Re extraction}{subsection.6.4.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.7}Optimizers}{63}{subsection.6.4.7}\protected@file@percent }
+\citation{liu2019softras}
+\@writefile{toc}{\contentsline {subsubsection}{Conditioning the Displacement Rather Than the Gradient}{64}{subsubsection*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.8}Differentiable Renderer}{64}{subsection.6.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.9}The Geometry Preservation Guard}{65}{subsection.6.4.9}\protected@file@percent }
+\newlabel{sec:impl-guard}{{6.4.9}{65}{The Geometry Preservation Guard}{subsection.6.4.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.10}Generation Quality Gate}{65}{subsection.6.4.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4.11}Web Application}{65}{subsection.6.4.11}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces The interactive web application during a correction run: the generation panel, live stage progress and the before/after mesh comparison.}}{66}{figure.caption.33}\protected@file@percent }
+\newlabel{fig:fig_6_1_application}{{6.1}{66}{The interactive web application during a correction run: the generation panel, live stage progress and the before/after mesh comparison}{figure.caption.33}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces The interactive web application during a correction run, continued: the hallucination score and topology defect breakdowns, and the saved run library.}}{67}{figure.caption.34}\protected@file@percent }
+\newlabel{fig:fig_6_1_application_b}{{6.2}{67}{The interactive web application during a correction run, continued: the hallucination score and topology defect breakdowns, and the saved run library}{figure.caption.34}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.5}Algorithms and Pseudocode}{67}{section.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5.1}The Correction Loop}{67}{subsection.6.5.1}\protected@file@percent }
+\newlabel{alg:loop}{{6.1}{67}{The Correction Loop}{agdalgorithm.6.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5.2}Volumetric Re extraction}{69}{subsection.6.5.2}\protected@file@percent }
+\newlabel{alg:voxel}{{6.2}{69}{Volumetric Re extraction}{agdalgorithm.6.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5.3}Grounding}{70}{subsection.6.5.3}\protected@file@percent }
+\newlabel{alg:ground}{{6.3}{70}{Grounding}{agdalgorithm.6.3}{}}
+\newlabel{eq:projection}{{6.3}{70}{Grounding}{equation.6.3}{}}
+\newlabel{eq:visibility}{{6.4}{70}{Grounding}{equation.6.4}{}}
+\newlabel{eq:bias-fusion}{{6.5}{71}{Grounding}{equation.6.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.6}Workflow Diagram}{71}{section.6.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.3}{\ignorespaces Implemented pipeline workflow, from photograph to audited corrected mesh.}}{72}{figure.caption.35}\protected@file@percent }
+\newlabel{fig:fig_6_2_workflow}{{6.3}{72}{Implemented pipeline workflow, from photograph to audited corrected mesh}{figure.caption.35}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.7}Integration of Components}{73}{section.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6.8}Testing During Development}{73}{section.6.8}\protected@file@percent }
+\newlabel{sec:impl-testing}{{6.8}{73}{Testing During Development}{section.6.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.9}Summary}{74}{section.6.9}\protected@file@percent }
+\@setckpt{chapters/06_implementation}{
+\setcounter{page}{75}
+\setcounter{equation}{5}
+\setcounter{enumi}{4}
+\setcounter{enumii}{0}
+\setcounter{enumiii}{0}
+\setcounter{enumiv}{0}
+\setcounter{footnote}{0}
+\setcounter{mpfootnote}{0}
+\setcounter{part}{0}
+\setcounter{chapter}{6}
+\setcounter{section}{9}
+\setcounter{subsection}{0}
+\setcounter{subsubsection}{0}
+\setcounter{paragraph}{0}
+\setcounter{subparagraph}{0}
+\setcounter{figure}{3}
+\setcounter{table}{2}
+\setcounter{parentequation}{0}
+\setcounter{proposition}{0}
+\setcounter{corollary}{0}
+\setcounter{LT@tables}{2}
+\setcounter{LT@chunks}{2}
+\setcounter{float@type}{8}
+\setcounter{r@tfl@t}{0}
+\setcounter{caption@flags}{2}
+\setcounter{continuedfloat}{0}
+\setcounter{lstnumber}{20}
+\setcounter{lofdepth}{1}
+\setcounter{lotdepth}{1}
+\setcounter{section@level}{0}
+\setcounter{Item}{26}
+\setcounter{Hfootnote}{0}
+\setcounter{bookmark@seq@number}{122}
+\setcounter{agdalgorithm}{3}
+\setcounter{lstlisting}{0}
+}

@@ -1,0 +1,26 @@
+====================================================================
+  GT-RECOVERY BENCHMARK  —  N = 67 meshes
+====================================================================
+  Errors are to ground truth (lower = better), in normalised units
+  (fraction of bounding-box diagonal).
+
+  metric                 corrupted  repair(surf)  voxel(plain)  repair(voxel)
+  ---------------------------------------------------------------------------
+  Chamfer↓                  0.0394        0.0299        0.0255         0.0245
+  HD95↓                     0.0803        0.0632        0.0292         0.0293
+  NormalConsist↑            0.8120        0.8505        0.8724         0.9050
+  AngErr(deg)↓             19.5154       16.1053       15.6544        12.1507
+  components↓               8.0448        2.0000        1.5224         1.2985
+  |genus|↓               5918.0299      148.8881      380.6940        22.6045
+  watertight↑               0.0000        0.0000        0.9104         0.7015
+
+  voxel repair vs corrupted (Chamfer-to-GT):
+     median Δ=+0.0134 (+35.8%)  Wilcoxon W=4.0  p=0.0000  effect(rbc)=+1.00  (sig.)
+  voxel repair vs surface repair (Chamfer-to-GT):
+     median Δ=+0.0005 (+1.9%)  Wilcoxon W=594.0  p=0.0007  effect(rbc)=+0.48  (sig.)
+  FULL voxel repair vs PLAIN marching cubes (Chamfer-to-GT):
+     median Δ=-0.0000 (-0.0%)  Wilcoxon W=1072.0  p=0.6756  effect(rbc)=+0.06  (n.s.)
+
+  Watertight after FULL voxel repair : 47/67 meshes
+  Watertight after PLAIN marching cubes: 61/67 meshes
+  Mean |genus|  full=22.60  plain=380.69

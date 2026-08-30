@@ -1,0 +1,636 @@
+%============================== CHAPTER 3 =====================================
+\chapter{Spectral and Topological Foundations for Mesh Quality Assessment}
+\label{ch:technology}
+
+\section{Introduction}
+
+Chapter~\ref{ch:literature} established that geometric hallucinations remain an
+unresolved limitation of generative 3D systems, and identified the research gap as
+the absence of a closed loop framework capable of translating hallucination
+detection into direct, spatially grounded geometric correction on an
+already generated mesh.
+
+This chapter presents the technological foundations on which such a framework can
+be built. It examines four bodies of knowledge, namely score based generative
+modeling, spectral graph theory, algebraic topology, and graph neural networks,
+justifying the selection of each, positioning them within the
+artificial intelligence body of knowledge, and setting out both their theoretical
+guarantees and their limitations. It then revisits the research gap in
+technological terms and establishes the basis for the conceptual design presented
+in Chapter~\ref{ch:approach}.
+
+\section{Overview of Existing Theory}
+
+\subsection{Score Distillation and Its Geometric Blindness}
+
+Score Distillation Sampling, introduced by DreamFusion \cite{poole2023dreamfusion},
+frames 3D generation as a variational optimization problem in which the gradient
+of a diffusion model's score function is used to update the parameters $\theta$ of
+a differentiable 3D representation. The SDS gradient takes the form
+\begin{equation}
+\nabla_\theta \mathcal{L}_{\mathrm{SDS}} =
+\mathbb{E}_{t,\epsilon}\!\left[
+w(t)\bigl(\hat{\epsilon}_\phi(x_t; y, t) - \epsilon\bigr)
+\frac{\partial x}{\partial \theta}
+\right],
+\label{eq:sds}
+\end{equation}
+where $\hat{\epsilon}_\phi$ is the noise predicted by a pre trained 2D diffusion
+model \cite{ho2020ddpm, rombach2022latentdiffusion} conditioned on prompt $y$,
+$x_t$ is a noised rendering of the current 3D representation, and $w(t)$ is a
+noise schedule weighting. Classifier free guidance \cite{ho2022cfg} is normally
+applied to strengthen the conditioning signal.
+
+Equation~\ref{eq:sds} is elegant but geometrically unconstrained. Every term
+originates in a model trained on 2D image distributions, and no term encodes a 3D
+topological or structural constraint. ProlificDreamer \cite{wang2023prolificdreamer}
+extended SDS to Variational Score Distillation, modeling the 3D scene as a
+distribution rather than a point estimate; Score Jacobian Chaining
+\cite{wang2023sjc} derived a related formulation by chaining the score through the
+rendering Jacobian. Both inherit the same fundamental limitation. Neither the
+score function nor the variational objective operates on a 3D geometric
+representation.
+
+The consequence, stated precisely, is that
+$\mathcal{L}_{\mathrm{SDS}}$ contains no term that penalizes $g > 0$, $\beta_0 >
+1$, non manifold edges, or spectral irregularity. The optimizer is free to
+converge to configurations that maximize 2D image likelihood while violating every
+principle of geometric regularity.
+
+\subsection{Spectral Graph Theory}
+\label{sec:spectral-theory}
+
+Spectral graph theory \cite{chung1997spectral} provides the foundation for
+quantifying mesh structure through the algebraic properties of the graph
+Laplacian. For a mesh represented as a graph $G = (V, E)$ with $n$ vertices, the
+combinatorial Laplacian is
+\begin{equation}
+\mathbf{L} = \mathbf{D} - \mathbf{A},
+\label{eq:laplacian}
+\end{equation}
+where $\mathbf{D}$ is the diagonal degree matrix, $D_{ii} = \deg(v_i)$, and
+$\mathbf{A}$ is the binary adjacency matrix. The eigenvalue spectrum of
+$\mathbf{L}$ encodes the intrinsic connectivity and geometric regularity of the
+mesh in a form invariant to isometric deformation.
+
+The smallest eigenvalue is always $\lambda_1 = 0$, corresponding to the constant
+eigenvector. The second smallest eigenvalue $\lambda_2$, the Fiedler
+value or algebraic connectivity \cite{fiedler1973algebraic}, is strictly
+positive if and only if the graph is connected, and its magnitude measures the
+robustness of that connectivity. A small Fiedler value indicates a narrow
+bottleneck or bridge between two densely connected subgraphs, while zero indicates
+full disconnection into separate components. This makes $\lambda_2$ a direct,
+continuous measure of exactly the defect that floating fragments produce.
+
+The variance of the eigenvalue spectrum,
+\begin{equation}
+\operatorname{Var}(\lambda) =
+\frac{\operatorname{trace}(\mathbf{L}^2)}{n} -
+\left(\frac{\operatorname{trace}(\mathbf{L})}{n}\right)^{\!2},
+\label{eq:eigenvariance}
+\end{equation}
+encodes the degree of irregularity in vertex connectivity. A uniform mesh such as
+a regularly triangulated sphere yields near zero variance, whereas a mesh with
+pathological protrusions, collapsed faces or extreme degree variation produces
+high variance.
+
+A practical property makes this affordable at mesh scale. The quantities in
+Equation~\ref{eq:eigenvariance} are computable from the trace identities
+\begin{equation}
+\operatorname{trace}(\mathbf{L}) = \sum_i \deg(v_i), \qquad
+\operatorname{trace}(\mathbf{L}^2) = \sum_i \Bigl( \deg(v_i)^2 + \deg(v_i) \Bigr),
+\label{eq:traces}
+\end{equation}
+which evaluate in $O(|V| + |E|)$ time using sparse operations, without any
+eigendecomposition. A full spectrum is therefore never required for the variance
+term, only for the Fiedler value, which is obtained by a sparse partial
+eigensolver.
+
+\subsection{Algebraic Topology}
+\label{sec:topology-theory}
+
+Algebraic topology extends spectral analysis with global structural invariants
+that are independent of the mesh's embedding in space. The Euler characteristic
+\begin{equation}
+\chi = V - E + F
+\label{eq:euler}
+\end{equation}
+is a topological invariant that, for a closed orientable surface, satisfies
+$\chi = 2 - 2g$, where $g$ is the genus, the number of topological handles.
+A genus-0 surface homeomorphic to a sphere has $\chi = 2$; a torus has
+$\chi = 0$ and $g = 1$.
+
+The Betti numbers $\beta_0$, $\beta_1$ and $\beta_2$ decompose the structure
+further, and each maps onto a distinct hallucination class as shown in
+Table~\ref{tab:betti}.
+
+\begin{table}[H]
+\centering
+\caption{Expected topological invariants for a well formed solid object, and the
+hallucination class that each deviation signals}
+\label{tab:betti}
+\begin{tabularx}{\textwidth}{|p{3.0cm}|p{1.4cm}|p{1.6cm}|Y|}
+\hline
+\textbf{Metric} & \textbf{Symbol} & \textbf{Expected} & \textbf{Deviation
+indicates} \\
+\hline
+Connected components & $\beta_0$ & $1$ & $\beta_0 > 1$, floating fragments \\
+\hline
+Handles / loops      & $\beta_1$ & $0$ & $\beta_1 > 0$, spurious tunnels and
+bridges \\
+\hline
+Enclosed voids       & $\beta_2$ & $1$ & $\beta_2 \neq 1$, interior shells or
+internal fragmentation \\
+\hline
+\end{tabularx}
+\end{table}
+
+The theoretical guarantee this provides is significant for the present
+application. Because these invariants characterize shape type rather than
+embedding, a hallucination score built on them is robust to variations in scale,
+orientation and surface detail. It is also the reason a purely geometric
+correction, moving vertices, cannot repair them, a point developed in
+Section~\ref{sec:topology-unreachable}.
+
+\subsection{Graph Neural Networks}
+\label{sec:gnn-theory}
+
+Graph Convolutional Networks \cite{kipf2017gcn} provide a principled mechanism for
+aggregating features from a vertex's neighborhood. The propagation rule is
+\begin{equation}
+\mathbf{H}^{(l+1)} = \sigma\!\left(
+\tilde{\mathbf{D}}^{-1/2}\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2}
+\mathbf{H}^{(l)}\mathbf{W}^{(l)}\right),
+\label{eq:gcn}
+\end{equation}
+where $\tilde{\mathbf{A}} = \mathbf{A} + \mathbf{I}$ is the adjacency matrix with
+self loops and $\tilde{\mathbf{D}}$ its degree matrix.
+
+The property that matters here is equivariance to graph isomorphism. The
+score assigned to a vertex depends on its geometric neighborhood, namely degree, edge
+lengths, local curvature and component membership, and not on its index or
+absolute position. A critic built this way therefore applies to meshes of
+arbitrary topology without alignment, registration, or per mesh retraining, which
+is a precondition for operating on unseen generator output.
+
+\subsection{Self Distillation as Bounded Refinement}
+
+In the context of mesh refinement, self distillation refers to an iterative
+procedure in which the original mesh serves simultaneously as the optimization
+anchor and as the reference for a smoothing loss. The anchor term
+\begin{equation}
+D = \sum_i \left\lVert \mathbf{v}_i - \mathbf{v}_i^{(0)} \right\rVert^2
+\label{eq:anchor}
+\end{equation}
+penalizes drift from the original geometry, while the Laplacian term
+\begin{equation}
+L_{\mathrm{geo}} = \sum_i \Bigl\lVert
+\mathbf{v}_i - \operatorname{mean}\bigl(\mathcal{N}(i)\bigr) \Bigr\rVert^2
+\label{eq:lapterm}
+\end{equation}
+promotes local regularity. The combined energy
+\begin{equation}
+E(\mathbf{x}) = \lambda\, L_{\mathrm{geo}} + (1 - \lambda)\, D,
+\qquad \lambda \in [0,1],
+\label{eq:combined-energy}
+\end{equation}
+provides a controllable tradeoff between smoothness and fidelity. This
+teacher student structure prevents the optimizer from drifting arbitrarily far
+from the original geometry while still permitting targeted correction of
+hallucinated regions through the per vertex weighting $w_i$.
+
+Two refinements of Equation~\ref{eq:lapterm} are relevant. The uniform Laplacian
+weights all neighbors equally and is therefore sensitive to irregular
+triangulation; the cotangent Laplacian \cite{desbrun1999implicit} weights
+edge $(i,j)$ by $\tfrac{1}{2}(\cot\alpha_{ij} + \cot\beta_{ij})$, where
+$\alpha_{ij}$ and $\beta_{ij}$ are the angles opposite the edge, and approximates
+the Laplace-Beltrami operator of the underlying surface far more faithfully.
+Taubin's $\lambda\mid\mu$ formulation \cite{taubin1995signal} additionally
+addresses the shrinkage that repeated Laplacian smoothing induces. Both are
+employed in the implementation described in Chapter~\ref{ch:implementation}.
+
+\section{Positioning within the Artificial Intelligence Body of Knowledge}
+\label{sec:positioning}
+
+The technologies above are drawn from four sub fields, and the framework proposed
+in this thesis sits at their intersection.
+
+Generative modeling contributes the problem and the failure mode.
+Diffusion models and their distillation into 3D define the class of artefact this
+work corrects, and the diffusion prior is additionally reused, as a frozen
+teacher, inside the correction loop.
+
+Geometric deep learning contributes the critic. Graph convolution
+\cite{kipf2017gcn} supplies a learned function on irregular mesh domains with the
+isomorphism equivariance property established in Section~\ref{sec:gnn-theory},
+which is what allows a per vertex anomaly score to generalize across meshes.
+
+Computational geometry and topology contribute the audit. Spectral graph
+theory and simplicial homology supply invariants that are computable, meaningful
+and independent of viewpoint, and therefore capable of detecting defects that
+no rendering exposes.
+
+Multimodal artificial intelligence contributes the detector that this
+work evaluates and, on the evidence of Section~\ref{sec:eval-vlm}, declines to
+place on the critical path. That negative result is itself a contribution to the
+positioning. It establishes empirically that for the dominant defect class,
+view based multimodal inspection is not a viable primary signal.
+
+The composition is the novelty. Individually, each technology is established; the
+contribution is a closed loop in which a learned geometric critic and a classical
+topological audit jointly drive a bounded, guarded correction of an
+already generated asset.
+
+\section{Terminology and the Sense in Which This Work Is Adversarial}
+\label{sec:terminology}
+
+Because the term appears in the title of this thesis, its use is defined
+precisely here.
+
+In the original formulation of Generative Adversarial Networks
+\cite{goodfellow2014gan}, a generator and a discriminator are trained jointly in a
+min-max game; the discriminator's gradient drives the generator toward the data
+distribution, and the two networks co adapt. Techniques for stabilizing that
+optimization are themselves a substantial literature \cite{salimans2016improved}.
+
+The AGD framework adopts the architecture of adversarial feedback but not
+its training procedure, and the difference is threefold. There is no min-max
+optimization. The critic is not trained
+against the refinement stage, and the refinement stage is not trained at all,
+being instead a deterministic optimizer over vertex positions. There is no
+generator in the loop. AGD acts after generation, and
+the generator's parameters are never updated, which is the property that lets it
+operate on closed commercial services. The learned critic, finally, is
+trained by regression, not by an
+adversarial objective. As described in Section~\ref{sec:impl-critic}, the graph
+convolutional critic is fitted to reproduce the heuristic critic's continuous
+per vertex score under a mean squared error loss.
+
+What is retained is the critic versus refinement feedback structure. An
+external evaluator scores the artefact, the refinement responds to that score, the
+evaluator re scores, and the cycle repeats until convergence or rejection. The
+term ``adversarial'' in this thesis denotes that structure and nothing more. The
+distinction is stated here rather than deferred because a reader who assumes
+GAN style training will misjudge both the contribution and the limitations of the
+learned critic.
+
+\section{Revisiting the Research Gap in Technological Terms}
+\label{sec:gap-technological}
+
+\subsection{The Absence of a Geometric Energy Term}
+
+The core theoretical deficiency of SDS based methods is that
+$\mathcal{L}_{\mathrm{SDS}}$ contains no geometric constraint. The gradient in
+Equation~\ref{eq:sds} is derived entirely from a diffusion model whose probability
+distribution is defined over pixel space, not over the space of valid 3D
+manifolds. This is not a limitation of any particular implementation; it is a
+structural consequence of the objective's domain.
+
+\subsection{The Absence of Spatially Localized Signals}
+
+Score space debiasing \cite{armandpour2023perpneg, wang2024taming} addresses mode
+collapse by modifying the gradient direction, but remains incapable of correcting
+geometric hallucinations because it operates upstream of any 3D representation. It
+reshapes the 2D gradient before it reaches the 3D optimizer, without ever
+examining the geometric state of the mesh being produced. View diversity in
+gradient space does not imply topological validity in mesh space.
+
+\subsection{The Information Capacity of the Feedback Channel}
+
+Hallo3D \cite{wang2024hallo3d} introduced a detection layer that inspects the
+representation after rendering, but communicates its findings through natural
+language. The mapping from a spatial hallucination to a text negative prompt is a
+many to one lossy compression. The coordinates, the specific vertices involved,
+and the topological characterization of the artefact are all discarded. A
+diffusion model re conditioned on such a prompt cannot recover that information,
+and the correction it applies is therefore diffuse rather than targeted.
+
+Stated in terms of channel capacity, a per vertex weight map carries $|V|$
+independent continuous values, for a typical generated mesh on the order of
+$10^5$, whereas a negative prompt carries a handful of discrete tokens drawn
+from a fixed defect vocabulary. The two are not comparable as spatial signals.
+
+\subsection{Topology Is Unreachable by Vertex Motion}
+\label{sec:topology-unreachable}
+
+A final technological constraint deserves separate statement, because it
+determines the architecture of Chapter~\ref{ch:approach}.
+
+\begin{proposition}[Topological invariance of vertex displacement]
+\label{prop:invariance}
+Let $M = (V, E, F)$ be a triangulated surface and let $M' = (V', E, F)$ be
+obtained from $M$ by any update to vertex positions that leaves the face set
+$F$, and hence the edge set $E$, unchanged. Then
+$\chi(M') = \chi(M)$, $g(M') = g(M)$, $\beta_0(M') = \beta_0(M)$, and
+$M'$ is watertight if and only if $M$ is.
+\end{proposition}
+
+\begin{proof}
+Let $\Phi_t$ be any continuous deformation of vertex positions, so that
+$\Phi_t$ alters only the embedding $\mathbf{v} \in \mathbb{R}^{3|V|}$ and leaves
+the simplicial complex $(V, E, F)$ unchanged. The counts $|V|$, $|E|$ and $|F|$
+are therefore invariant under $\Phi_t$. By Equation~\ref{eq:euler}, $\chi = |V| -
+|E| + |F|$ is consequently invariant, and hence so is the genus $g = (2 -
+\chi)/2$. The component count $\beta_0$ is the number of equivalence classes of
+the reachability relation on $(V, E)$ (Section~\ref{sec:eval-metrics} makes this
+precise as $\dim\ker(\mathbf{L})$); since $E$ is unchanged, the partition of $V$
+into components is unchanged, so $\beta_0(M') = \beta_0(M)$. Finally,
+watertightness is the predicate $\forall e \in E : \deg_F(e) = 2$, where
+$\deg_F(e)$ is the number of faces in $F$ incident to $e$; this predicate is a
+function of $(E, F)$ alone and is therefore unaffected by any change to
+$\mathbf{v}$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:invariance}
+Topological defects, namely spurious handles, floating components and
+non watertight shells, lie outside the reachable set of any purely gradient
+based optimizer over vertex positions, including score distillation, CLIP
+guidance and Laplacian smoothing. No learning rate, schedule or iteration
+budget changes this.
+\end{corollary}
+
+The consequence is unconditional. No optimizer over vertex positions,
+whether Laplacian, gradient descent, diffusion guided or otherwise, can remove a
+spurious handle, delete a floating fragment, or close a surface. Any framework
+that seeks to correct topological hallucinations must include a stage that edits
+the simplicial complex itself. This is why the AGD pipeline places a structural
+repair stage before geometric refinement rather than relying on refinement
+alone, and it is the formal reason that image space losses, including
+Hallo3D's, cannot address this defect class.
+
+\section{Rationale for the Proposed Framework}
+
+The rationale follows directly from the diagnosis above.
+
+Spectral graph theory is selected as the primary detection formalism
+because it captures mesh connectivity directly through the Laplacian spectrum,
+identifying disconnected components, spikes and structural irregularity without
+reference to any rendered view. Eigenvalue variance and the Fiedler value provide
+computationally efficient and geometrically meaningful indicators.
+
+Algebraic topology complements it, because spectral analysis alone does
+not describe global structure. The Euler characteristic, genus and Betti numbers
+detect macro level errors, such as multiple components and unwanted handles, that the
+spectrum characterizes only indirectly.
+
+A graph convolutional critic is included because spectral and topological
+metrics describe the mesh globally, while correction requires knowing
+where to act. The critic identifies the specific regions in which anomalous
+geometry occurs, producing the per vertex weight map that grounding requires.
+
+Self distillation governs the correction. The Laplacian term promotes
+regularity while the anchor term preserves original structure, so refinement is
+selective and bounded rather than global and destructive.
+
+Volumetric re extraction is included because of
+Section~\ref{sec:topology-unreachable}. Since vertex motion cannot alter topology,
+a mechanism that rebuilds the simplicial complex is a logical necessity, not an
+optimization. Marching cubes \cite{lorensen1987marching} over a repaired occupancy
+volume provides it.
+
+Figure~\ref{fig:fig_3_1_spectral_signature} illustrates the combined effect of the
+spectral and topological measures described above, contrasting the signatures of a
+clean mesh and a hallucinated one.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_3_1_spectral_signature}
+\caption{Spectral and topological signatures of clean versus hallucinated geometry.}
+\label{fig:fig_3_1_spectral_signature}
+\end{figure}
+
+\section{Characteristics of the Proposed Framework}
+
+The AGD framework is characterized by five properties.
+
+\begin{enumerate}[leftmargin=*]
+  \item Geometry completeness. Detection operates on the topological and
+  spectral properties of the mesh rather than solely on rendered views, so
+  structurally inconsistent regions are detected even when occluded or entirely
+  invisible.
+
+  \item Spatial precision. A vertex level weight map $w_i \in [w_{\min},
+  w_{\max}]$ concentrates refinement on anomalous regions while valid geometry
+  receives minimal modification.
+
+  \item Theoretical boundedness. The anchor term of
+  Equation~\ref{eq:anchor}, together with $\lambda \in [0,1]$ and a hard
+  per step displacement clamp, constrains refinement and prevents geometric
+  degeneration.
+
+  \item Signal complementarity. Global discriminator signals based on
+  topology and spectrum are combined with local per vertex critic scores,
+  enabling detection of both large scale structural errors and fine local
+  anomalies.
+
+  \item Scalability in view density. Fibonacci sphere sampling provides
+  approximately uniform coverage for any $N$, so detection improves smoothly with
+  the number of views rather than depending on a fixed canonical set.
+\end{enumerate}
+
+\section{Strengths and Limitations of the Underlying Technology}
+\label{sec:tech-limitations}
+
+Selecting spectral graph theory and algebraic topology as the foundation to
+extend is a decision that must be justified against the alternative that
+dominates the literature, namely inspecting rendered views. This section states
+what the chosen foundations do better than that alternative, and then what they
+cannot do at all.
+
+\subsection{Strengths}
+\label{sec:tech-strengths}
+
+These foundations possess four properties that no render based analysis can
+offer, and together they are the reason the framework is built on them.
+
+They are complete with respect to what is measured. A rendered view
+reports only the subset of the surface visible from one camera. The Euler
+characteristic, the Betti numbers and the Laplacian spectrum are computed from
+the full adjacency structure of the mesh, so every vertex and every edge
+contributes regardless of visibility. This distinction is not academic. An
+interior shell buried inside a closed surface casts no silhouette from any
+viewpoint and is therefore invisible to every view based method, including the
+one in the closest prior work \cite{wang2024hallo3d}; the same shell changes
+$\beta_0$ immediately and unambiguously. The evaluation in
+Section~\ref{sec:eval-gt} includes exactly this defect for that reason, and the
+survey of Section~\ref{sec:eval-generator-survey} establishes that the defect
+class with the weakest render signature, spurious handles, is also the most
+prevalent in real generator output.
+
+They are exact rather than estimated. Genus and component count are
+integers obtained by counting, not scores produced by a model that may itself be
+wrong. A detector that reports a mesh has three components is either correct or
+the mesh has been mis loaded; there is no confidence interval and no failure mode
+in which the measurement hallucinates. This matters for a system whose purpose is
+to detect hallucination, because a probabilistic detector introduces exactly the
+class of error it exists to remove. Section~\ref{sec:eval-vlm} measures a
+multimodal detector on this same task and finds it returns a constant value
+irrespective of mesh condition, which is the concrete form this risk takes.
+
+They are invariant to appearance. Texture, material, lighting and camera
+placement do not enter the computation. Two meshes of identical connectivity
+yield identical invariants whether one is untextured grey and the other
+photorealistically shaded. Render based analysis has the opposite property, and
+the practical consequence is visible in the generator survey, where the
+commercial service produces the more convincing images while carrying the higher
+median genus. Appearance invariant measurement is what makes that observation
+possible at all.
+
+They provide differentiable, spatially localized signal. The Laplacian is
+not merely a diagnostic. It defines an energy whose gradient is a per vertex
+quantity, so the same operator that detects irregularity also supplies the
+descent direction that reduces it, and does so at the exact vertices concerned.
+Detection and correction therefore share one mathematical object, which is what
+permits the closed loop of Chapter~\ref{ch:approach} without an intermediate
+translation step. A natural language description of a defect supports no
+equivalent operation.
+
+\subsection{Limitations}
+
+Intellectual honesty requires equally stating what these foundations cannot do.
+
+Topological invariants are insensitive to magnitude. A one voxel tunnel
+and a gaping hole both contribute $g = 1$. Genus counts defects; it does not
+measure their severity, so it must be paired with a surface metric.
+
+The genus formula of Equation~\ref{eq:euler} is exact only for a closed,
+orientable, connected surface. With $b$ boundary loops and $\beta_0 = C$
+components the general relation is $\chi = 2C - 2g_{\mathrm{true}} - b$, so the
+single shell formula $g = (2-\chi)/2$ actually returns $g_{\mathrm{true}} + b/2 +
+(C-1)$: every open boundary loop adds one half, and every additional component
+shifts the reading further. Two disjoint clean spheres, for instance, have
+$\chi = 4$ and therefore $g = -1$ under the single shell formula, even though
+neither sphere has a handle; negative genus in a log therefore means ``more than
+one closed component,'' not ``negative holes.'' This does not invalidate its
+use as a detection signal. It remains monotone in defect severity and collapses
+to exactly $0$ when, and only when, the surface becomes a single clean closed
+shell, which is precisely the property the quality gate and the guard need. It
+should be read as a \emph{topological defect index} rather than a certified
+handle count, a distinction Section~\ref{sec:eval-gt} relies on when reporting
+values in the thousands for heavily corrupted input.
+
+Spectral metrics are sensitive to tessellation. Two meshes of identical
+shape but different triangulation yield different spectra. This is why the
+evaluation in Chapter~\ref{ch:evaluation} treats topological measures as the
+method agnostic headline and reports spectral quantities as secondary.
+
+The cotangent Laplacian is numerically fragile. For a degenerate triangle
+with near zero area, the cotangent of the opposite angle diverges. Robust
+implementations must clamp; the consequences of not doing so are documented in
+Section~\ref{sec:problems-encountered}.
+
+Graph convolution requires supervision that does not naturally exist.
+There is no corpus of meshes with per vertex ground truth hallucination labels.
+The consequences of this for the learned critic, and the resulting ceiling on its
+performance, are analyzed in Section~\ref{sec:impl-critic} and
+Section~\ref{sec:limitations}.
+
+\section{Bridging the Research Gap with the Proposed Framework}
+
+The gap of Section~\ref{sec:gap-technological} has three components, and the
+framework addresses each with a specific mechanism.
+
+The absence of a geometric energy term is addressed by a composite
+discriminator that defines an energy $E_{\mathrm{disc}}$ as a weighted combination
+of six topological, spectral and face quality penalties, given in
+Table~\ref{tab:penalties}. Each penalty is a function of the mesh's adjacency
+structure and face geometry alone, making $E_{\mathrm{disc}}$ a geometric energy
+defined directly on the 3D representation rather than on any rendered view.
+Formally,
+\begin{equation}
+E_{\mathrm{disc}}(M) = \operatorname{clip}\!\left(
+  \sum_{k} \omega_k\, P_k(M),\; 0,\; 1\right),
+\label{eq:disc-score}
+\end{equation}
+with each penalty $P_k$ itself clipped to $[0,1]$ before weighting, so that
+$E_{\mathrm{disc}} \in [0,1]$ regardless of how severe the underlying defect is.
+This is the score against which the generation quality gate of
+Section~\ref{sec:quality-gate} is thresholded.
+
+\begin{table}[H]
+\centering
+\caption{Discriminator penalty components and their weights}
+\label{tab:penalties}
+\begin{tabularx}{\textwidth}{|p{4.0cm}|p{1.6cm}|p{1.4cm}|Y|}
+\hline
+\textbf{Penalty component} & \textbf{Symbol} & \textbf{Weight} &
+\textbf{Justification} \\
+\hline
+Connected components & $P_{\mathrm{cc}}$ & 20\% & Penalizes fragmented meshes \\
+\hline
+Genus & $P_{\mathrm{genus}}$ & 30\% & Weighted highest, since topological changes cannot
+be undone by smoothing \\
+\hline
+Eigenvalue variance & $P_{\mathrm{var}}$ & 15\% & Penalizes high frequency
+surface anomalies (combinatorial Laplacian) \\
+\hline
+Fiedler connectivity & $P_{\mathrm{fiedler}}$ & 10\% & Flags severe bottlenecks
+while tolerating legitimate openings \\
+\hline
+Cotangent-weighted variance & $P_{\mathrm{cot}}$ & 10\% & Edge-length aware
+refinement of $P_{\mathrm{var}}$, sensitive to metric rather than purely
+combinatorial irregularity \\
+\hline
+Face quality & $P_{\mathrm{qual}}$ & 15\% & Blend of aspect ratio, degenerate
+face fraction and non manifold edge count (Equation~\ref{eq:qual-penalty}) \\
+\hline
+\end{tabularx}
+\end{table}
+
+The face quality term is itself a composite of three per face measurements,
+\begin{equation}
+P_{\mathrm{qual}} = 0.4\, P_{\mathrm{aspect}} + 0.3\, P_{\mathrm{degen}}
+  + 0.3\, P_{\mathrm{nonmanifold}},
+\label{eq:qual-penalty}
+\end{equation}
+where $P_{\mathrm{aspect}}$ normalizes the mean ratio of a face's longest edge to
+twice its inradius against a threshold of 21, $P_{\mathrm{degen}}$ is the
+fraction of faces with area below $10^{-10}$ normalized against a 5\% threshold,
+and $P_{\mathrm{nonmanifold}}$ is the fraction of edges shared by other than two
+faces, normalized against a 10\% threshold. None of the three requires a
+rendered view.
+
+The absence of spatially localized signals is addressed by the grounding
+module, which maps two signal sources onto individual vertices. The critic
+supplies per vertex scores directly. Per view severities are projected onto the
+vertices each camera can actually see, through a visibility test, and the maximum
+across views is accumulated per vertex. The resulting weight map scales the
+refinement update,
+\begin{equation}
+\mathbf{v} \leftarrow \mathbf{v} - \eta \left(
+\lambda \nabla L_{\mathrm{geo}} + (1-\lambda)\nabla D \right) \odot \mathbf{w},
+\label{eq:weighted-update}
+\end{equation}
+making the correction spatially localized at vertex resolution.
+
+The reliance on a language feedback channel is addressed by eliminating
+it. Where a multimodal detector is used at all, its output is consumed as a
+numerical severity, never re transmitted as text to any generative model. Spatial
+information flows from numerical detection through grounding to the vertex weight
+map and into the refinement gradient, without ever passing through a symbolic
+bottleneck.
+
+The unreachability of topology by vertex motion
+(Section~\ref{sec:topology-unreachable}) is addressed by the structural repair
+stage, which edits the simplicial complex itself before any vertex motion
+optimizer runs.
+
+\section{Summary}
+
+This chapter established the technological foundations of the AGD framework. It
+showed that the research gap is not merely an implementation shortfall but a
+limitation in the theoretical design of existing methods. The SDS objective
+contains no geometric term, score space methods act before geometry exists, and
+language mediated feedback has insufficient spatial information capacity. It set
+out how spectral graph theory, algebraic topology, graph convolution and
+self distillation together provide the basis for geometry aware detection,
+spatially localized correction and bounded refinement, and positioned the
+framework at the intersection of generative modeling, geometric deep learning and
+computational topology. It defined precisely the limited sense in which this work
+is adversarial, and proved the constraint that shapes the entire architecture,
+namely that no optimizer over vertex positions can change a mesh's topology, so
+structural repair must precede geometric refinement. It also recorded the
+limitations of these foundations, including the absence of natural per vertex
+supervision for a learned critic. Chapter~\ref{ch:approach} now converts these
+foundations into the conceptual design of the framework.

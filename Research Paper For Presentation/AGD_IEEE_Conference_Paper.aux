@@ -1,0 +1,84 @@
+\relax 
+\citation{poole2023dreamfusion}
+\citation{lin2023magic3d,jun2023shape,nichol2022pointe}
+\citation{wang2024hallo3d}
+\citation{poole2023dreamfusion}
+\citation{rombach2022latentdiffusion}
+\citation{lin2023magic3d,wang2023prolificdreamer}
+\citation{wang2024hallo3d}
+\citation{liu2023llava}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Score distillation and its objective}{1}{}\protected@file@percent }
+\newlabel{eq:sds}{{1}{1}{}{equation.1}{}}
+\citation{attene2010meshfix}
+\citation{kazhdan2013poisson}
+\citation{desbrun1999implicit}
+\citation{radford2021clip}
+\citation{fiedler1973algebraic,chung1997spectral}
+\citation{kipf2017gcn}
+\citation{wu2015modelnet}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Multimodal supervision}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Mesh repair}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Problem Formulation}{2}{}\protected@file@percent }
+\newlabel{sec:prop}{{III}{2}{}{section.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Method}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Topological audit}{2}{}\protected@file@percent }
+\newlabel{eq:eigvar}{{2}{2}{}{equation.2}{}}
+\newlabel{eq:score}{{3}{2}{}{equation.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Per vertex critic}{2}{}\protected@file@percent }
+\newlabel{eq:critic}{{4}{2}{}{equation.4}{}}
+\newlabel{eq:gcn}{{5}{2}{}{equation.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Projection grounding}{2}{}\protected@file@percent }
+\citation{lorensen1987marching}
+\citation{wu2015modelnet}
+\citation{deitke2023objaverse}
+\citation{jun2023shape}
+\citation{fan2017point}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The AGD correction loop. A structural repair stage precedes geometric refinement because, by Proposition 1, vertex movement cannot change topology. The loop retains the best scoring iterate rather than the last one.}}{3}{}\protected@file@percent }
+\newlabel{fig:pipeline}{{1}{3}{}{figure.1}{}}
+\newlabel{eq:ground}{{6}{3}{}{equation.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Two channel correction}{3}{}\protected@file@percent }
+\newlabel{eq:update}{{7}{3}{}{equation.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Preservation guard}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Setup}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Corpora}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Metrics}{3}{}\protected@file@percent }
+\newlabel{eq:cd}{{8}{3}{}{equation.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Results}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Experiment A, ground truth recovery}{3}{}\protected@file@percent }
+\citation{liu2023llava}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Experiment A, error to ground truth, 23 meshes, normalized units}}{4}{}\protected@file@percent }
+\newlabel{tab:gt}{{I}{4}{}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Error to ground truth by stage. Volumetric re extraction dominates on every axis, and it does so most decisively on worst case error.}}{4}{}\protected@file@percent }
+\newlabel{fig:gtmetrics}{{2}{4}{}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Experiment B, component wise ablation}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Experiment C, cross generator survey}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Experiment C, defects in 80 raw generations}}{4}{}\protected@file@percent }
+\newlabel{tab:survey}{{II}{4}{}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Defect profile across three generators. The commercial service wins on component count and does not win on genus.}}{4}{}\protected@file@percent }
+\newlabel{fig:survey}{{3}{4}{}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Experiment D, a negative result on multimodal detection}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Discussion and Threats to Validity}{4}{}\protected@file@percent }
+\bibcite{poole2023dreamfusion}{1}
+\bibcite{lin2023magic3d}{2}
+\bibcite{jun2023shape}{3}
+\bibcite{nichol2022pointe}{4}
+\bibcite{wang2024hallo3d}{5}
+\bibcite{rombach2022latentdiffusion}{6}
+\bibcite{wang2023prolificdreamer}{7}
+\bibcite{liu2023llava}{8}
+\bibcite{attene2010meshfix}{9}
+\bibcite{kazhdan2013poisson}{10}
+\bibcite{desbrun1999implicit}{11}
+\bibcite{radford2021clip}{12}
+\bibcite{fiedler1973algebraic}{13}
+\bibcite{chung1997spectral}{14}
+\bibcite{kipf2017gcn}{15}
+\bibcite{lorensen1987marching}{16}
+\bibcite{wu2015modelnet}{17}
+\bibcite{deitke2023objaverse}{18}
+\bibcite{fan2017point}{19}
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{5}{}\protected@file@percent }
+\gdef \@abspage@last{5}

@@ -1,0 +1,535 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex.fmt)
+ restricted \write18 enabled.
+entering extended mode
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/base\report.cls
+Document Class: report 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/base\size12.clo))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics\keyval.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/iftex\ifvtex.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/iftex\iftex.sty))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/base\inputenc.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\mathptmx.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\helvet.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\courier.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/babel\babel.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/babel\txtbabel.def)
+*************************************
+* Local config file bblopts.cfg used
+*
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/arabi\bblopts.cfg)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/babel/locale/en\babel-
+english.tex)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/babel-english\english.ld
+f))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/setspace\setspace.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/microtype\microtype.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/etoolbox\etoolbox.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/microtype\microtype-pdft
+ex.def)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/microtype\microtype.cfg)
+) (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsmath.sty
+For additional information on amsmath, use the `?' option.
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amstext.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsgen.sty))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsbsy.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/amsmath\amsopn.sty))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amssymb.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\amsfonts.sty))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/amscls\amsthm.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphicx.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics\graphics.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics\trig.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\graphics.cf
+g)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics-def\pdftex.def)
+)) (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/booktabs\booktabs.sty
+) (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/tools\array.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/tools\tabularx.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/tools\longtable.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/multirow\multirow.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/float\float.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics\rotating.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/base\ifthen.sty))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/caption\caption3.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/caption\ltcaption.sty))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/enumitem\enumitem.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/xcolor\xcolor.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics-cfg\color.cfg)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/graphics\mathcolor.ltx))
+ (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/listings\listings.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstpatch.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstmisc.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/listings\listings.cfg))
+==> First Aid for listings.sty no longer applied!
+    Expected:
+        2024/09/23 1.10c (Carsten Heinz)
+    but found:
+        2025/11/14 1.11b (Carsten Heinz)
+    so I'm assuming it got fixed.
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/fancyhdr\fancyhdr.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/titlesec\titlesec.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/tocloft\tocloft.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hyperref.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty)
+
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/kvdefinekeys\kvdefinek
+eys.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/pdfescape\pdfescape.st
+y (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty)
+
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/pdftexcmds\pdftexcmds.
+sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/infwarerr\infwarerr.st
+y))) (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/hycolor\hycolor.sty
+) (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\nameref.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/refcount\refcount.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/gettitlestring\gettitl
+estring.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/kvoptions\kvoptions.sty)
+))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/stringenc\stringenc.st
+y) (C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\pd1enc.def)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/intcalc\intcalc.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\puenc.def)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/url\url.sty)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/bitset\bitset.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/bigintcalc\bigintcalc.
+sty)))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/hyperref\hpdftex.def
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/rerunfilecheck\rerunfile
+check.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/generic/uniquecounter\uniqueco
+unter.sty)))
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1ptm.fd)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/l3backend\l3backend-pdft
+ex.def) (main.aux (chapters/00a_cover.aux) (chapters/00b_frontmatter.aux)
+(chapters/01_introduction.aux) (chapters/02_literature_review.aux)
+(chapters/03_technology.aux) (chapters/04_approach.aux)
+(chapters/05_analysis_and_design.aux) (chapters/06_implementation.aux)
+(chapters/07_evaluation.aux) (chapters/08_conclusion.aux)
+(chapters/99_references.aux) (chapters/99_appendices.aux))
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-ptm.cfg)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/context/base/mkii\supp-pdf.mki
+i
+[Loading MPS to PDF converter (version 2006.09.02).]
+)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-ba
+se.sty
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/00miktex\epstopdf-sys.cf
+g)) (main.out) (main.out) (chapters/00a_cover.tex [1{C:/Users/ASUS/AppData/Loca
+l/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/ASUS/AppData/Local/Programs/MiKT
+eX/fonts/enc/dvips/base/8r.enc}] [2]) (chapters/00b_frontmatter.tex
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ztmcm.fd)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omlztmcm.fd)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omsztmcm.fd)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\omxztmcm.fd)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ot1ptm.fd)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msa.cfg)
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msb.cfg)
+[1] [2] [3] [4] [5] (main.toc [6] [7] [8] [9] [10]) [11] (main.lof) [12]
+(main.lot [13]) [14]
+ignored error: Infinite glue shrinkage found in box being split [15] [16]
+[17]) (chapters/01_introduction.tex
+Chapter 1.
+
+pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.49 
+      [1]
+pdfTeX warning (ext4): destination with the same identifier (name{page.2}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.95 
+      [2] [3] [4 <./figures/fig_1_1_defect_taxonomy.png>] [5]
+Underfull \hbox (badness 2512) in paragraph at lines 253--253
+\T1/ptm/m/n/12 (+20) 3D gen-er-a-tion (Shap-
+
+Underfull \hbox (badness 3989) in paragraph at lines 253--253
+\T1/ptm/m/n/12 (+20) as a 4-bit quan-tized
+
+Underfull \hbox (badness 10000) in paragraph at lines 253--253
+[]|\T1/ptm/m/n/12 (+20) No C++/CUDA
+
+Underfull \hbox (badness 10000) in paragraph at lines 253--253
+[]|\T1/ptm/m/n/12 (+20) Multi view ren-derer
+[6]
+Underfull \hbox (badness 6625) in paragraph at lines 305--305
+[]|\T1/ptm/m/n/12 (+20) Machine learn-
+
+Underfull \hbox (badness 2435) in paragraph at lines 305--305
+[]|\T1/ptm/m/n/12 (+20) Multimodal de-
+
+Underfull \hbox (badness 10000) in paragraph at lines 305--305
+[]|\T1/ptm/m/n/12 (+20) scikit im-age, Mat-
+[7]) [8] [9] (chapters/02_literature_review.tex
+Chapter 2.
+[10] [11] [12 <./figures/fig_2_1_evolution_timeline.png>] [13]
+Underfull \hbox (badness 10000) in paragraph at lines 246--246
+[]|\T1/ptm/b/n/10 (+20) Hallucination
+
+Underfull \hbox (badness 1377) in paragraph at lines 246--246
+[]|\T1/ptm/m/n/10 (+20) SDS (coarse to
+
+Underfull \hbox (badness 10000) in paragraph at lines 246--246
+[]|\T1/ptm/m/n/10 (+20) SDS (dis-en-tan-
+
+Underfull \hbox (badness 10000) in paragraph at lines 246--246
+[]|\T1/ptm/m/n/10 (+20) ProlificDreamer
+
+Underfull \hbox (badness 1975) in paragraph at lines 246--246
+[]|\T1/ptm/m/n/10 (+20) SDS + en-tropy
+
+Underfull \hbox (badness 10000) in paragraph at lines 246--246
+[]|\T1/ptm/m/n/10 (+20) SDS + LMM
+
+Underfull \hbox (badness 10000) in paragraph at lines 246--246
+[]|\T1/ptm/m/n/10 (+20) Semantic (lan-
+
+Underfull \hbox (badness 10000) in paragraph at lines 246--246
+[]|\T1/ptm/b/n/10 (+20) Geometric
+
+Underfull \hbox (badness 10000) in paragraph at lines 246--246
+[]|\T1/ptm/b/n/10 (+20) Spatial (3D
+[14] [15]
+Underfull \hbox (badness 10000) in paragraph at lines 304--304
+[]|\T1/ptm/m/n/12 (+20) Can it change
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd)
+[16] [17] [18]) [19] (chapters/03_technology.tex
+Chapter 3.
+[20] [21]
+Overfull \hbox (0.85637pt too wide) in paragraph at lines 145--145
+[]|\T1/ptm/b/n/12 (-20) Expected| 
+
+Underfull \hbox (badness 5490) in paragraph at lines 145--145
+[]|\T1/ptm/m/n/12 (+20) Connected com-
+[22] [23] [24] [25] [26] [27] [28 <./figures/fig_3_1_spectral_signature.png>]
+[29] [30]
+Underfull \hbox (badness 10000) in paragraph at lines 578--578
+[]|\T1/ptm/m/n/12 (+20) Cotangent-weighted
+[31]) [32] [33] (chapters/04_approach.tex
+Chapter 4.
+[34] [35] [36]
+Underfull \hbox (badness 10000) in paragraph at lines 188--188
+[]|\T1/pcr/m/n/10.95 .obj\T1/ptm/m/n/10 (+20) , \T1/pcr/m/n/10.95 .ply\T1/ptm/m
+/n/10 (+20) ,
+
+Underfull \hbox (badness 4403) in paragraph at lines 188--188
+[]|\T1/ptm/m/n/10 (+20) Generator or
+
+Underfull \hbox (badness 10000) in paragraph at lines 188--188
+[]|\T1/ptm/m/n/10 (+20) Reference pho-to-
+
+Underfull \hbox (badness 10000) in paragraph at lines 188--188
+[]|\T1/pcr/m/n/10.95 fibonacci $\OMS/ztmcm/m/n/10 j$
+
+Overfull \hbox (2.01756pt too wide) in paragraph at lines 188--188
+[]|\T1/pcr/m/n/10.95 voxel_repair| 
+
+Overfull \hbox (34.86752pt too wide) in paragraph at lines 188--188
+[]|\T1/pcr/m/n/10.95 max_geometry_loss| 
+
+Underfull \hbox (badness 10000) in paragraph at lines 221--221
+[]|\T1/ptm/m/n/12 (+20) Per ver-tex weight
+[37] [38 <./figures/fig_4_1_pipeline.png>] [39] [40] [41]
+Overfull \hbox (4.50842pt too wide) detected at line 424
+[][][]\OMS/ztmcm/m/n/12 F \OT1/ztmcm/m/n/12 = [] \OML/ztmcm/m/it/12 t  \OT1/ztm
+cm/m/n/12 :  [](\OML/ztmcm/m/it/12 M[]\OT1/ztmcm/m/n/12 ) \OMS/ztmcm/m/n/12 ^^T
+ \OML/ztmcm/m/it/12 []  \OMS/ztmcm/m/n/12 ^  []\OT1/ztmcm/m/n/12 (\OML/ztmcm/m
+/it/12 M[]\OT1/ztmcm/m/n/12 ) \OMS/ztmcm/m/n/12 ^^T \OML/ztmcm/m/it/12 [] []; 
+ [] \OT1/ztmcm/m/n/12 = 0\OML/ztmcm/m/it/12 :\OT1/ztmcm/m/n/12 12\OML/ztmcm/m/
+it/12 ;  [] \OT1/ztmcm/m/n/12 = 0\OML/ztmcm/m/it/12 :\OT1/ztmcm/m/n/12 15\OML/
+ztmcm/m/it/12 ;
+
+Underfull \hbox (badness 10000) in paragraph at lines 499--499
+[]|\T1/ptm/m/n/10 (+20) SciPy \T1/pcr/m/n/10.95 ndimage\T1/ptm/m/n/10 (+20) ,
+[42] [43] [44]) [45 <./figures/fig_4_2_grounding.png>] [46]
+(chapters/05_analysis_and_design.tex
+Chapter 5.
+[47]
+Underfull \hbox (badness 3260) in paragraph at lines 103--103
+\T1/ptm/m/n/10 (+20) quenced be-fore re-fine-
+
+Underfull \hbox (badness 4048) in paragraph at lines 103--103
+[]|\T1/ptm/m/n/10 (+20) Ablation re-quire-
+
+Underfull \hbox (badness 6364) in paragraph at lines 103--103
+[]|\T1/ptm/m/n/10 (+20) Software ras-ter-izer in
+[48] [49] [50 <./figures/fig_5_1_architecture.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 208--208
+[]|\T1/ptm/m/n/10 (+20) Appearance judge-
+
+Underfull \hbox (badness 10000) in paragraph at lines 208--208
+[]|\T1/ptm/m/n/10 (+20) Differentiable ren-
+[51] [52] [53 <./figures/fig_5_2_dataflow.png>]
+Underfull \hbox (badness 1365) in paragraph at lines 312--312
+[]|\T1/ptm/m/n/12 (+20) A per ver-tex score
+[54] [55 <./figures/fig_5_3_process.png>]) [56] [57]
+(chapters/06_implementation.tex
+Chapter 6.
+[58]
+Underfull \hbox (badness 10000) in paragraph at lines 79--79
+[]|\T1/ptm/m/n/10 (+20) Full pre-ci-sion mul-
+
+Underfull \hbox (badness 6220) in paragraph at lines 79--79
+\T1/ptm/m/n/10 (+20) ti-modal model on a
+
+Underfull \hbox (badness 1189) in paragraph at lines 79--79
+[]|\T1/ptm/m/n/10 (+20) Pure NumPy soft-ware
+[59] [60] [61] [62] [63] [64]
+
+LaTeX Warning: Reference `fig:fig_6_1_application_b' on page 65 undefined on in
+put line 382.
+
+[65] [66 <./figures/fig_6_1_application_a.png>] [67 <./figures/fig_6_1_applicat
+ion_b.png>] [68] [69] [70] [71] [72 <./figures/fig_6_2_workflow.png>]) [73]
+[74] (chapters/07_evaluation.tex
+Chapter 7.
+[75]
+Underfull \hbox (badness 10000) in paragraph at lines 79--79
+[]|\T1/ptm/b/n/10 (+20) Ground
+
+Underfull \hbox (badness 3792) in paragraph at lines 79--79
+[]|\T1/ptm/m/n/10 (+20) Given a known shape
+
+Underfull \hbox (badness 3428) in paragraph at lines 79--79
+[]|\T1/ptm/m/n/10 (+20) Does im-prov-ing vi-sual
+
+Underfull \hbox (badness 2096) in paragraph at lines 79--79
+[]|\T1/ptm/m/n/10 (+20) Can view based mul-ti-
+
+Underfull \hbox (badness 10000) in paragraph at lines 79--79
+[]|\T1/ptm/m/n/10 (+20) Yes (mesh
+
+Underfull \hbox (badness 10000) in paragraph at lines 79--79
+[]|\T1/ptm/m/n/10 (+20) Yes (tar-get
+[76] [77]
+Overfull \hbox (6.97804pt too wide) in paragraph at lines 183--183
+[]|\T1/ptm/b/n/12 (-20) Direction| 
+
+Underfull \hbox (badness 10000) in paragraph at lines 183--183
+[]|\T1/ptm/m/n/12 (+20) 95th per-centile
+
+Underfull \hbox (badness 3679) in paragraph at lines 183--183
+[]|\T1/ptm/m/n/12 (+20) Connected com-po-
+[78] [79] [80] [81 <./figures/fig_7_1_gt_metrics.png>] [82 <./figures/fig_7_2_g
+t_watertight.png>] [83] [84] [85] [86] [87 <./figures/fig_7_3_generator_survey.
+png>]
+Underfull \hbox (badness 1997) in paragraph at lines 640--640
+[]|\T1/ptm/b/n/12 (+20) Reported sever-
+[88]
+Underfull \hbox (badness 10000) in paragraph at lines 708--708
+[]|\T1/ptm/m/n/12 (+20) Floating frag-
+
+Underfull \hbox (badness 10000) in paragraph at lines 708--708
+[]|\T1/ptm/b/n/12 (+20) Strong\T1/ptm/m/n/12 (+20) , vis-i-bly de-
+
+Underfull \hbox (badness 1668) in paragraph at lines 708--708
+[]|\T1/ptm/b/n/12 (+20) None\T1/ptm/m/n/12 (+20) , a buried shell
+[89] [90] [91] [92]
+Underfull \hbox (badness 1430) in paragraph at lines 943--943
+[]|\T1/ptm/m/n/10 (+20) The loop op-ti-mizes its own
+
+Underfull \hbox (badness 1609) in paragraph at lines 943--943
+[]|\T1/ptm/b/n/10 (+20) Ground truth so-lid-i-fi-ca-tion
+[93 <./figures/fig_7_4_eight_case.png>] [94]) [95] (chapters/08_conclusion.tex
+Chapter 8.
+
+Underfull \hbox (badness 5548) in paragraph at lines 66--66
+[]|\T1/ptm/m/n/10 (+20) Full topol-ogy re-cov-ery demon-
+
+Underfull \hbox (badness 1320) in paragraph at lines 66--66
+[]|\T1/ptm/m/n/10 (+20) Premise es-tab-lished by mea-sure-
+[96] [97] [98] [99] [100] [101] [102]) [103] [104] (chapters/99_references.tex
+Underfull \hbox (badness 2772) in paragraph at lines 51--55
+[]\T1/ptm/m/n/12 (+20) M. Deitke \T1/ptm/m/it/12 (+20) et al.\T1/ptm/m/n/12 (+2
+0) , ``Ob-ja-verse: A uni-verse of an-no-tated 3D ob-jects,''
+
+Underfull \hbox (badness 4608) in paragraph at lines 51--55
+\T1/ptm/m/n/12 (+20) in \T1/ptm/m/it/12 (+20) Proc. IEEE/CVF Conf. Com-puter Vi
+-sion and Pat-tern Recog-ni-tion
+
+Underfull \hbox (badness 4060) in paragraph at lines 51--55
+\T1/ptm/m/it/12 (+20) (CVPR)\T1/ptm/m/n/12 (+20) , Van-cou-ver, BC, Canada, Jun
+. 2023, pp. 13142--13153. doi:
+
+Underfull \hbox (badness 1248) in paragraph at lines 63--67
+[]\T1/ptm/m/n/12 (+20) L. Downs \T1/ptm/m/it/12 (+20) et al.\T1/ptm/m/n/12 (+20
+) , ``Google Scanned Ob-jects: A high-quality dataset of
+[105]
+Underfull \hbox (badness 1824) in paragraph at lines 89--91
+[]\T1/ptm/m/n/12 (+20) J. Ho and T. Sal-i-mans, ``Classifier-free dif-fu-sion g
+uid-ance,'' Jul. 2022,
+
+Underfull \hbox (badness 1655) in paragraph at lines 109--112
+[]\T1/ptm/m/n/12 (+20) M. Kazh-dan and H. Hoppe, ``Screened Pois-son sur-face r
+e-con-struc-tion,''
+
+Underfull \hbox (badness 5203) in paragraph at lines 109--112
+\T1/ptm/m/it/12 (+20) ACM Trans. Graph-ics\T1/ptm/m/n/12 (+20) , vol. 32, no. 3
+, pp. 1--13, Jun. 2013. doi:
+[106] [107]
+Underfull \hbox (badness 1242) in paragraph at lines 232--237
+\T1/ptm/m/n/12 (+20) co-bian chain-ing: Lift-ing pre-trained 2D dif-fu-sion mod
+-els for 3D gen-er-
+[108]
+Underfull \hbox (badness 1005) in paragraph at lines 245--249
+[]\T1/ptm/m/n/12 (+20) P. Wang \T1/ptm/m/it/12 (+20) et al.\T1/ptm/m/n/12 (+20)
+ , ``Tam-ing mode col-lapse in score dis-til-la-tion for text-to-
+) [109] (chapters/99_appendices.tex
+Appendix A.
+[110] [111]
+Appendix B.
+(C:\Users\ASUS\AppData\Local\Programs\MiKTeX\tex/latex/listings\lstlang1.sty)
+[112] [113] [114] [115] [116]
+Appendix C.
+(chapters/_gen_per_mesh_tables.tex [117]
+ignored error: Infinite glue shrinkage found in box being split [118]) [119]
+Appendix D.
+
+Underfull \hbox (badness 3189) in paragraph at lines 422--422
+[]|\T1/ptm/m/n/10 (+20) 0.15 / 0.15 /
+
+Underfull \hbox (badness 10000) in paragraph at lines 422--422
+[]|\T1/ptm/m/n/10 (+20) Local gen-er-a-
+[120]
+Overfull \vbox (108.72807pt too high) has occurred while \output is active
+[121]
+Appendix E.
+[122] [123]
+Appendix F.
+
+Underfull \hbox (badness 10000) in paragraph at lines 533--533
+[]|\T1/ptm/m/n/10 (+20) Problem for-mu-la-tion
+
+Underfull \hbox (badness 3219) in paragraph at lines 533--533
+[]|\T1/ptm/m/n/10 (+20) Core ge-o-met-ric anal-
+
+Underfull \hbox (badness 10000) in paragraph at lines 533--533
+\T1/ptm/m/n/10 (+20) y-sis: spec-tral and
+
+Underfull \hbox (badness 10000) in paragraph at lines 533--533
+\T1/ptm/m/n/10 (+20) topo-log-i-cal dis-crim-i-
+
+Underfull \hbox (badness 2707) in paragraph at lines 533--533
+[]|\T1/ptm/m/n/10 (+20) Generation front end
+
+Underfull \hbox (badness 5847) in paragraph at lines 533--533
+[]|\T1/ptm/m/n/10 (+20) Multimodal de-tec-tion
+
+Underfull \hbox (badness 10000) in paragraph at lines 533--533
+[]|\T1/ptm/m/n/10 (+20) Evaluation, anal-y-sis
+[124]
+Underfull \hbox (badness 7504) in paragraph at lines 599--599
+\T1/ptm/m/n/10 (+20) ory for the planned
+
+Underfull \hbox (badness 5667) in paragraph at lines 599--599
+[]|\T1/ptm/m/n/10 (+20) Yes, and mit-i-
+
+Underfull \hbox (badness 10000) in paragraph at lines 599--599
+[]|\T1/ptm/m/n/10 (+20) Correction de-grades
+
+Underfull \hbox (badness 2903) in paragraph at lines 599--599
+\T1/ptm/m/n/10 (+20) meshes it can-not im-
+
+Underfull \hbox (badness 10000) in paragraph at lines 599--599
+[]|\T1/ptm/m/n/10 (+20) Yes, and pre-
+
+Underfull \hbox (badness 10000) in paragraph at lines 599--599
+\T1/ptm/m/n/10 (+20) vented (Sec-
+
+Underfull \hbox (badness 5667) in paragraph at lines 599--599
+[]|\T1/ptm/m/n/10 (+20) Yes, and mit-i-
+
+Underfull \hbox (badness 10000) in paragraph at lines 599--599
+[]|\T1/ptm/m/n/10 (+20) Multimodal de-tec-tor
+
+Underfull \hbox (badness 10000) in paragraph at lines 599--599
+[]|\T1/ptm/m/n/10 (+20) Yes, and con-
+
+Underfull \hbox (badness 10000) in paragraph at lines 599--599
+\T1/ptm/m/n/10 (+20) tained (Sec-
+
+Underfull \hbox (badness 10000) in paragraph at lines 599--599
+[]|\T1/ptm/m/n/10 (+20) Inference run-time
+
+Underfull \hbox (badness 1803) in paragraph at lines 599--599
+\T1/ptm/m/n/10 (+20) in-com-pat-i-ble with the
+[125]) [126] (main.aux (chapters/00a_cover.aux) (chapters/00b_frontmatter.aux)
+(chapters/01_introduction.aux) (chapters/02_literature_review.aux)
+(chapters/03_technology.aux) (chapters/04_approach.aux)
+(chapters/05_analysis_and_design.aux) (chapters/06_implementation.aux)
+(chapters/07_evaluation.aux) (chapters/08_conclusion.aux)
+(chapters/99_references.aux) (chapters/99_appendices.aux))
+
+LaTeX Warning: There were undefined references.
+
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+ )
+(see the transcript file for additional information)
+pdfTeX warning (dest): name{table.caption.53} has been referenced but does not 
+exist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{table.caption.50} has been referenced but does not 
+exist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{table.caption.45} has been referenced but does not 
+exist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{table.caption.41} has been referenced but does not 
+exist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{table.caption.37} has been referenced but does not 
+exist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{table.caption.35} has been referenced but does not 
+exist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{figure.caption.49} has been referenced but does not
+ exist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{figure.caption.44} has been referenced but does not
+ exist, replaced by a fixed one
+
+
+pdfTeX warning (dest): name{figure.caption.39} has been referenced but does not
+ exist, replaced by a fixed one
+
+<C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cme
+x10.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfont
+s/cm/cmmi10.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1/public
+/amsfonts/cm/cmr10.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmsy10.pfb><C:/Users/ASUS/AppData/Local/Programs/MiKTeX/fon
+ts/type1/public/amsfonts/symbols/msbm10.pfb><C:/Users/ASUS/AppData/Local/Progra
+ms/MiKTeX/fonts/type1/public/rsfs/rsfs10.pfb><C:/Users/ASUS/AppData/Local/Progr
+ams/MiKTeX/fonts/type1/urw/courier/ucrb8a.pfb><C:/Users/ASUS/AppData/Local/Prog
+rams/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb><C:/Users/ASUS/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/urw/courier/ucrro8a.pfb><C:/Users/ASUS/AppData/Local/P
+rograms/MiKTeX/fonts/type1/urw/symbol/usyr.pfb><C:/Users/ASUS/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/urw/symbol/usyr.pfb><C:/Users/ASUS/AppData/Local/Progr
+ams/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/ASUS/AppData/Local/Progra
+ms/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/ASUS/AppData/Local/Program
+s/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
+Output written on main.pdf (145 pages, 3542152 bytes).
+Transcript written on main.log.
+pdflatex: major issue: So far, you have not checked for MiKTeX updates.

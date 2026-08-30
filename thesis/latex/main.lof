@@ -1,0 +1,30 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {1.1}{\ignorespaces The four classes of geometric hallucination addressed by this research, shown on real generator output.}}{4}{figure.caption.7}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces Evolution of generative 3D technologies, and the point at which the geometry blindness of 2D supervision becomes structural.}}{12}{figure.caption.11}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Spectral and topological signatures of clean versus hallucinated geometry.}}{28}{figure.caption.15}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces The six stage AGD correction loop, showing the feedback path and the guard's rollback route.}}{38}{figure.caption.19}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Projective grounding, mapping a per view severity onto the vertices that view can actually see.}}{45}{figure.caption.22}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Top level layered architecture of the AGD system.}}{50}{figure.caption.24}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces End to end data flow for a single correction job.}}{53}{figure.caption.26}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces Process and deployment architecture, showing environment separation and serialized accelerator access.}}{55}{figure.caption.28}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces The interactive web application during a correction run: the generation panel, live stage progress and the before/after mesh comparison.}}{66}{figure.caption.33}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces The interactive web application during a correction run, continued: the hallucination score and topology defect breakdowns, and the saved run library.}}{67}{figure.caption.34}%
+\contentsline {figure}{\numberline {6.3}{\ignorespaces Implemented pipeline workflow, from photograph to audited corrected mesh.}}{72}{figure.caption.35}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {7.1}{\ignorespaces Experiment A, error to ground truth across the three conditions.}}{81}{figure.caption.40}%
+\contentsline {figure}{\numberline {7.2}{\ignorespaces Experiment A, watertight rate and topological outcomes by condition.}}{82}{figure.caption.41}%
+\contentsline {figure}{\numberline {7.3}{\ignorespaces Experiment C, the visible defect class is solved; the invisible class is not.}}{87}{figure.caption.45}%
+\contentsline {figure}{\numberline {7.4}{\ignorespaces Qualitative case, a generated sofa corrected from genus 5, eleven components to genus 0, one component.}}{93}{figure.caption.50}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }

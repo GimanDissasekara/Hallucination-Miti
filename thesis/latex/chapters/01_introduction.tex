@@ -1,0 +1,377 @@
+%============================== CHAPTER 1 =====================================
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Introduction}
+
+Generative artificial intelligence has made the automatic creation of
+3D content practical, with applications across virtual and
+augmented reality, gaming, architectural visualization, e commerce and digital
+media. The foundation of this progress was Neural Radiance Fields
+\cite{mildenhall2020nerf}, which demonstrated that complex 3D scenes could be
+represented as continuous volumetric functions learned entirely from
+2D observations. DreamFusion \cite{poole2023dreamfusion}
+extended that idea into generative territory through Score Distillation Sampling
+(SDS), using a pre trained 2D diffusion model \cite{ho2020ddpm,
+rombach2022latentdiffusion} as the supervisory signal for optimizing a 3D
+representation, and thereby enabling zero shot generation without any 3D training
+data. Subsequent systems improved resolution, material disentanglement and sample
+diversity \cite{lin2023magic3d, chen2023fantasia3d, wang2023prolificdreamer}, and
+a parallel family of feed forward models learned to emit 3D structure directly
+from a single image or prompt in seconds rather than hours
+\cite{nichol2022pointe, jun2023shape, liu2023zero123}.
+
+A limitation persists across both families. The supervisory signal is defined in
+2D pixel space, and a 2D prior has no explicit representation of 3D geometry or
+topology. Consequently a generated object may be individually plausible in every
+rendered view while being structurally incoherent as a solid. This failure mode is
+termed a geometric hallucination, structure the generator invented rather
+than inferred. Characteristic instances include the Janus artifact of duplicated
+frontal features, floating disconnected fragments, spurious handles and tunnels
+that pass through a surface which should be closed, and interior shells hidden
+entirely within the visible surface.
+
+Existing mitigation strategies fall into two groups, and both stop short of
+correcting geometry. The first modifies the guidance signal upstream of the 3D
+representation, reshaping the diffusion score so that the optimization is less
+likely to converge on an inconsistent solution \cite{armandpour2023perpneg,
+wang2024taming, hong2023debiasing}. Because these methods act before any explicit
+surface exists, they reduce the probability of a hallucination without providing
+any mechanism to repair one that has already been produced. The second group
+introduces multimodal supervision. Hallo3D \cite{wang2024hallo3d} inspects
+rendered views with a large multimodal model (LMM) and feeds the result back into
+generation as an enhanced negative prompt. This is the closest prior work to the
+present research, and its limitation is architectural rather than incidental.
+Routing a detection through natural language collapses a spatially localized
+observation into a text string, discarding the coordinates of the defect, and the
+correction that follows is applied as an image space loss, which cannot alter the
+component count or genus of a mesh.
+
+This thesis proposes Adversarial Geometric Distillation (AGD), a
+post generation correction layer that closes this gap by keeping the entire
+detect and correct cycle inside the geometric domain. AGD analyzes a finished mesh
+using spectral graph theory \cite{chung1997spectral} and algebraic topology,
+localizes anomalous structure to individual vertices through a projection based
+grounding mechanism that bypasses the natural language channel entirely, and
+applies a bounded, guarded refinement \cite{sorkine2005laplacian} that edits only
+the implicated regions. This chapter states the objectives, defines the problem,
+establishes the motivation, outlines the proposed approach, records the resources
+available, and describes how the remainder of the thesis is organized.
+
+\section{Objectives}
+\label{sec:objectives}
+
+The research pursues four objectives.
+
+\begin{enumerate}[label=\arabic*.,leftmargin=*]
+  \item Critical review of the literature on geometric hallucinations in generative 3D models, analyzing how the evolution of these models led to specific topological errors and structural inconsistencies.
+
+  \item In depth study of adversarial neural networks and self distillation technologies used for automated artifact detection and mesh refinement.
+
+
+  \item Design and develop an Adversarial Geometric Distillation system that integrates an auxiliary AI critic to guide the correction of 3D geometric anomalies.
+
+
+  \item Evaluate the proposed solution using quantitative geometric metrics (e.g., surface smoothness, manifold quality) and qualitative performance comparisons against baseline models. 
+
+\end{enumerate}
+
+\section{Problem in Brief}
+
+Contemporary generative 3D systems produce assets that are visually convincing yet
+geometrically unreliable, because the objectives that drive them are defined in 2D
+pixel space and carry no explicit understanding of 3D structure or topology. The
+resulting artefacts are not cosmetic. A mesh with spurious handles cannot be
+cleanly simplified, a mesh with floating fragments cannot be used in a physics
+simulation, and a non watertight mesh cannot be manufactured.
+
+Existing mitigation methods provide only partial solutions. Score space
+interventions \cite{armandpour2023perpneg, wang2024taming} act before a surface
+exists and therefore cannot repair a generated mesh. Multimodal approaches such as
+Hallo3D \cite{wang2024hallo3d} can perceive that a rendering looks wrong, but
+express that perception as natural language and act on it through an image space
+loss, which is provably incapable of changing the component count or genus of a
+mesh. Vertex movement alone cannot alter topological invariants.
+
+The central problem this research addresses is therefore how
+hallucination detection can be transformed into direct, spatially grounded geometric
+feedback that supports precise and reliable correction of an already generated 3D
+asset.
+
+\section{Background and Motivation}
+
+Progress in generative 3D has been rapid. NeRF \cite{mildenhall2020nerf}
+established learned volumetric representation; DreamFusion
+\cite{poole2023dreamfusion} made generation possible without 3D supervision;
+Magic3D \cite{lin2023magic3d}, Fantasia3D \cite{chen2023fantasia3d} and
+ProlificDreamer \cite{wang2023prolificdreamer} improved resolution, material
+disentanglement and sample diversity; 3D Gaussian Splatting
+\cite{kerbl20233dgs, wu2024gsadvances} transformed rendering speed; and
+feed forward systems such as Point-E \cite{nichol2022pointe}, Shap-E
+\cite{jun2023shape} and Zero-1-to-3 \cite{liu2023zero123} reduced generation time
+from hours to seconds. Commercial services now deliver textured assets from a
+single photograph in under a minute.
+
+The motivation for this research is an observation that survives all of that
+progress. Improvements in visual quality do not entail improvements in
+geometric correctness, and increasingly they conceal geometric error rather
+than remove it. A measurement conducted as part of this work across 80 raw
+generator outputs (Chapter~\ref{ch:evaluation}) found that a commercial
+image to 3D service eliminated floating fragments almost entirely relative to an
+open local generator, while showing no advantage on spurious handles, the
+defect class that a textured render is least able to reveal. An asset can
+therefore be inspected visually, judged acceptable, and still be topologically
+unusable.
+
+This has two consequences that together define the opportunity. First, visual
+inspection is not a sufficient quality criterion for generated 3D geometry, so an
+automated geometric audit is required. Second, because the residual defects are
+topological rather than appearance based, the correction mechanism must be able to
+change topology, which image space losses cannot do. The gap is thus not merely
+that existing methods correct imperfectly, but that the dominant remaining defect
+class lies outside the reach of the mechanisms they employ.
+
+The four defect classes addressed by this research are shown on real generator
+output in Figure~\ref{fig:fig_1_1_defect_taxonomy}. Two of them, spurious
+handles and interior shells, are all but invisible in a rendered view, and that
+observation is the one from which the entire architecture of this work follows.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_1_1_defect_taxonomy}
+\caption{The four classes of geometric hallucination addressed by this research, shown on
+real generator output.}
+\label{fig:fig_1_1_defect_taxonomy}
+\end{figure}
+
+\section{Novel Approach to Mitigating Geometric Hallucinations in Generated 3D Assets}
+\label{sec:novel-approach}
+
+This research proposes Adversarial Geometric Distillation as a post generation
+correction layer that operates entirely within the geometric domain.
+
+The central hypothesis is that geometric hallucinations can be corrected
+more effectively when detection and correction are both expressed as spatial
+quantities on the mesh, rather than mediated through a semantic or image space
+channel.
+
+Three commitments distinguish the approach. Detection is
+geometry native. A critic scores every vertex from connectivity,
+edge length, curvature and component membership statistics, without consulting any
+image. Grounding is projective rather than linguistic. Per view evidence
+is mapped back onto the vertices each view can actually see, through a visibility
+test, producing a per vertex weight map that preserves the location of the defect.
+Correction is structural before it is geometric. Because vertex movement
+provably cannot change component count or genus, a topology repair stage precedes
+the smoothing optimization, and a geometry preservation guard ensures that no
+iteration is accepted unless it improves on doing nothing.
+
+The term adversarial is used in this thesis in a specific and limited
+sense. A critic scores the mesh, refinement responds, and the cycle repeats. It
+denotes this critic versus refinement feedback structure, not GAN style
+min max training \cite{goodfellow2014gan, salimans2016improved} against a
+generator. This distinction is stated here because it is load bearing for how the
+contribution should be assessed, and it is developed formally in
+Section~\ref{sec:terminology}.
+
+AGD is evaluated on image to 3D generators, in which a single photograph
+conditions the output. The hallucination mechanism it targets, geometry driven
+by 2D priors without explicit 3D supervision, is shared with text to 3D SDS
+pipelines, and the correction layer makes no assumption about how its input mesh
+was produced. Because it acts after generation, it is additionally applicable to
+closed commercial services whose optimization loop is inaccessible, a class of
+generator that upstream methods such as Hallo3D structurally cannot reach.
+
+\section{Resource Requirements}
+\label{sec:resources}
+
+\subsection{Hardware Requirements}
+\label{sec:hardware}
+
+The project proposal specified a workstation class accelerator of the RTX
+3090/4090 or A100 family with at least 24~GB of video memory. That hardware was
+not available. All development, generation, refinement and evaluation reported in
+this thesis were carried out on the machine specified in Table~\ref{tab:hardware}.
+
+\begin{table}[H]
+\centering
+\caption{Hardware used for all work reported in this thesis}
+\label{tab:hardware}
+\begin{tabular}{|L{4.2cm}|L{8.0cm}|}
+\hline
+\textbf{Component} & \textbf{Specification} \\
+\hline
+GPU              & NVIDIA GeForce RTX 2050, 4~GB VRAM \\
+\hline
+CPU              & AMD Ryzen 7 7435HS, 8 cores (AVX2; no AVX-512) \\
+\hline
+System memory    & 16~GB \\
+\hline
+Storage          & Solid state drive \\
+\hline
+Operating system & Windows 11 \\
+\hline
+\end{tabular}
+\end{table}
+
+This is roughly one sixth of the specified video memory and one quarter of the
+specified system memory. Rather than treat the shortfall as a limitation to be
+noted and set aside, this thesis treats it as a design constraint with
+methodological consequences, because it determined the architecture of nearly
+every component. Table~\ref{tab:constraints} records that chain; each decision is
+developed in Chapters~\ref{ch:design} and~\ref{ch:implementation}.
+
+\begin{table}[H]
+\centering
+\caption{Resource constraints and the design decisions they forced}
+\label{tab:constraints}
+\begin{tabularx}{\textwidth}{|p{3.0cm}|p{4.0cm}|Y|}
+\hline
+\textbf{Constraint} & \textbf{Decision} & \textbf{Consequence} \\
+\hline
+4~GB VRAM & Feed forward image to 3D generation (Shap-E) instead of SDS
+optimization & Generation in minutes rather than hours; hallucinations still
+arise, so the research question is unchanged \\
+\hline
+4~GB VRAM & Multimodal detector run as a 4-bit quantized model on the CPU & Same
+model family as the reference implementation at a feasible footprint;
+substantially slower, so views are subsampled \\
+\hline
+4~GB VRAM & Serialized GPU access for generation & Concurrent jobs queue instead
+of thrashing; two simultaneous runs would exceed VRAM and neither would complete \\
+\hline
+No C++/CUDA toolchain & Differentiable renderer written in pure PyTorch &
+Compiled rasterizers unavailable; soft rasterization \cite{liu2019softras} with
+pixel chunking used instead \\
+\hline
+No GPU guaranteed at evaluation time & Multi view renderer written in pure NumPy &
+Headless rendering anywhere, including while the GPU is occupied by generation \\
+\hline
+AVX2 only CPU & Inference runtime version pinned & Later builds are compiled for
+AVX-512 and terminate on this processor \\
+\hline
+\end{tabularx}
+\end{table}
+
+The constraint that matters most for interpreting the results is the first. This
+thesis evaluates a correction layer, not a generation method, and the quality of
+the correction is upper bounded by the quality of the generation it receives. That
+boundary is examined directly in Chapter~\ref{ch:evaluation}.
+
+\subsection{Software Requirements}
+\label{sec:software}
+
+The implementation is built entirely on open source libraries, summarized in
+Table~\ref{tab:software}. Two properties of this stack follow directly from
+Table~\ref{tab:constraints}. The renderer and rasterizer are written in pure NumPy
+and pure PyTorch rather than using compiled graphics libraries, and the
+multimodal detector is a quantized build rather than a full precision one.
+
+\begin{table}[H]
+\centering
+\caption{Software stack and the role of each component in the AGD pipeline}
+\label{tab:software}
+\begin{tabularx}{\textwidth}{|p{2.8cm}|p{3.7cm}|Y|}
+\hline
+\textbf{Category} & \textbf{Technology} & \textbf{Role in the AGD pipeline} \\
+\hline
+Language & Python 3.10 & Implementation language throughout \\
+\hline
+3D geometry & Trimesh & Mesh loading, topology analysis, normal computation \\
+\hline
+Rendering & NumPy (custom rasterizer) & Multi view RGB, depth, normal, silhouette
+and edge buffers \\
+\hline
+Spectral analysis & SciPy & Sparse Laplacian construction and eigensolvers \\
+\hline
+Graph analysis & NetworkX, SciPy & Connected components and topological
+invariants \\
+\hline
+Machine learning & PyTorch, PyTorch Geometric & Graph convolutional critic;
+differentiable renderer \\
+\hline
+Image guidance & CLIP \cite{radford2021clip}, Stable Diffusion 1.5
+\cite{rombach2022latentdiffusion} & Photo conditioned and diffusion prior
+correction signals \\
+\hline
+Multimodal detection & LLaVA-v1.6 \cite{liu2023llava} (4-bit, CPU) & Per view
+semantic inspection \\
+\hline
+Web application & FastAPI, React & Interactive demonstration and live progress
+streaming \\
+\hline
+Evaluation & scikit image, Matplotlib & Perceptual metrics and result figures \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Data Requirements}
+\label{sec:data-requirements}
+
+Three corpora are used. Ground truth recovery experiments use ModelNet10
+\cite{wu2015modelnet}, solidified into watertight targets and then corrupted with
+controlled defects, so that an independent ground truth exists. Component ablation
+uses real generator output produced by this project's own pipeline, where
+no ground truth exists and only topological outcomes are interpretable. A small
+set of input photographs supports the qualitative and image grounded
+experiments. The rationale for each choice, and the biases each introduces, are set
+out in Chapter~\ref{ch:evaluation}.
+
+\section{Structure of the Thesis}
+
+Chapter~\ref{ch:literature}, Geometric Hallucination in Generative 3D
+Content, reviews prior work chronologically and thematically, compares existing
+approaches in a structured table, analyzes their strengths and limitations, and
+formally defines the research gap.
+
+Chapter~\ref{ch:technology}, Spectral and Topological Foundations for
+Mesh Quality Assessment, studies the technology the research extends, namely spectral
+graph theory, algebraic topological invariants and graph neural networks. It
+justifies the selection of these tools, positions them within the
+artificial intelligence body of knowledge, sets out their theoretical foundations
+and limitations, and revisits the research gap in technological terms.
+
+Chapter~\ref{ch:approach}, A Novel Approach to Geometrically Grounded
+Hallucination Correction, is the core conceptual chapter. It names and introduces
+the framework, states the hypothesis, and specifies inputs, outputs, processes,
+users, features and technologies, demonstrating how the process addresses the
+technological gap.
+
+Chapter~\ref{ch:design}, Analysis and Design, converts the conceptual
+solution into a system architecture, giving the top level design, the rationale
+behind each architectural decision, the data flow between modules, and the
+positioning of the extended contribution.
+
+Chapter~\ref{ch:implementation}, Implementation, explains how the
+architecture was realized, covering the development environment, module by module
+implementation, algorithms, pseudocode and representative code.
+
+Chapter~\ref{ch:evaluation}, Evaluation, presents the evaluation
+strategy, experimental setup, datasets, metrics and results, including
+ground truth recovery, component ablation, baseline comparison, a cross generator
+defect survey, and qualitative cases, together with the threats to validity.
+
+Chapter~\ref{ch:conclusion}, Conclusion and Further Work, summarizes
+the achievements quantitatively, states the extent to which each objective was
+met, discusses limitations and the problems encountered, and proposes further
+work.
+
+\section{Summary}
+
+This chapter introduced the problem of geometric hallucination in generative 3D
+content, the tendency of systems supervised by 2D priors to produce assets that
+appear correct in every rendered view while being structurally incoherent as
+solids. It identified the limitation shared by existing mitigation strategies,
+namely that score space methods act before a surface exists and cannot repair one, while
+multimodal methods discard spatial precision by routing detections through natural
+language and then correct through image space losses that cannot change topology.
+It stated the four research objectives, defined the problem, and established the
+motivation. Improvements in visual quality neither entail nor reveal improvements
+in geometric correctness, so an automated geometric audit is required and its
+correction mechanism must be able to act on topology. The proposed framework,
+Adversarial Geometric Distillation, was introduced as a post generation correction
+layer that keeps detection, grounding and correction within the geometric domain.
+The chapter recorded the hardware and software resources actually available and
+traced how the 4~GB memory constraint shaped each major architectural decision.
+Chapter~\ref{ch:literature} now examines the prior work from which this gap
+emerges.

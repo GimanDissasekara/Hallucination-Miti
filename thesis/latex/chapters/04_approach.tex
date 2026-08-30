@@ -1,0 +1,608 @@
+%============================== CHAPTER 4 =====================================
+\chapter{A Novel Approach to Geometrically Grounded Hallucination Correction}
+\label{ch:approach}
+
+\section{Introduction}
+
+Chapter~\ref{ch:technology} established the technological foundations of the
+proposed framework and proved the constraint that shapes it. No optimizer over
+vertex positions can alter a mesh's topology, so structural repair must precede
+geometric refinement. This chapter converts those foundations into a conceptual
+design.
+
+It names and introduces the framework, states the hypothesis and its inspiration,
+specifies the inputs and outputs, describes the process workflow stage by stage,
+identifies the technologies employed, enumerates the features of the framework,
+and identifies its intended users. It closes by demonstrating explicitly how the
+process addresses each component of the research gap. This chapter is the
+conceptual blueprint; Chapter~\ref{ch:design} converts it into a system
+architecture and Chapter~\ref{ch:implementation} into code.
+
+\section{The Proposed Framework, Adversarial Geometric Distillation}
+
+Adversarial Geometric Distillation (AGD) is a post generation correction
+layer for three dimensional assets. It accepts a finished mesh, audits it for
+geometric hallucination using spectral and topological analysis, localizes the
+implicated structure to individual vertices, and applies a bounded, guarded
+correction that acts on both topology and geometry.
+
+Three commitments define it, and each is a direct response to a limitation
+identified in Chapter~\ref{ch:literature}.
+
+\begin{enumerate}[leftmargin=*]
+  \item Detection is geometry native. A critic scores every vertex from
+  connectivity, edge length, curvature and component membership statistics,
+  without consulting any image. This addresses the geometry blindness of
+  pixel space objectives and, critically, allows detection of defects that no
+  rendering exposes.
+
+  \item Grounding is projective, not linguistic. Where per view evidence
+  is used, it is mapped back onto the vertices each view can actually see through
+  a visibility test, producing a per vertex weight map that preserves the location
+  of the defect. This eliminates the semantic bottleneck.
+
+  \item Correction is structural before it is geometric. A topology
+  repair stage precedes the smoothing optimizer, and a geometry preservation guard
+  rejects any iteration that does not improve upon leaving the mesh untouched.
+  This addresses the unreachability result of
+  Section~\ref{sec:topology-unreachable}.
+\end{enumerate}
+
+\subsection{Formal Statement of the Correction Operator}
+\label{sec:correction-operator}
+
+The commitments above are stated precisely by treating AGD as a map on the
+space of meshes $\mathbb{M}$ rather than on the parameter space of a generator.
+Every prior mitigation reviewed in Chapter~\ref{ch:literature} is instead a map
+$\mathcal{G}_{\mathrm{prior}} : \Theta \to \Theta$ on generator parameters
+$\theta$, of the form $\theta \mapsto \theta - \eta\,\nabla_\theta
+(\mathcal{L}_{\mathrm{SDS}} + \mathcal{L}_{\mathrm{aux}})$, which requires
+$\nabla_\theta$ and therefore differentiable access to the generator. AGD is
+instead
+\begin{equation}
+\mathcal{A} : \mathbb{M} \to \mathbb{M}, \qquad
+\mathcal{A}(M_0) = M_{t^*}, \qquad
+M_{t+1} = \Phi(M_t) = \bigl(\mathcal{O}_{\mathrm{geo}} \circ
+\mathcal{T}_{\mathrm{topo}}\bigr)(M_t),
+\label{eq:correction-operator}
+\end{equation}
+with the best admissible iterate $t^*$ selected by the guard of
+Section~\ref{sec:stage-guard}. The signature is the argument: $\mathcal{A}$
+consumes a mesh and returns a mesh, and no term in Equation~\ref{eq:correction-operator}
+reads generator state or requires $\nabla_\theta$.
+
+\begin{proposition}[Generator agnosticism]
+\label{prop:generator-agnostic}
+For any two generators $G_1, G_2$ producing the same mesh $M_0$, $\mathcal{A}(M_0)$
+is identical.
+\end{proposition}
+\begin{proof}
+$\Phi$ in Equation~\ref{eq:correction-operator} is a function of $M_t$ alone; the
+guard's admissible set and objective, given in
+Section~\ref{sec:stage-guard}, depend only on surface area and the loop score,
+both functionals of the mesh. No term in the recursion reads how $M_0$ was
+produced.
+\end{proof}
+
+Proposition~\ref{prop:generator-agnostic} is what licenses applying the same
+operator to a closed commercial service that exposes no gradients and no
+weights, which Section~\ref{sec:eval-generator-survey} does directly. It is also
+why the contribution of this thesis is positioned as a correction layer rather
+than a generation improvement, the distinction stated in
+Section~\ref{sec:objectives}.
+
+\section{Hypothesis and Its Inspiration}
+
+\subsection{Statement of the Hypothesis}
+
+\begin{quote}
+Geometric hallucinations in generated three dimensional assets can be corrected
+more effectively when both detection and correction are expressed as spatial
+quantities defined on the mesh, rather than mediated through a semantic or
+image space channel; and such correction can be applied to an already generated
+asset without any access to, or modification of, the generative model that
+produced it.
+\end{quote}
+
+The hypothesis has two clauses, and they are separately testable. The first
+concerns effectiveness and is examined by the ground truth recovery
+experiment and the component ablation of Chapter~\ref{ch:evaluation}. The second
+concerns reach and is demonstrated by applying the framework to output from
+a closed commercial service whose optimization loop is inaccessible.
+
+\subsection{Inspiration}
+
+Four converging observations motivate the hypothesis.
+
+The first inspiration is the semantic bottleneck of Hallo3D
+\cite{wang2024hallo3d}. Hallo3D demonstrated that multimodal models can detect
+geometric hallucination, but showed that routing the correction through natural
+language imposes a lossy compression of spatial information. AGD inverts this.
+Detections are consumed as numerical quantities and projected immediately into
+vertex space, bypassing the language channel entirely.
+
+The second inspiration is spectral completeness \cite{chung1997spectral}. The
+result that the Laplacian spectrum encodes the connectivity properties of a graph
+motivates the hypothesis that spectral and topological metrics suffice to
+characterize connectivity based hallucinations, including those not visible
+in any rendered view. This is the property that makes a geometry only critic
+viable.
+
+The third inspiration is Laplacian mesh editing \cite{sorkine2005laplacian,
+botsch2008linear}. The result that quadratic Laplacian energies support bounded,
+targeted deformation under position constraints motivates the hypothesis that
+geometric refinement can be simultaneously selective, confined to
+implicated vertices, and safe, bounded by the anchor term.
+
+The fourth inspiration is isomorphism equivariance of graph convolution
+\cite{kipf2017gcn}. The equivariance of GCN propagation motivates the hypothesis
+that a critic trained on one set of meshes generalizes to meshes of arbitrary
+topology, making the approach applicable without per mesh retraining.
+
+\section{Inputs and Outputs of the Framework}
+\label{sec:inputs-outputs}
+
+\subsection{Inputs}
+
+Table~\ref{tab:inputs} specifies the inputs. Note that there is no text
+prompt. The system operates on a mesh, and where a conditioning signal is
+available it is the photograph from which that mesh was reconstructed. This is a
+deliberate consequence of the image-to-3D framing established in
+Section~\ref{sec:novel-approach}.
+
+\begin{table}[H]
+\centering
+\caption{Inputs to the AGD framework}
+\label{tab:inputs}
+\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.7cm}|p{2.9cm}|p{2.0cm}|Y|}
+\hline
+\textbf{Input} & \textbf{Format} & \textbf{Source} & \textbf{Description} \\
+\hline
+3D mesh & \code{.obj}, \code{.ply}, \code{.stl}, \code{.off} & Generator or
+dataset & The mesh to be audited and corrected. May contain geometric
+hallucinations. \emph{Required.} \\
+\hline
+Reference photograph & \code{.png}, \code{.jpg} & User & The image that
+conditioned generation. Enables image grounded detection and silhouette
+correction. \emph{Optional.} \\
+\hline
+\code{num\_views} $N$ & Integer (default 8) & Configuration & Number of camera
+positions for multi view rendering \\
+\hline
+\code{view\_method} & \code{fibonacci} $\vert$ \code{grid} & Configuration &
+Camera distribution strategy \\
+\hline
+\code{outer\_iters} & Integer (default 5) & Configuration & Number of outer
+refinement iterations \\
+\hline
+\code{lambda\_geo} $\lambda$ & Float $\in [0,1]$ & Configuration & Trade off
+between Laplacian smoothness and the distillation anchor \\
+\hline
+\code{voxel\_repair} & Boolean & Configuration & Enables volumetric re extraction
+in the repair stage \\
+\hline
+\code{max\_geometry\_loss} & Float (default 0.12) & Configuration & Guard
+threshold, the fraction of surface area an iteration may lose before rejection \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Outputs}
+
+Table~\ref{tab:outputs} specifies the outputs. The framework is deliberately an
+audit as well as a corrector, and the quantitative report is a first class
+output, because Section~\ref{sec:eval-generator-survey} establishes that visual
+inspection is not a sufficient quality criterion.
+
+\begin{table}[H]
+\centering
+\caption{Outputs of the AGD framework}
+\label{tab:outputs}
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.6cm}|p{2.6cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Output} & \textbf{Format} & \textbf{Description} \\
+\hline
+Corrected mesh & \code{.obj} & The refined asset, or the unmodified input if no
+iteration improved upon it \\
+\hline
+Quantitative audit & JSON & Components, genus, Euler characteristic, spectral
+irregularity, watertightness, before and after \\
+\hline
+Iteration history & JSON & Per iteration score, metrics, guard decision and
+acceptance status \\
+\hline
+Rendered views & PNG & RGB, depth, normal, silhouette and edge buffers per camera
+\\
+\hline
+Per vertex weight map & Array & The grounded localization used to drive
+correction \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\section{Process Workflow of the Framework}
+\label{sec:workflow}
+
+The pipeline operates as a closed loop of six stages, illustrated in
+Figure~\ref{fig:fig_4_1_pipeline}. Stages 2 to 6 repeat for each outer iteration;
+stage 1 runs once by default, for reasons given below.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_4_1_pipeline}
+\caption{The six stage AGD correction loop, showing the feedback path and the guard's
+rollback route.}
+\label{fig:fig_4_1_pipeline}
+\end{figure}
+
+\subsection{Stage 1, Topology Repair}
+\label{sec:stage-repair}
+
+The mesh is first corrected structurally. This stage exists because of
+Section~\ref{sec:topology-unreachable}. Smoothing provably cannot change component
+count or genus, so a framework relying on refinement alone can never remove a
+floater or close a tunnel.
+
+Three sub stages run in order. Volumetric re extraction voxelizes the
+surface, applies a morphological closing, flood fills to a solid, optionally
+carves the volume with the reference photograph's silhouette, and re extracts a
+single watertight outer shell by marching cubes \cite{lorensen1987marching}. This
+is the only mechanism in the framework capable of removing an interior
+shell, because a shell hidden inside the surface casts no silhouette and is
+therefore invisible to every view based detector. Floater removal
+discards connected components below a size threshold, always retaining the
+largest. Hole filling closes boundary loops, and is disabled by default
+so that legitimate openings are preserved.
+
+Because volumetric re extraction is a rewrite rather than an edit, its result is
+sanity checked. A mesh whose surface area falls outside a bounded ratio of the
+input's is rejected as a failed re extraction, typically indicating a voxel
+resolution too coarse for a thin walled object, and the pipeline falls back to
+surface local repair. This self rejection behavior is measured in
+Section~\ref{sec:eval-gt}.
+
+Repair runs once, at iteration 0, because it is a rewrite of the structure rather
+than an incremental improvement; repeating it would repeatedly discard the
+refinement performed since.
+
+\subsection{Stage 2, Multi View Rendering}
+
+Camera positions are distributed on the viewing sphere by the Fibonacci sphere
+construction,
+\begin{equation}
+\phi_i = \arccos\!\left(1 - \frac{2(i + 0.5)}{N}\right), \qquad
+\theta_i = \frac{2\pi i}{\varphi_{\text{gold}}}, \qquad
+\varphi_{\text{gold}} = \frac{1 + \sqrt{5}}{2},
+\label{eq:fibonacci}
+\end{equation}
+which gives approximately uniform coverage for any $N$ without a preferred axis.
+An azimuth/elevation grid is available as an alternative when systematic
+coverage of specific angles is required.
+
+Each camera produces five buffers, namely Phong shaded RGB; perspective correct depth via
+$1/z$ interpolation; a per pixel barycentrically interpolated normal map; a binary
+silhouette mask; and an edge/curvature map derived from depth gradient
+thresholding. The renderer is a software rasterizer requiring no GPU and no
+display server, a decision whose rationale is given in
+Table~\ref{tab:constraints}.
+
+\subsection{Stage 3, Detection}
+
+A set of independent detectors consumes the rendered views and emits a severity in
+$[0,1]$ per view. Detectors are individually toggleable, which makes an ablation a
+configuration change rather than a code change.
+
+The first detector is consistency, an angularly weighted all pairs appearance
+disagreement. Views that disagree with their angular neighbors, where
+appearance ought to be similar, are flagged. The second is Janus
+detection, the similarity between near opposite views after
+horizontal mirroring. Anomalously high mirrored similarity is the signature of
+the duplicated front artefact. The third is depth anomaly, the
+density of internal depth discontinuities plus
+silhouette fragmentation, both signatures of floating geometry. The fourth is
+image reference, the CLIP \cite{radford2021clip} similarity
+between rendered views and the conditioning photograph. This is the only
+detector that consults the target rather than the mesh's
+self consistency. The fifth, optional, detector is multimodal, a
+locally deployed LLaVA
+\cite{liu2023llava} inspection of subsampled views.
+
+Detector outputs are combined by maximum fusion into a single per view severity
+map and a global bias. The image reference detector is deliberately excluded
+from the fused per view map, because a whole image similarity has no per vertex
+locality; it contributes only a global correction weight. The empirical
+justification for that decision, and for treating the multimodal detector as
+optional rather than central, is given in Section~\ref{sec:eval-vlm}.
+
+\subsection{Stage 4, Geometric Grounding}
+\label{sec:stage-grounding}
+
+Grounding is the point at which the framework's central claim is realized. View
+evidence and geometric evidence are fused into a single spatial quantity.
+
+The critic produces a per vertex anomaly score directly. The heuristic form
+combines four features,
+\begin{equation}
+s(v_i) = \frac{
+  w_d z_{\deg}(v_i) + w_\ell z_{\mathrm{len}}(v_i)
++ w_c a_{\mathrm{curv}}(v_i) + w_f a_{\mathrm{comp}}(v_i)}
+{w_d + w_\ell + w_c + w_f},
+\label{eq:critic-score}
+\end{equation}
+where $z_{\deg}$ and $z_{\mathrm{len}}$ are $z$-scores of vertex valence and mean
+incident edge length, $a_{\mathrm{curv}}$ measures deviation of the vertex normal
+from the mean neighbor normal, and $a_{\mathrm{comp}}$ approaches unity for
+vertices on small disconnected components. The learned form consumes the same four
+features through two rounds of graph message passing, so that a vertex's score
+also depends on its neighbors' raw signals.
+
+Per view severities are mapped to vertices by projection with a visibility
+test. For each view, vertices are rasterized into a depth buffer, and only those
+that the camera can actually see receive that view's severity. The maximum across
+views is accumulated per vertex. This replaces the directional heuristic of selecting
+vertices whose normals face the camera with an actual occlusion test, which
+matters because a dense scan otherwise assigns severity to vertices hidden behind
+the surface.
+
+The two signals are combined into the final weight map. The critic's scores are
+thresholded at the top $\tau$ fraction, dilated by $h$ graph hops to preserve the
+connectivity of the flagged region, and mapped into $[w_{\min}, w_{\max}]$; the
+projected view bias is then combined elementwise by maximum. The dilation step is
+not incidental. Localizing and then dilating to preserve spatial connectivity is
+the same principle applied independently in the medical imaging literature
+\cite{zhou2026dear}, and it prevents a defect region from being fragmented into
+disconnected high weight islands.
+
+\subsection{Stage 5, Refinement}
+
+Refinement descends the combined energy of
+Equation~\ref{eq:combined-energy}, scaled per vertex by the grounded weights as in
+Equation~\ref{eq:weighted-update}. Vertices with low weight, meaning clean geometry,
+receive negligible updates; vertices with high weight receive the full step.
+
+Three optimizers compose. The anchored Laplacian optimizer provides
+smoothing with a fidelity anchor, using cotangent weights
+\cite{desbrun1999implicit} and a hard per step displacement clamp. The
+image guided optimizer adds a differentiable silhouette loss against the
+photograph's foreground mask, plus a CLIP similarity term. The diffusion
+prior optimizer applies score distillation from a frozen Stable Diffusion teacher
+\cite{rombach2022latentdiffusion}, supplying a general ``looks like a real
+object'' signal rather than a photograph specific one.
+
+The distinction between the last two is worth stating, because they are
+complementary rather than redundant. The image guided optimizer pulls the mesh
+toward this particular photograph, while the diffusion prior pulls it
+toward the manifold of plausible objects in general.
+
+\subsection{Stage 6, Scoring and the Geometry Preservation Guard}
+\label{sec:stage-guard}
+
+Each iteration is scored by
+\begin{equation}
+S = (1 - \omega)\, S_{\mathrm{loop}} + \omega\, \bar{s}_{\mathrm{view}}
+  + \gamma\, P_{\mathrm{fidelity}},
+\label{eq:combined-score}
+\end{equation}
+where $S_{\mathrm{loop}}$ blends component count, genus, spectral irregularity and
+face quality; $\bar{s}_{\mathrm{view}}$ is the mean detected severity; and
+$P_{\mathrm{fidelity}}$ penalizes deviation of surface area from the original.
+
+The guard is the safety property of the framework, and it exists because of a
+perverse incentive in Equation~\ref{eq:combined-score}. Since fewer components and
+lower genus reduce $S_{\mathrm{loop}}$, an unguarded search would select the
+most destroyed iteration, and a mesh of a flower would converge toward a
+mesh of a stick. The guard therefore imposes three rules.
+
+\begin{enumerate}[leftmargin=*]
+  \item Symmetric disqualification. An iteration losing more than
+  $\alpha_{\mathrm{loss}}$ of the original surface area is rejected as
+  destructive; one gaining more than $\alpha_{\mathrm{growth}}$ is rejected
+  as crumpled. A one sided check would admit high frequency noise, which inflates
+  area while visibly destroying the surface.
+  \item Baseline seeding. The candidate search is initialized with the
+  unedited mesh, so an edit is retained only if it beats doing nothing.
+  \item Rollback with backoff. A rejected edit returns to the last
+  accepted state rather than compounding onto the damage, and the guidance step
+  size is halved before the retry.
+\end{enumerate}
+
+The guard is re baselined after the repair stage, because repair legitimately
+removes area, which is its purpose, and charging that removal against the
+optimizer would block every subsequent edit.
+
+Stated formally, with $A(M)$ the surface area, $A_{\mathrm{growth}}$ and
+$A_{\mathrm{loss}}$ the two area references of
+Section~\ref{sec:impl-guard}, and $\mathrm{loss}(M_t) = 1 - A(M_t)/A_{\mathrm{loss}}$,
+$\mathrm{growth}(M_t) = A(M_t)/A_{\mathrm{growth}} - 1$, the admissible set at
+outer iteration $t$ is
+\begin{equation}
+\mathcal{F} = \bigl\{\, t \;:\; \mathrm{loss}(M_t) \le \alpha_{\mathrm{loss}}
+\;\wedge\; \mathrm{growth}(M_t) \le \alpha_{\mathrm{growth}} \,\bigr\},
+\qquad \alpha_{\mathrm{loss}} = 0.12,\; \alpha_{\mathrm{growth}} = 0.15,
+\label{eq:guard-admissible}
+\end{equation}
+and the selected iterate minimizes the guarded objective
+\begin{equation}
+t^* = \operatorname*{arg\,min}_{t \,\in\, \mathcal{F}} J(M_t), \qquad
+J(M_t) = S(M_t) + \gamma\, P_{\mathrm{fidelity}}(M_t), \qquad \gamma = 2.0,
+\label{eq:guard-objective}
+\end{equation}
+where $S(M_t)$ is the combined score of Equation~\ref{eq:combined-score} and the
+soft fidelity penalty carries the dead band $\delta = 0.02$ of item 1 above,
+\begin{equation}
+P_{\mathrm{fidelity}}(M_t) = \max\!\bigl(0,\, \mathrm{loss}(M_t) - \delta\bigr)
+  + \max\!\bigl(0,\, \mathrm{growth}(M_t) - \delta\bigr).
+\label{eq:guard-fidelity}
+\end{equation}
+The dead band applies only to $P_{\mathrm{fidelity}}$; the hard caps
+$\alpha_{\mathrm{loss}}, \alpha_{\mathrm{growth}}$ in
+Equation~\ref{eq:guard-admissible} are never relaxed, because the candidate
+search is seeded with $t=0$, so an edit that drifts by less than $\delta$ is not
+penalized against doing nothing, but no edit is ever admitted purely by that
+leniency. Because $t=0$ (the unedited input) is always a member of
+$\mathcal{F}$, $J(M_0)$ is an upper bound on $J(M_{t^*})$, which is the formal
+statement of the non regression property: refinement can never return a mesh
+that scores worse, under $J$, than the mesh it was given.
+
+\section{Technologies Identified}
+
+Table~\ref{tab:technologies} lists the technologies employed and the role of each.
+It differs from the corresponding table in the project proposal in three respects,
+all traceable to Table~\ref{tab:constraints}. The generation backbone is
+feed forward rather than SDS based, the differentiable renderer is pure PyTorch
+rather than a compiled rasterizer, and the multimodal detector is a quantized CPU
+build.
+
+\begin{table}[H]
+\centering
+\caption{Technologies employed in the AGD framework}
+\label{tab:technologies}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.0cm}|p{3.4cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Category} & \textbf{Technology} & \textbf{Role} \\
+\hline
+3D geometry & Trimesh & Mesh input/output, topology extraction, vertex normals,
+surface sampling \\
+\hline
+Rendering & NumPy software rasterizer & Multi view buffers without GPU or display
+server \\
+\hline
+Differentiable rendering & Pure PyTorch soft rasterizer \cite{liu2019softras} &
+Gradient path from image loss to vertex positions \\
+\hline
+Spectral analysis & SciPy sparse & Laplacian construction, partial eigensolvers,
+$k$-d tree nearest neighbors \\
+\hline
+Graph machine learning & PyTorch Geometric & Graph convolutional critic \\
+\hline
+Volumetric repair & SciPy \code{ndimage}, marching cubes
+\cite{lorensen1987marching} & Occupancy closing, flood fill, surface
+re extraction \\
+\hline
+Image guidance & CLIP \cite{radford2021clip} & Photo conditioned similarity and
+gradient \\
+\hline
+Diffusion prior & Stable Diffusion 1.5 \cite{rombach2022latentdiffusion} & Frozen
+score distillation teacher \\
+\hline
+Multimodal detection & LLaVA-v1.6 \cite{liu2023llava}, 4-bit, CPU & Optional
+per view semantic inspection \\
+\hline
+Generation & Shap-E \cite{jun2023shape}; commercial API & Producing the meshes
+that AGD corrects \\
+\hline
+Application & FastAPI, React & Interactive demonstration with live progress
+streaming \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\section{Features of the Proposed Framework}
+
+The first feature is geometry complete detection. The discriminator and critic
+operate on the mesh's adjacency structure, detecting hallucinations invisible in
+any rendered view, including occluded components, interior shells and non manifold patches.
+This property is absent from all image based approaches, and
+Section~\ref{sec:eval-vlm} demonstrates empirically why it is necessary rather
+than merely desirable.
+
+The second feature is vertex level spatial localization. The grounding module
+produces a weight map at vertex resolution, in contrast to the global scalar or
+text string produced by prior detection methods.
+
+The third feature is topological correction capability. The repair stage edits
+the simplicial complex, and can therefore remove handles, delete floaters and
+close surfaces, a capability no vertex motion optimizer and no image space loss
+possesses.
+
+The fourth feature is guarded, non regressive operation. The guard guarantees
+that the framework never returns a mesh worse than its input under the evaluation
+criterion. If no edit improves on doing nothing, the original is returned
+unchanged.
+
+The fifth feature is generator independence. AGD requires only a mesh. It
+therefore applies to open local generators and closed commercial services alike,
+and to assets whose provenance is unknown.
+
+The sixth feature is quantitative audit. Every run emits a machine readable
+report of topological and spectral properties before and after, making the
+framework usable as an inspection tool independently of its corrective function.
+
+\section{Target Users and Use Scenarios}
+
+The first group is 3D content practitioners, game developers, visualization and
+e commerce asset producers, who obtain meshes from generative services and need
+them to be simulation ready, cleanly simplifiable or manufacturable. For this
+group the audit output is as valuable as the correction, because it identifies
+which assets require manual attention.
+
+The second group is researchers in generative 3D who require an objective, reproducible
+measure of geometric quality for comparing generators. The cross generator survey
+of Section~\ref{sec:eval-generator-survey} is an instance of this use.
+
+The third group is operators of generation pipelines, who can use the framework's quality
+gate to reject and regenerate poor samples automatically, rather than passing
+defective geometry downstream.
+
+\section{How the Process Addresses the Technological Gap}
+
+Table~\ref{tab:gap-mapping} maps each component of the research gap stated in
+Section~\ref{sec:research-gap} onto the stage of the workflow that addresses it.
+
+\begin{table}[H]
+\centering
+\caption{Mapping from research gap components to workflow stages}
+\label{tab:gap-mapping}
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{4.6cm}|p{2.6cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Gap component} & \textbf{Addressed by} & \textbf{Mechanism} \\
+\hline
+No geometric energy term in the objective & Stages 4, 6 & Composite discriminator
+defines an energy on topological and spectral properties of the mesh itself \\
+\hline
+No spatially localized correction signal & Stage 4 & Per vertex critic scores plus
+visibility tested projection of view severities \\
+\hline
+Language channel of insufficient capacity & Stages 3, 4 & Detector output consumed
+numerically; no text is ever re transmitted to a generative model \\
+\hline
+Topology unreachable by vertex motion & Stage 1 & Volumetric re extraction edits
+the simplicial complex directly \\
+\hline
+Mitigation requires generator access & Whole pipeline & Operates on a finished
+mesh, with no access to the generator \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+The mechanism at the center of this mapping, the projection of a per view
+severity onto only those vertices a camera can actually see, is illustrated in
+Figure~\ref{fig:fig_4_2_grounding}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_4_2_grounding}
+\caption{Projective grounding, mapping a per view severity onto the vertices that view can
+actually see.}
+\label{fig:fig_4_2_grounding}
+\end{figure}
+
+\section{Summary}
+
+This chapter presented the conceptual design of Adversarial Geometric
+Distillation. It stated the hypothesis in two separately testable clauses,
+namely the effectiveness of spatial over semantic mediation, and applicability without
+generator access, and traced each to its inspiration in the literature. It
+specified the inputs and outputs, noting in particular that no text prompt appears
+anywhere in the framework, the conditioning signal being a photograph where one is
+available. It described the six stage workflow, comprising structural repair before geometric
+refinement, multi view rendering, independent and individually toggleable
+detectors, projective grounding with a visibility test, composed refinement
+optimizers, and a symmetric preservation guard with rollback and step size
+backoff. It identified the technologies employed and the deviations from the
+proposal that hardware forced, enumerated six features of the framework, and
+identified its intended users. Finally it mapped each component of the research
+gap onto the stage that addresses it. Chapter~\ref{ch:design} now converts this
+conceptual blueprint into a system architecture.

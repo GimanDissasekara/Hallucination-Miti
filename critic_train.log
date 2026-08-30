@@ -1,0 +1,470 @@
+Found 400 candidate mesh(es); computing heuristic targets...
+  [OK]   bathtub_0002_clean.ply: 144 vertices, mean heuristic score=0.555
+  [OK]   bathtub_0002_hole.ply: 140 vertices, mean heuristic score=0.547
+  [OK]   bathtub_0010_clean.ply: 1,965 vertices, mean heuristic score=0.194
+  [OK]   bathtub_0010_spike.ply: 2,007 vertices, mean heuristic score=0.208
+  [OK]   bathtub_0011_clean.ply: 17,045 vertices, mean heuristic score=0.264
+  [OK]   bathtub_0011_hole.ply: 15,734 vertices, mean heuristic score=0.270
+  [OK]   bathtub_0016_clean.ply: 365 vertices, mean heuristic score=0.398
+  [OK]   bathtub_0016_hole.ply: 353 vertices, mean heuristic score=0.388
+  [OK]   bathtub_0031_clean.ply: 100 vertices, mean heuristic score=0.237
+  [OK]   bathtub_0031_floater.ply: 142 vertices, mean heuristic score=0.280
+  [OK]   bathtub_0034_clean.ply: 6,631 vertices, mean heuristic score=0.575
+  [OK]   bathtub_0034_hole.ply: 6,225 vertices, mean heuristic score=0.566
+  [OK]   bathtub_0042_clean.ply: 1,179 vertices, mean heuristic score=0.565
+  [OK]   bathtub_0042_hole.ply: 1,107 vertices, mean heuristic score=0.552
+  [OK]   bathtub_0043_clean.ply: 2,596 vertices, mean heuristic score=0.553
+  [OK]   bathtub_0043_spike.ply: 2,723 vertices, mean heuristic score=0.512
+  [OK]   bathtub_0053_clean.ply: 8,772 vertices, mean heuristic score=0.491
+  [OK]   bathtub_0053_floater.ply: 8,814 vertices, mean heuristic score=0.491
+  [OK]   bathtub_0057_clean.ply: 587 vertices, mean heuristic score=0.536
+  [OK]   bathtub_0057_spike.ply: 626 vertices, mean heuristic score=0.507
+  [OK]   bathtub_0059_clean.ply: 234 vertices, mean heuristic score=0.556
+  [OK]   bathtub_0059_floater.ply: 276 vertices, mean heuristic score=0.546
+  [OK]   bathtub_0066_clean.ply: 1,458 vertices, mean heuristic score=0.587
+  [OK]   bathtub_0066_spike.ply: 1,549 vertices, mean heuristic score=0.534
+  [OK]   bathtub_0067_clean.ply: 377 vertices, mean heuristic score=0.313
+  [OK]   bathtub_0067_hole.ply: 345 vertices, mean heuristic score=0.297
+  [OK]   bathtub_0068_clean.ply: 226 vertices, mean heuristic score=0.242
+  [OK]   bathtub_0068_floater.ply: 268 vertices, mean heuristic score=0.280
+  [OK]   bathtub_0074_clean.ply: 234 vertices, mean heuristic score=0.211
+  [OK]   bathtub_0074_hole.ply: 234 vertices, mean heuristic score=0.217
+  [OK]   bathtub_0077_clean.ply: 1,684 vertices, mean heuristic score=0.571
+  [OK]   bathtub_0077_hole.ply: 1,568 vertices, mean heuristic score=0.565
+  [OK]   bathtub_0081_clean.ply: 638 vertices, mean heuristic score=0.421
+  [OK]   bathtub_0081_floater.ply: 680 vertices, mean heuristic score=0.427
+  [OK]   bathtub_0083_clean.ply: 1,787 vertices, mean heuristic score=0.509
+  [OK]   bathtub_0083_floater.ply: 1,829 vertices, mean heuristic score=0.510
+  [OK]   bathtub_0084_clean.ply: 812 vertices, mean heuristic score=0.496
+  [OK]   bathtub_0084_floater.ply: 854 vertices, mean heuristic score=0.500
+  [OK]   bathtub_0101_clean.ply: 2,287 vertices, mean heuristic score=0.282
+  [OK]   bathtub_0101_spike.ply: 2,358 vertices, mean heuristic score=0.290
+  [OK]   bed_0104_clean.ply: 46 vertices, mean heuristic score=0.553
+  [OK]   bed_0104_floater.ply: 88 vertices, mean heuristic score=0.408
+  [OK]   bed_0117_clean.ply: 396 vertices, mean heuristic score=0.378
+  [OK]   bed_0117_hole.ply: 381 vertices, mean heuristic score=0.377
+  [OK]   bed_0139_clean.ply: 160 vertices, mean heuristic score=0.284
+  [OK]   bed_0139_hole.ply: 152 vertices, mean heuristic score=0.291
+  [OK]   bed_0159_clean.ply: 7,136 vertices, mean heuristic score=0.684
+  [OK]   bed_0159_floater.ply: 7,178 vertices, mean heuristic score=0.684
+  [OK]   bed_0180_clean.ply: 438 vertices, mean heuristic score=0.713
+  [OK]   bed_0180_spike.ply: 483 vertices, mean heuristic score=0.632
+  [OK]   bed_0189_clean.ply: 9,940 vertices, mean heuristic score=0.523
+  [OK]   bed_0189_floater.ply: 9,982 vertices, mean heuristic score=0.524
+  [OK]   bed_0202_clean.ply: 6,714 vertices, mean heuristic score=0.290
+  [OK]   bed_0202_floater.ply: 6,756 vertices, mean heuristic score=0.291
+  [OK]   bed_0216_clean.ply: 285 vertices, mean heuristic score=0.405
+  [OK]   bed_0216_hole.ply: 280 vertices, mean heuristic score=0.415
+  [OK]   bed_0219_clean.ply: 719 vertices, mean heuristic score=0.443
+  [OK]   bed_0219_spike.ply: 760 vertices, mean heuristic score=0.420
+  [OK]   bed_0224_clean.ply: 40,594 vertices, mean heuristic score=0.544
+  [OK]   bed_0224_spike.ply: 42,249 vertices, mean heuristic score=0.501
+  [OK]   bed_0236_clean.ply: 201 vertices, mean heuristic score=0.416
+  [OK]   bed_0236_spike.ply: 211 vertices, mean heuristic score=0.416
+  [OK]   bed_0242_clean.ply: 748 vertices, mean heuristic score=0.307
+  [OK]   bed_0242_spike.ply: 785 vertices, mean heuristic score=0.324
+  [OK]   bed_0252_clean.ply: 535 vertices, mean heuristic score=0.376
+  [OK]   bed_0252_spike.ply: 558 vertices, mean heuristic score=0.392
+  [OK]   bed_0256_clean.ply: 1,314 vertices, mean heuristic score=0.459
+  [OK]   bed_0256_spike.ply: 1,351 vertices, mean heuristic score=0.453
+  [OK]   bed_0269_clean.ply: 10,539 vertices, mean heuristic score=0.580
+  [OK]   bed_0269_floater.ply: 10,581 vertices, mean heuristic score=0.580
+  [OK]   bed_0310_clean.ply: 335 vertices, mean heuristic score=0.520
+  [OK]   bed_0310_floater.ply: 377 vertices, mean heuristic score=0.492
+  [OK]   bed_0340_clean.ply: 1,235 vertices, mean heuristic score=0.634
+  [OK]   bed_0340_floater.ply: 1,277 vertices, mean heuristic score=0.633
+  [OK]   bed_0480_clean.ply: 8,055 vertices, mean heuristic score=0.254
+  [OK]   bed_0480_spike.ply: 8,082 vertices, mean heuristic score=0.265
+  [OK]   bed_0508_clean.ply: 6,012 vertices, mean heuristic score=0.334
+  [OK]   bed_0508_spike.ply: 6,094 vertices, mean heuristic score=0.338
+  [OK]   bed_0509_clean.ply: 3,084 vertices, mean heuristic score=0.601
+  [OK]   bed_0509_floater.ply: 3,126 vertices, mean heuristic score=0.600
+  [OK]   chair_0022_clean.ply: 2,276 vertices, mean heuristic score=0.638
+  [OK]   chair_0022_spike.ply: 2,787 vertices, mean heuristic score=0.511
+  [OK]   chair_0044_clean.ply: 200 vertices, mean heuristic score=0.263
+  [OK]   chair_0044_floater.ply: 242 vertices, mean heuristic score=0.298
+  [OK]   chair_0114_clean.ply: 1,663 vertices, mean heuristic score=0.377
+  [OK]   chair_0114_floater.ply: 1,705 vertices, mean heuristic score=0.380
+  [OK]   chair_0180_clean.ply: 525 vertices, mean heuristic score=0.377
+  [OK]   chair_0180_hole.ply: 500 vertices, mean heuristic score=0.367
+  [OK]   chair_0208_clean.ply: 6,086 vertices, mean heuristic score=0.434
+  [OK]   chair_0208_floater.ply: 6,128 vertices, mean heuristic score=0.434
+  [OK]   chair_0343_clean.ply: 1,794 vertices, mean heuristic score=0.315
+  [OK]   chair_0343_hole.ply: 1,712 vertices, mean heuristic score=0.332
+  [OK]   chair_0354_clean.ply: 4,003 vertices, mean heuristic score=0.563
+  [OK]   chair_0354_spike.ply: 4,164 vertices, mean heuristic score=0.523
+  [OK]   chair_0365_clean.ply: 1,387 vertices, mean heuristic score=0.298
+  [OK]   chair_0365_floater.ply: 1,429 vertices, mean heuristic score=0.304
+  [OK]   chair_0374_clean.ply: 1,801 vertices, mean heuristic score=0.671
+  [OK]   chair_0374_floater.ply: 1,843 vertices, mean heuristic score=0.667
+  [OK]   chair_0505_clean.ply: 719 vertices, mean heuristic score=0.551
+  [OK]   chair_0505_hole.ply: 687 vertices, mean heuristic score=0.545
+  [OK]   chair_0511_clean.ply: 2,339 vertices, mean heuristic score=0.385
+  [OK]   chair_0511_spike.ply: 2,402 vertices, mean heuristic score=0.397
+  [OK]   chair_0581_clean.ply: 1,834 vertices, mean heuristic score=0.467
+  [OK]   chair_0581_floater.ply: 1,876 vertices, mean heuristic score=0.469
+  [OK]   chair_0608_clean.ply: 8,854 vertices, mean heuristic score=0.242
+  [OK]   chair_0608_hole.ply: 8,189 vertices, mean heuristic score=0.222
+  [OK]   chair_0676_clean.ply: 10,459 vertices, mean heuristic score=0.435
+  [OK]   chair_0676_floater.ply: 10,501 vertices, mean heuristic score=0.435
+  [OK]   chair_0680_clean.ply: 7,627 vertices, mean heuristic score=0.314
+  [OK]   chair_0680_floater.ply: 7,669 vertices, mean heuristic score=0.315
+  [OK]   chair_0690_clean.ply: 7,547 vertices, mean heuristic score=0.475
+  [OK]   chair_0690_hole.ply: 7,193 vertices, mean heuristic score=0.473
+  [OK]   chair_0692_clean.ply: 2,323 vertices, mean heuristic score=0.316
+  [OK]   chair_0692_hole.ply: 2,260 vertices, mean heuristic score=0.319
+  [OK]   chair_0702_clean.ply: 1,213 vertices, mean heuristic score=0.635
+  [OK]   chair_0702_floater.ply: 1,255 vertices, mean heuristic score=0.632
+  [OK]   chair_0838_clean.ply: 1,666 vertices, mean heuristic score=0.405
+  [OK]   chair_0838_floater.ply: 1,708 vertices, mean heuristic score=0.408
+  [OK]   chair_0853_clean.ply: 8,183 vertices, mean heuristic score=0.536
+  [OK]   chair_0853_hole.ply: 7,635 vertices, mean heuristic score=0.536
+  [OK]   desk_0004_clean.ply: 370 vertices, mean heuristic score=0.292
+  [OK]   desk_0004_floater.ply: 412 vertices, mean heuristic score=0.313
+  [OK]   desk_0009_clean.ply: 1,562 vertices, mean heuristic score=0.531
+  [OK]   desk_0009_hole.ply: 1,448 vertices, mean heuristic score=0.543
+  [OK]   desk_0012_clean.ply: 5,971 vertices, mean heuristic score=0.445
+  [OK]   desk_0012_spike.ply: 6,222 vertices, mean heuristic score=0.447
+  [OK]   desk_0050_clean.ply: 83 vertices, mean heuristic score=0.281
+  [OK]   desk_0050_hole.ply: 83 vertices, mean heuristic score=0.281
+  [OK]   desk_0060_clean.ply: 200 vertices, mean heuristic score=0.522
+  [OK]   desk_0060_floater.ply: 242 vertices, mean heuristic score=0.514
+  [OK]   desk_0062_clean.ply: 912 vertices, mean heuristic score=0.256
+  [OK]   desk_0062_hole.ply: 868 vertices, mean heuristic score=0.260
+  [OK]   desk_0071_clean.ply: 359 vertices, mean heuristic score=0.271
+  [OK]   desk_0071_spike.ply: 381 vertices, mean heuristic score=0.289
+  [OK]   desk_0075_clean.ply: 5,750 vertices, mean heuristic score=0.366
+  [OK]   desk_0075_spike.ply: 5,957 vertices, mean heuristic score=0.375
+  [OK]   desk_0083_clean.ply: 345 vertices, mean heuristic score=0.354
+  [OK]   desk_0083_floater.ply: 387 vertices, mean heuristic score=0.371
+  [OK]   desk_0092_clean.ply: 1,136 vertices, mean heuristic score=0.331
+  [OK]   desk_0092_floater.ply: 1,178 vertices, mean heuristic score=0.334
+  [OK]   desk_0099_clean.ply: 292 vertices, mean heuristic score=0.241
+  [OK]   desk_0099_spike.ply: 307 vertices, mean heuristic score=0.255
+  [OK]   desk_0105_clean.ply: 7,566 vertices, mean heuristic score=0.423
+  [OK]   desk_0105_hole.ply: 7,029 vertices, mean heuristic score=0.429
+  [OK]   desk_0116_clean.ply: 829 vertices, mean heuristic score=0.387
+  [OK]   desk_0116_hole.ply: 788 vertices, mean heuristic score=0.394
+  [OK]   desk_0119_clean.ply: 374 vertices, mean heuristic score=0.439
+  [OK]   desk_0119_spike.ply: 408 vertices, mean heuristic score=0.418
+  [OK]   desk_0142_clean.ply: 177 vertices, mean heuristic score=0.561
+  [OK]   desk_0142_floater.ply: 219 vertices, mean heuristic score=0.532
+  [OK]   desk_0173_clean.ply: 96 vertices, mean heuristic score=0.278
+  [OK]   desk_0173_hole.ply: 96 vertices, mean heuristic score=0.282
+  [OK]   desk_0181_clean.ply: 232 vertices, mean heuristic score=0.258
+  [OK]   desk_0181_spike.ply: 246 vertices, mean heuristic score=0.278
+  [OK]   desk_0183_clean.ply: 722 vertices, mean heuristic score=0.287
+  [OK]   desk_0183_floater.ply: 764 vertices, mean heuristic score=0.300
+  [OK]   desk_0186_clean.ply: 67 vertices, mean heuristic score=0.638
+  [OK]   desk_0186_floater.ply: 109 vertices, mean heuristic score=0.483
+  [OK]   desk_0195_clean.ply: 4,267 vertices, mean heuristic score=0.424
+  [OK]   desk_0195_spike.ply: 4,526 vertices, mean heuristic score=0.420
+  [OK]   dresser_0001_clean.ply: 588 vertices, mean heuristic score=0.304
+  [OK]   dresser_0001_hole.ply: 585 vertices, mean heuristic score=0.308
+  [OK]   dresser_0002_clean.ply: 138 vertices, mean heuristic score=0.324
+  [OK]   dresser_0002_hole.ply: 132 vertices, mean heuristic score=0.325
+  [OK]   dresser_0004_clean.ply: 1,458 vertices, mean heuristic score=0.444
+  [OK]   dresser_0004_floater.ply: 1,500 vertices, mean heuristic score=0.447
+  [OK]   dresser_0006_clean.ply: 270 vertices, mean heuristic score=0.468
+  [OK]   dresser_0006_spike.ply: 297 vertices, mean heuristic score=0.465
+  [OK]   dresser_0008_clean.ply: 270 vertices, mean heuristic score=0.467
+  [OK]   dresser_0008_spike.ply: 297 vertices, mean heuristic score=0.458
+  [OK]   dresser_0021_clean.ply: 3,628 vertices, mean heuristic score=0.308
+  [OK]   dresser_0021_floater.ply: 3,670 vertices, mean heuristic score=0.310
+  [OK]   dresser_0026_clean.ply: 2,008 vertices, mean heuristic score=0.314
+  [OK]   dresser_0026_hole.ply: 1,807 vertices, mean heuristic score=0.347
+  [OK]   dresser_0030_clean.ply: 217 vertices, mean heuristic score=0.499
+  [OK]   dresser_0030_hole.ply: 210 vertices, mean heuristic score=0.503
+  [OK]   dresser_0032_clean.ply: 10,718 vertices, mean heuristic score=0.358
+  [OK]   dresser_0032_hole.ply: 10,023 vertices, mean heuristic score=0.362
+  [OK]   dresser_0034_clean.ply: 232 vertices, mean heuristic score=0.321
+  [OK]   dresser_0034_hole.ply: 226 vertices, mean heuristic score=0.324
+  [OK]   dresser_0036_clean.ply: 64 vertices, mean heuristic score=0.295
+  [OK]   dresser_0036_floater.ply: 106 vertices, mean heuristic score=0.306
+  [OK]   dresser_0053_clean.ply: 99 vertices, mean heuristic score=0.257
+  [OK]   dresser_0053_spike.ply: 104 vertices, mean heuristic score=0.257
+  [OK]   dresser_0058_clean.ply: 6,069 vertices, mean heuristic score=0.503
+  [OK]   dresser_0058_floater.ply: 6,111 vertices, mean heuristic score=0.504
+  [OK]   dresser_0070_clean.ply: 64 vertices, mean heuristic score=0.269
+  [OK]   dresser_0070_floater.ply: 106 vertices, mean heuristic score=0.287
+  [OK]   dresser_0089_clean.ply: 1,312 vertices, mean heuristic score=0.344
+  [OK]   dresser_0089_floater.ply: 1,354 vertices, mean heuristic score=0.346
+  [OK]   dresser_0104_clean.ply: 109 vertices, mean heuristic score=0.541
+  [OK]   dresser_0104_spike.ply: 120 vertices, mean heuristic score=0.485
+  [OK]   dresser_0112_clean.ply: 92 vertices, mean heuristic score=0.257
+  [OK]   dresser_0112_hole.ply: 92 vertices, mean heuristic score=0.255
+  [OK]   dresser_0123_clean.ply: 706 vertices, mean heuristic score=0.527
+  [OK]   dresser_0123_spike.ply: 759 vertices, mean heuristic score=0.469
+  [OK]   dresser_0136_clean.ply: 3,694 vertices, mean heuristic score=0.221
+  [OK]   dresser_0136_hole.ply: 3,409 vertices, mean heuristic score=0.228
+  [OK]   dresser_0196_clean.ply: 1,772 vertices, mean heuristic score=0.442
+  [OK]   dresser_0196_hole.ply: 1,671 vertices, mean heuristic score=0.449
+  [OK]   monitor_0005_clean.ply: 370 vertices, mean heuristic score=0.523
+  [OK]   monitor_0005_spike.ply: 399 vertices, mean heuristic score=0.489
+  [OK]   monitor_0029_clean.ply: 1,165 vertices, mean heuristic score=0.464
+  [OK]   monitor_0029_floater.ply: 1,207 vertices, mean heuristic score=0.466
+  [OK]   monitor_0037_clean.ply: 124 vertices, mean heuristic score=0.217
+  [OK]   monitor_0037_spike.ply: 129 vertices, mean heuristic score=0.240
+  [OK]   monitor_0049_clean.ply: 2,985 vertices, mean heuristic score=0.404
+  [OK]   monitor_0049_floater.ply: 3,027 vertices, mean heuristic score=0.406
+  [OK]   monitor_0056_clean.ply: 5,071 vertices, mean heuristic score=0.444
+  [OK]   monitor_0056_floater.ply: 5,113 vertices, mean heuristic score=0.445
+  [OK]   monitor_0134_clean.ply: 2,465 vertices, mean heuristic score=0.273
+  [OK]   monitor_0134_floater.ply: 2,507 vertices, mean heuristic score=0.277
+  [OK]   monitor_0136_clean.ply: 1,890 vertices, mean heuristic score=0.450
+  [OK]   monitor_0136_spike.ply: 1,982 vertices, mean heuristic score=0.456
+  [OK]   monitor_0145_clean.ply: 378 vertices, mean heuristic score=0.357
+  [OK]   monitor_0145_floater.ply: 420 vertices, mean heuristic score=0.368
+  [OK]   monitor_0149_clean.ply: 112 vertices, mean heuristic score=0.274
+  [OK]   monitor_0149_spike.ply: 122 vertices, mean heuristic score=0.286
+  [OK]   monitor_0161_clean.ply: 76 vertices, mean heuristic score=0.302
+  [OK]   monitor_0161_floater.ply: 118 vertices, mean heuristic score=0.316
+  [OK]   monitor_0196_clean.ply: 2,513 vertices, mean heuristic score=0.433
+  [OK]   monitor_0196_floater.ply: 2,555 vertices, mean heuristic score=0.435
+  [OK]   monitor_0285_clean.ply: 1,398 vertices, mean heuristic score=0.394
+  [OK]   monitor_0285_hole.ply: 1,330 vertices, mean heuristic score=0.372
+  [OK]   monitor_0289_clean.ply: 598 vertices, mean heuristic score=0.341
+  [OK]   monitor_0289_floater.ply: 640 vertices, mean heuristic score=0.346
+  [OK]   monitor_0296_clean.ply: 648 vertices, mean heuristic score=0.266
+  [OK]   monitor_0296_floater.ply: 690 vertices, mean heuristic score=0.280
+  [OK]   monitor_0323_clean.ply: 59 vertices, mean heuristic score=0.358
+  [OK]   monitor_0323_hole.ply: 59 vertices, mean heuristic score=0.354
+  [OK]   monitor_0329_clean.ply: 6,455 vertices, mean heuristic score=0.531
+  [OK]   monitor_0329_spike.ply: 6,838 vertices, mean heuristic score=0.530
+  [OK]   monitor_0331_clean.ply: 464 vertices, mean heuristic score=0.364
+  [OK]   monitor_0331_spike.ply: 486 vertices, mean heuristic score=0.380
+  [OK]   monitor_0338_clean.ply: 180 vertices, mean heuristic score=0.387
+  [OK]   monitor_0338_floater.ply: 222 vertices, mean heuristic score=0.394
+  [OK]   monitor_0344_clean.ply: 276 vertices, mean heuristic score=0.291
+  [OK]   monitor_0344_hole.ply: 265 vertices, mean heuristic score=0.285
+  [OK]   monitor_0346_clean.ply: 537 vertices, mean heuristic score=0.404
+  [OK]   monitor_0346_spike.ply: 570 vertices, mean heuristic score=0.396
+  [OK]   night_stand_0008_clean.ply: 72 vertices, mean heuristic score=0.559
+  [OK]   night_stand_0008_hole.ply: 72 vertices, mean heuristic score=0.560
+  [OK]   night_stand_0017_clean.ply: 208 vertices, mean heuristic score=0.471
+  [OK]   night_stand_0017_hole.ply: 202 vertices, mean heuristic score=0.468
+  [OK]   night_stand_0020_clean.ply: 130 vertices, mean heuristic score=0.269
+  [OK]   night_stand_0020_hole.ply: 125 vertices, mean heuristic score=0.277
+  [OK]   night_stand_0023_clean.ply: 120 vertices, mean heuristic score=0.480
+  [OK]   night_stand_0023_hole.ply: 119 vertices, mean heuristic score=0.489
+  [OK]   night_stand_0024_clean.ply: 816 vertices, mean heuristic score=0.475
+  [OK]   night_stand_0024_spike.ply: 884 vertices, mean heuristic score=0.415
+  [OK]   night_stand_0040_clean.ply: 1,999 vertices, mean heuristic score=0.648
+  [OK]   night_stand_0040_spike.ply: 2,266 vertices, mean heuristic score=0.560
+  [OK]   night_stand_0052_clean.ply: 2,710 vertices, mean heuristic score=0.655
+  [OK]   night_stand_0052_spike.ply: 3,296 vertices, mean heuristic score=0.548
+  [OK]   night_stand_0055_clean.ply: 104 vertices, mean heuristic score=0.391
+  [OK]   night_stand_0055_spike.ply: 112 vertices, mean heuristic score=0.394
+  [OK]   night_stand_0058_clean.ply: 402 vertices, mean heuristic score=0.536
+  [OK]   night_stand_0058_hole.ply: 384 vertices, mean heuristic score=0.536
+  [OK]   night_stand_0073_clean.ply: 1,813 vertices, mean heuristic score=0.337
+  [OK]   night_stand_0073_spike.ply: 1,902 vertices, mean heuristic score=0.351
+  [OK]   night_stand_0076_clean.ply: 801 vertices, mean heuristic score=0.244
+  [OK]   night_stand_0076_floater.ply: 843 vertices, mean heuristic score=0.257
+  [OK]   night_stand_0094_clean.ply: 215 vertices, mean heuristic score=0.539
+  [OK]   night_stand_0094_floater.ply: 257 vertices, mean heuristic score=0.532
+  [OK]   night_stand_0105_clean.ply: 409 vertices, mean heuristic score=0.393
+  [OK]   night_stand_0105_hole.ply: 389 vertices, mean heuristic score=0.414
+  [OK]   night_stand_0111_clean.ply: 164 vertices, mean heuristic score=0.501
+  [OK]   night_stand_0111_spike.ply: 174 vertices, mean heuristic score=0.448
+  [OK]   night_stand_0114_clean.ply: 389 vertices, mean heuristic score=0.290
+  [OK]   night_stand_0114_floater.ply: 431 vertices, mean heuristic score=0.298
+  [OK]   night_stand_0141_clean.ply: 40 vertices, mean heuristic score=0.520
+  [OK]   night_stand_0141_hole.ply: 40 vertices, mean heuristic score=0.522
+  [OK]   night_stand_0154_clean.ply: 72 vertices, mean heuristic score=0.289
+  [OK]   night_stand_0154_floater.ply: 114 vertices, mean heuristic score=0.309
+  [OK]   night_stand_0163_clean.ply: 104 vertices, mean heuristic score=0.295
+  [OK]   night_stand_0163_floater.ply: 146 vertices, mean heuristic score=0.331
+  [OK]   night_stand_0185_clean.ply: 831 vertices, mean heuristic score=0.181
+  [OK]   night_stand_0185_spike.ply: 834 vertices, mean heuristic score=0.198
+  [OK]   night_stand_0198_clean.ply: 141 vertices, mean heuristic score=0.628
+  [OK]   night_stand_0198_floater.ply: 183 vertices, mean heuristic score=0.582
+  [OK]   sofa_0045_clean.ply: 306 vertices, mean heuristic score=0.497
+  [OK]   sofa_0045_floater.ply: 348 vertices, mean heuristic score=0.499
+  [OK]   sofa_0067_clean.ply: 2,537 vertices, mean heuristic score=0.244
+  [OK]   sofa_0067_hole.ply: 2,359 vertices, mean heuristic score=0.252
+  [OK]   sofa_0113_clean.ply: 22,918 vertices, mean heuristic score=0.301
+  [OK]   sofa_0113_hole.ply: 21,212 vertices, mean heuristic score=0.315
+  [OK]   sofa_0117_clean.ply: 1,236 vertices, mean heuristic score=0.641
+  [OK]   sofa_0117_floater.ply: 1,278 vertices, mean heuristic score=0.639
+  [OK]   sofa_0140_clean.ply: 418 vertices, mean heuristic score=0.267
+  [OK]   sofa_0140_hole.ply: 398 vertices, mean heuristic score=0.280
+  [OK]   sofa_0178_clean.ply: 105 vertices, mean heuristic score=0.439
+  [OK]   sofa_0178_floater.ply: 147 vertices, mean heuristic score=0.376
+  [OK]   sofa_0222_clean.ply: 58 vertices, mean heuristic score=0.597
+  [OK]   sofa_0222_floater.ply: 100 vertices, mean heuristic score=0.473
+  [OK]   sofa_0277_clean.ply: 4,397 vertices, mean heuristic score=0.254
+  [OK]   sofa_0277_floater.ply: 4,439 vertices, mean heuristic score=0.256
+  [OK]   sofa_0298_clean.ply: 76,468 vertices, mean heuristic score=0.578
+  [OK]   sofa_0298_floater.ply: 76,510 vertices, mean heuristic score=0.578
+  [OK]   sofa_0314_clean.ply: 590 vertices, mean heuristic score=0.389
+  [OK]   sofa_0314_spike.ply: 617 vertices, mean heuristic score=0.407
+  [OK]   sofa_0365_clean.ply: 2,258 vertices, mean heuristic score=0.195
+  [OK]   sofa_0365_hole.ply: 2,125 vertices, mean heuristic score=0.199
+  [OK]   sofa_0373_clean.ply: 10,804 vertices, mean heuristic score=0.356
+  [OK]   sofa_0373_floater.ply: 10,846 vertices, mean heuristic score=0.356
+  [OK]   sofa_0404_clean.ply: 1,369 vertices, mean heuristic score=0.191
+  [OK]   sofa_0404_spike.ply: 1,466 vertices, mean heuristic score=0.214
+  [OK]   sofa_0410_clean.ply: 3,329 vertices, mean heuristic score=0.291
+  [OK]   sofa_0410_spike.ply: 3,534 vertices, mean heuristic score=0.315
+  [OK]   sofa_0454_clean.ply: 9,701 vertices, mean heuristic score=0.360
+  [OK]   sofa_0454_floater.ply: 9,743 vertices, mean heuristic score=0.361
+  [OK]   sofa_0461_clean.ply: 2,165 vertices, mean heuristic score=0.587
+  [OK]   sofa_0461_spike.ply: 2,261 vertices, mean heuristic score=0.546
+  [OK]   sofa_0498_clean.ply: 7,160 vertices, mean heuristic score=0.515
+  [OK]   sofa_0498_floater.ply: 7,202 vertices, mean heuristic score=0.516
+  [OK]   sofa_0640_clean.ply: 170 vertices, mean heuristic score=0.551
+  [OK]   sofa_0640_hole.ply: 170 vertices, mean heuristic score=0.545
+  [OK]   sofa_0647_clean.ply: 24,569 vertices, mean heuristic score=0.614
+  [OK]   sofa_0647_floater.ply: 24,611 vertices, mean heuristic score=0.614
+  [OK]   sofa_0679_clean.ply: 209 vertices, mean heuristic score=0.413
+  [OK]   sofa_0679_floater.ply: 251 vertices, mean heuristic score=0.424
+  [OK]   table_0004_clean.ply: 78 vertices, mean heuristic score=0.596
+  [OK]   table_0004_floater.ply: 120 vertices, mean heuristic score=0.484
+  [OK]   table_0019_clean.ply: 2,598 vertices, mean heuristic score=0.559
+  [OK]   table_0019_floater.ply: 2,640 vertices, mean heuristic score=0.560
+  [OK]   table_0032_clean.ply: 1,293 vertices, mean heuristic score=0.539
+  [OK]   table_0032_floater.ply: 1,335 vertices, mean heuristic score=0.537
+  [OK]   table_0099_clean.ply: 2,080 vertices, mean heuristic score=0.323
+  [OK]   table_0099_floater.ply: 2,122 vertices, mean heuristic score=0.326
+  [OK]   table_0105_clean.ply: 296 vertices, mean heuristic score=0.221
+  [OK]   table_0105_floater.ply: 338 vertices, mean heuristic score=0.253
+  [OK]   table_0120_clean.ply: 80 vertices, mean heuristic score=0.543
+  [OK]   table_0120_hole.ply: 80 vertices, mean heuristic score=0.547
+  [OK]   table_0178_clean.ply: 96 vertices, mean heuristic score=0.397
+  [OK]   table_0178_floater.ply: 138 vertices, mean heuristic score=0.377
+  [OK]   table_0180_clean.ply: 352 vertices, mean heuristic score=0.352
+  [OK]   table_0180_hole.ply: 346 vertices, mean heuristic score=0.351
+  [OK]   table_0183_clean.ply: 3,904 vertices, mean heuristic score=0.209
+  [OK]   table_0183_floater.ply: 3,946 vertices, mean heuristic score=0.212
+  [OK]   table_0190_clean.ply: 56 vertices, mean heuristic score=0.551
+  [OK]   table_0190_hole.ply: 56 vertices, mean heuristic score=0.531
+  [OK]   table_0214_clean.ply: 68 vertices, mean heuristic score=0.546
+  [OK]   table_0214_floater.ply: 110 vertices, mean heuristic score=0.467
+  [OK]   table_0247_clean.ply: 576 vertices, mean heuristic score=0.355
+  [OK]   table_0247_hole.ply: 571 vertices, mean heuristic score=0.353
+  [OK]   table_0255_clean.ply: 72 vertices, mean heuristic score=0.297
+  [OK]   table_0255_spike.ply: 76 vertices, mean heuristic score=0.301
+  [OK]   table_0278_clean.ply: 36 vertices, mean heuristic score=0.324
+  [OK]   table_0278_hole.ply: 36 vertices, mean heuristic score=0.329
+  [OK]   table_0330_clean.ply: 1,688 vertices, mean heuristic score=0.605
+  [OK]   table_0330_floater.ply: 1,730 vertices, mean heuristic score=0.604
+  [OK]   table_0344_clean.ply: 2,858 vertices, mean heuristic score=0.264
+  [OK]   table_0344_floater.ply: 2,900 vertices, mean heuristic score=0.268
+  [OK]   table_0346_clean.ply: 3,624 vertices, mean heuristic score=0.175
+  [OK]   table_0346_spike.ply: 3,674 vertices, mean heuristic score=0.193
+  [OK]   table_0351_clean.ply: 7,208 vertices, mean heuristic score=0.323
+  [OK]   table_0351_floater.ply: 7,250 vertices, mean heuristic score=0.324
+  [OK]   table_0372_clean.ply: 256 vertices, mean heuristic score=0.229
+  [OK]   table_0372_hole.ply: 247 vertices, mean heuristic score=0.233
+  [OK]   table_0376_clean.ply: 73 vertices, mean heuristic score=0.516
+  [OK]   table_0376_hole.ply: 73 vertices, mean heuristic score=0.500
+  [OK]   toilet_0015_clean.ply: 595 vertices, mean heuristic score=0.522
+  [OK]   toilet_0015_spike.ply: 650 vertices, mean heuristic score=0.451
+  [OK]   toilet_0047_clean.ply: 410 vertices, mean heuristic score=0.237
+  [OK]   toilet_0047_hole.ply: 384 vertices, mean heuristic score=0.239
+  [OK]   toilet_0049_clean.ply: 16,750 vertices, mean heuristic score=0.707
+  [OK]   toilet_0049_spike.ply: 17,529 vertices, mean heuristic score=0.660
+  [OK]   toilet_0054_clean.ply: 2,077 vertices, mean heuristic score=0.408
+  [OK]   toilet_0054_spike.ply: 2,186 vertices, mean heuristic score=0.401
+  [OK]   toilet_0110_clean.ply: 2,015 vertices, mean heuristic score=0.686
+  [OK]   toilet_0110_hole.ply: 1,892 vertices, mean heuristic score=0.696
+  [OK]   toilet_0115_clean.ply: 8,729 vertices, mean heuristic score=0.245
+  [OK]   toilet_0115_spike.ply: 8,789 vertices, mean heuristic score=0.256
+  [OK]   toilet_0128_clean.ply: 7,146 vertices, mean heuristic score=0.638
+  [OK]   toilet_0128_floater.ply: 7,188 vertices, mean heuristic score=0.637
+  [OK]   toilet_0137_clean.ply: 8,012 vertices, mean heuristic score=0.600
+  [OK]   toilet_0137_spike.ply: 8,331 vertices, mean heuristic score=0.544
+  [OK]   toilet_0157_clean.ply: 121 vertices, mean heuristic score=0.488
+  [OK]   toilet_0157_spike.ply: 133 vertices, mean heuristic score=0.437
+  [OK]   toilet_0164_clean.ply: 8,790 vertices, mean heuristic score=0.553
+  [OK]   toilet_0164_spike.ply: 9,189 vertices, mean heuristic score=0.505
+  [OK]   toilet_0170_clean.ply: 6,271 vertices, mean heuristic score=0.397
+  [OK]   toilet_0170_spike.ply: 6,388 vertices, mean heuristic score=0.398
+  [OK]   toilet_0174_clean.ply: 2,362 vertices, mean heuristic score=0.412
+  [OK]   toilet_0174_floater.ply: 2,404 vertices, mean heuristic score=0.414
+  [OK]   toilet_0184_clean.ply: 2,158 vertices, mean heuristic score=0.608
+  [OK]   toilet_0184_spike.ply: 2,260 vertices, mean heuristic score=0.552
+  [OK]   toilet_0205_clean.ply: 393 vertices, mean heuristic score=0.375
+  [OK]   toilet_0205_floater.ply: 435 vertices, mean heuristic score=0.386
+  [OK]   toilet_0214_clean.ply: 10,781 vertices, mean heuristic score=0.666
+  [OK]   toilet_0214_floater.ply: 10,823 vertices, mean heuristic score=0.666
+  [OK]   toilet_0250_clean.ply: 4,566 vertices, mean heuristic score=0.491
+  [OK]   toilet_0250_hole.ply: 4,108 vertices, mean heuristic score=0.495
+  [OK]   toilet_0281_clean.ply: 4,337 vertices, mean heuristic score=0.288
+  [OK]   toilet_0281_hole.ply: 4,039 vertices, mean heuristic score=0.292
+  [OK]   toilet_0288_clean.ply: 11,355 vertices, mean heuristic score=0.665
+  [OK]   toilet_0288_hole.ply: 10,510 vertices, mean heuristic score=0.668
+  [OK]   toilet_0295_clean.ply: 3,539 vertices, mean heuristic score=0.575
+  [OK]   toilet_0295_floater.ply: 3,581 vertices, mean heuristic score=0.575
+  [OK]   toilet_0311_clean.ply: 4,562 vertices, mean heuristic score=0.365
+  [OK]   toilet_0311_floater.ply: 4,604 vertices, mean heuristic score=0.366
+D:\Research in Gen AI\EXP_06\src\gnn_train.py:197: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\torch\csrc\autograd\generated\python_variable_methods.cpp:839.)
+  total += float(loss)
+Train meshes (300): ['chair_0511_clean.ply', 'desk_0195_spike.ply', 'toilet_0128_floater.ply', 'sofa_0222_floater.ply', 'monitor_0296_clean.ply', 'dresser_0089_clean.ply', 'bathtub_0016_hole.ply', 'night_stand_0008_hole.ply', 'desk_0092_floater.ply', 'monitor_0196_floater.ply', 'sofa_0277_clean.ply', 'table_0351_floater.ply', 'monitor_0161_clean.ply', 'sofa_0067_hole.ply', 'desk_0071_spike.ply', 'chair_0374_clean.ply', 'bathtub_0034_hole.ply', 'night_stand_0105_clean.ply', 'table_0004_clean.ply', 'bed_0269_floater.ply', 'sofa_0498_floater.ply', 'bathtub_0016_clean.ply', 'toilet_0295_floater.ply', 'sofa_0045_floater.ply', 'chair_0680_floater.ply', 'desk_0142_floater.ply', 'dresser_0034_clean.ply', 'chair_0692_hole.ply', 'bathtub_0057_spike.ply', 'night_stand_0040_clean.ply', 'chair_0853_clean.ply', 'night_stand_0023_hole.ply', 'night_stand_0198_clean.ply', 'desk_0186_floater.ply', 'table_0180_clean.ply', 'toilet_0281_hole.ply', 'desk_0181_clean.ply', 'table_0346_clean.ply', 'dresser_0058_clean.ply', 'toilet_0115_clean.ply', 'table_0190_hole.ply', 'chair_0581_floater.ply', 'dresser_0104_spike.ply', 'bathtub_0067_hole.ply', 'toilet_0157_clean.ply', 'table_0105_floater.ply', 'chair_0608_hole.ply', 'monitor_0005_spike.ply', 'chair_0343_clean.ply', 'toilet_0047_clean.ply', 'desk_0173_hole.ply', 'night_stand_0185_spike.ply', 'bed_0180_clean.ply', 'chair_0608_clean.ply', 'desk_0186_clean.ply', 'bed_0242_clean.ply', 'monitor_0049_floater.ply', 'desk_0119_spike.ply', 'desk_0119_clean.ply', 'sofa_0365_clean.ply', 'monitor_0346_clean.ply', 'monitor_0005_clean.ply', 'sofa_0640_hole.ply', 'sofa_0314_clean.ply', 'bed_0236_clean.ply', 'desk_0062_hole.ply', 'dresser_0026_hole.ply', 'chair_0114_clean.ply', 'bathtub_0031_clean.ply', 'toilet_0110_hole.ply', 'dresser_0032_hole.ply', 'toilet_0174_clean.ply', 'sofa_0298_floater.ply', 'bathtub_0057_clean.ply', 'toilet_0164_clean.ply', 'night_stand_0185_clean.ply', 'dresser_0034_hole.ply', 'night_stand_0111_clean.ply', 'desk_0099_spike.ply', 'night_stand_0094_clean.ply', 'night_stand_0111_spike.ply', 'chair_0180_clean.ply', 'sofa_0404_clean.ply', 'night_stand_0094_floater.ply', 'table_0255_clean.ply', 'bathtub_0077_clean.ply', 'chair_0702_floater.ply', 'desk_0071_clean.ply', 'table_0214_floater.ply', 'night_stand_0017_clean.ply', 'sofa_0410_spike.ply', 'dresser_0021_floater.ply', 'chair_0581_clean.ply', 'table_0376_clean.ply', 'dresser_0053_clean.ply', 'table_0105_clean.ply', 'table_0344_clean.ply', 'table_0032_clean.ply', 'table_0247_hole.ply', 'night_stand_0114_floater.ply', 'bed_0216_clean.ply', 'sofa_0298_clean.ply', 'night_stand_0020_hole.ply', 'monitor_0344_hole.ply', 'bed_0256_spike.ply', 'bed_0117_clean.ply', 'toilet_0288_hole.ply', 'desk_0004_floater.ply', 'dresser_0008_clean.ply', 'monitor_0134_clean.ply', 'night_stand_0154_clean.ply', 'dresser_0136_clean.ply', 'night_stand_0105_hole.ply', 'sofa_0647_floater.ply', 'bathtub_0053_floater.ply', 'monitor_0056_clean.ply', 'desk_0012_clean.ply', 'dresser_0070_floater.ply', 'bathtub_0059_floater.ply', 'bathtub_0059_clean.ply', 'desk_0116_hole.ply', 'monitor_0285_hole.ply', 'bathtub_0043_clean.ply', 'bed_0236_spike.ply', 'sofa_0140_clean.ply', 'monitor_0049_clean.ply', 'monitor_0136_clean.ply', 'monitor_0289_clean.ply', 'chair_0354_clean.ply', 'sofa_0410_clean.ply', 'bathtub_0011_clean.ply', 'sofa_0640_clean.ply', 'chair_0044_clean.ply', 'desk_0181_spike.ply', 'bathtub_0002_clean.ply', 'toilet_0214_floater.ply', 'sofa_0178_floater.ply', 'sofa_0498_clean.ply', 'dresser_0196_hole.ply', 'sofa_0461_clean.ply', 'bed_0104_floater.ply', 'night_stand_0141_clean.ply', 'chair_0365_floater.ply', 'bathtub_0101_spike.ply', 'bed_0189_clean.ply', 'desk_0183_floater.ply', 'night_stand_0055_clean.ply', 'dresser_0002_hole.ply', 'monitor_0145_floater.ply', 'bed_0508_clean.ply', 'dresser_0001_clean.ply', 'night_stand_0076_floater.ply', 'bathtub_0068_floater.ply', 'monitor_0331_spike.ply', 'desk_0060_floater.ply', 'chair_0343_hole.ply', 'night_stand_0058_clean.ply', 'sofa_0117_clean.ply', 'bathtub_0002_hole.ply', 'table_0032_floater.ply', 'chair_0022_clean.ply', 'monitor_0285_clean.ply', 'table_0214_clean.ply', 'toilet_0311_clean.ply', 'toilet_0015_clean.ply', 'sofa_0679_floater.ply', 'bed_0224_clean.ply', 'bathtub_0011_hole.ply', 'desk_0060_clean.ply', 'monitor_0346_spike.ply', 'dresser_0123_spike.ply', 'dresser_0136_hole.ply', 'bathtub_0081_clean.ply', 'toilet_0015_spike.ply', 'toilet_0047_hole.ply', 'bed_0509_clean.ply', 'bed_0219_clean.ply', 'bathtub_0067_clean.ply', 'bed_0159_clean.ply', 'night_stand_0052_clean.ply', 'night_stand_0076_clean.ply', 'bed_0310_clean.ply', 'toilet_0250_hole.ply', 'table_0183_floater.ply', 'monitor_0037_clean.ply', 'monitor_0161_floater.ply', 'desk_0075_clean.ply', 'night_stand_0163_floater.ply', 'toilet_0137_spike.ply', 'desk_0050_clean.ply', 'toilet_0281_clean.ply', 'table_0330_clean.ply', 'bed_0340_floater.ply', 'monitor_0338_clean.ply', 'monitor_0029_clean.ply', 'night_stand_0055_spike.ply', 'sofa_0314_spike.ply', 'sofa_0373_floater.ply', 'sofa_0178_clean.ply', 'chair_0680_clean.ply', 'bathtub_0081_floater.ply', 'desk_0083_floater.ply', 'monitor_0037_spike.ply', 'dresser_0001_hole.ply', 'toilet_0174_floater.ply', 'chair_0838_floater.ply', 'bathtub_0074_clean.ply', 'dresser_0006_clean.ply', 'toilet_0110_clean.ply', 'sofa_0113_hole.ply', 'desk_0092_clean.ply', 'toilet_0311_floater.ply', 'monitor_0344_clean.ply', 'table_0019_floater.ply', 'toilet_0288_clean.ply', 'night_stand_0154_floater.ply', 'chair_0180_hole.ply', 'sofa_0461_spike.ply', 'bathtub_0084_clean.ply', 'desk_0083_clean.ply', 'chair_0676_floater.ply', 'dresser_0036_floater.ply', 'dresser_0089_floater.ply', 'chair_0044_floater.ply', 'dresser_0070_clean.ply', 'monitor_0331_clean.ply', 'toilet_0115_spike.ply', 'table_0346_spike.ply', 'bed_0189_floater.ply', 'toilet_0214_clean.ply', 'table_0247_clean.ply', 'desk_0142_clean.ply', 'chair_0838_clean.ply', 'bathtub_0066_spike.ply', 'bathtub_0083_floater.ply', 'chair_0505_clean.ply', 'sofa_0277_floater.ply', 'dresser_0058_floater.ply', 'sofa_0647_clean.ply', 'table_0004_floater.ply', 'desk_0173_clean.ply', 'sofa_0067_clean.ply', 'bed_0104_clean.ply', 'dresser_0112_hole.ply', 'bed_0242_spike.ply', 'night_stand_0163_clean.ply', 'monitor_0338_floater.ply', 'bathtub_0066_clean.ply', 'desk_0075_spike.ply', 'sofa_0454_floater.ply', 'dresser_0032_clean.ply', 'dresser_0053_spike.ply', 'bed_0180_spike.ply', 'dresser_0123_clean.ply', 'toilet_0170_spike.ply', 'toilet_0250_clean.ply', 'dresser_0026_clean.ply', 'chair_0690_clean.ply', 'bed_0509_floater.ply', 'toilet_0049_spike.ply', 'dresser_0030_clean.ply', 'toilet_0184_clean.ply', 'table_0372_hole.ply', 'chair_0022_spike.ply', 'bathtub_0010_spike.ply', 'desk_0105_clean.ply', 'sofa_0365_hole.ply', 'monitor_0323_hole.ply', 'chair_0692_clean.ply', 'monitor_0145_clean.ply', 'toilet_0205_floater.ply', 'table_0376_hole.ply', 'table_0178_clean.ply', 'toilet_0054_clean.ply', 'chair_0511_spike.ply', 'sofa_0117_floater.ply', 'bathtub_0042_hole.ply', 'sofa_0454_clean.ply', 'night_stand_0073_clean.ply', 'chair_0853_hole.ply', 'chair_0690_hole.ply', 'bed_0159_floater.ply', 'bathtub_0043_spike.ply', 'bathtub_0053_clean.ply', 'monitor_0149_clean.ply', 'sofa_0373_clean.ply', 'bed_0139_clean.ply', 'night_stand_0198_floater.ply', 'toilet_0295_clean.ply', 'table_0278_clean.ply', 'bed_0202_clean.ply', 'toilet_0157_spike.ply', 'bed_0310_floater.ply', 'chair_0702_clean.ply', 'desk_0012_spike.ply', 'desk_0099_clean.ply', 'toilet_0164_spike.ply', 'bathtub_0042_clean.ply', 'bed_0219_spike.ply', 'table_0099_floater.ply']
+Val meshes   (100): ['night_stand_0024_spike.ply', 'chair_0365_clean.ply', 'desk_0195_clean.ply', 'dresser_0004_clean.ply', 'night_stand_0023_clean.ply', 'monitor_0323_clean.ply', 'dresser_0104_clean.ply', 'desk_0009_clean.ply', 'night_stand_0058_hole.ply', 'sofa_0222_clean.ply', 'dresser_0112_clean.ply', 'sofa_0404_spike.ply', 'bathtub_0101_clean.ply', 'table_0190_clean.ply', 'table_0278_hole.ply', 'toilet_0049_clean.ply', 'bed_0117_hole.ply', 'monitor_0149_spike.ply', 'chair_0505_hole.ply', 'bed_0202_floater.ply', 'night_stand_0141_hole.ply', 'dresser_0008_spike.ply', 'night_stand_0040_spike.ply', 'bed_0508_spike.ply', 'bathtub_0031_floater.ply', 'bed_0269_clean.ply', 'dresser_0196_clean.ply', 'bathtub_0010_clean.ply', 'toilet_0054_spike.ply', 'toilet_0128_clean.ply', 'night_stand_0073_spike.ply', 'night_stand_0052_spike.ply', 'night_stand_0020_clean.ply', 'monitor_0056_floater.ply', 'bed_0216_hole.ply', 'bathtub_0083_clean.ply', 'table_0351_clean.ply', 'sofa_0045_clean.ply', 'bed_0224_spike.ply', 'night_stand_0017_hole.ply', 'toilet_0205_clean.ply', 'sofa_0140_hole.ply', 'monitor_0329_clean.ply', 'toilet_0170_clean.ply', 'bathtub_0074_hole.ply', 'table_0120_hole.ply', 'night_stand_0008_clean.ply', 'chair_0374_floater.ply', 'table_0019_clean.ply', 'desk_0105_hole.ply', 'dresser_0030_hole.ply', 'bed_0256_clean.ply', 'table_0344_floater.ply', 'bed_0139_hole.ply', 'monitor_0296_floater.ply', 'desk_0116_clean.ply', 'monitor_0136_spike.ply', 'bed_0480_spike.ply', 'toilet_0137_clean.ply', 'table_0180_hole.ply', 'chair_0208_clean.ply', 'toilet_0184_spike.ply', 'bathtub_0068_clean.ply', 'bed_0340_clean.ply', 'dresser_0036_clean.ply', 'bathtub_0077_hole.ply', 'table_0099_clean.ply', 'desk_0062_clean.ply', 'desk_0050_hole.ply', 'desk_0009_hole.ply', 'night_stand_0024_clean.ply', 'table_0178_floater.ply', 'bathtub_0034_clean.ply', 'bed_0252_spike.ply', 'table_0255_spike.ply', 'table_0330_floater.ply', 'sofa_0113_clean.ply', 'bed_0252_clean.ply', 'dresser_0002_clean.ply', 'chair_0114_floater.ply', 'desk_0183_clean.ply', 'desk_0004_clean.ply', 'table_0120_clean.ply', 'monitor_0289_floater.ply', 'monitor_0196_clean.ply', 'bed_0480_clean.ply', 'chair_0676_clean.ply', 'monitor_0029_floater.ply', 'bathtub_0084_floater.ply', 'monitor_0134_floater.ply', 'night_stand_0114_clean.ply', 'monitor_0329_spike.ply', 'table_0183_clean.ply', 'dresser_0006_spike.ply', 'dresser_0004_floater.ply', 'chair_0354_spike.ply', 'chair_0208_floater.ply', 'table_0372_clean.ply', 'sofa_0679_clean.ply', 'dresser_0021_clean.ply']
+epoch 1/60  train_mse=0.0215  val_mse=0.0113
+epoch 2/60  train_mse=0.0070  val_mse=0.0060
+epoch 3/60  train_mse=0.0049  val_mse=0.0055
+epoch 4/60  train_mse=0.0046  val_mse=0.0053
+epoch 5/60  train_mse=0.0044  val_mse=0.0051
+epoch 6/60  train_mse=0.0042  val_mse=0.0050
+epoch 7/60  train_mse=0.0041  val_mse=0.0048
+epoch 8/60  train_mse=0.0040  val_mse=0.0047
+epoch 9/60  train_mse=0.0039  val_mse=0.0046
+epoch 10/60  train_mse=0.0038  val_mse=0.0045
+epoch 11/60  train_mse=0.0037  val_mse=0.0045
+epoch 12/60  train_mse=0.0036  val_mse=0.0044
+epoch 13/60  train_mse=0.0035  val_mse=0.0043
+epoch 14/60  train_mse=0.0035  val_mse=0.0043
+epoch 15/60  train_mse=0.0034  val_mse=0.0043
+epoch 16/60  train_mse=0.0034  val_mse=0.0042
+epoch 17/60  train_mse=0.0034  val_mse=0.0042
+epoch 18/60  train_mse=0.0033  val_mse=0.0042
+epoch 19/60  train_mse=0.0033  val_mse=0.0041
+epoch 20/60  train_mse=0.0033  val_mse=0.0041
+epoch 21/60  train_mse=0.0033  val_mse=0.0041
+epoch 22/60  train_mse=0.0032  val_mse=0.0041
+epoch 23/60  train_mse=0.0032  val_mse=0.0041
+epoch 24/60  train_mse=0.0032  val_mse=0.0041
+epoch 25/60  train_mse=0.0032  val_mse=0.0041
+epoch 26/60  train_mse=0.0032  val_mse=0.0041
+epoch 27/60  train_mse=0.0032  val_mse=0.0040
+epoch 28/60  train_mse=0.0032  val_mse=0.0041
+epoch 29/60  train_mse=0.0032  val_mse=0.0040
+epoch 30/60  train_mse=0.0032  val_mse=0.0040
+epoch 31/60  train_mse=0.0032  val_mse=0.0040
+epoch 32/60  train_mse=0.0032  val_mse=0.0040
+epoch 33/60  train_mse=0.0032  val_mse=0.0040
+epoch 34/60  train_mse=0.0032  val_mse=0.0040
+epoch 35/60  train_mse=0.0032  val_mse=0.0040
+epoch 36/60  train_mse=0.0032  val_mse=0.0040
+epoch 37/60  train_mse=0.0032  val_mse=0.0040
+epoch 38/60  train_mse=0.0032  val_mse=0.0040
+epoch 39/60  train_mse=0.0032  val_mse=0.0040
+epoch 40/60  train_mse=0.0032  val_mse=0.0040
+epoch 41/60  train_mse=0.0032  val_mse=0.0040
+epoch 42/60  train_mse=0.0032  val_mse=0.0040
+epoch 43/60  train_mse=0.0032  val_mse=0.0040
+epoch 44/60  train_mse=0.0032  val_mse=0.0040
+epoch 45/60  train_mse=0.0032  val_mse=0.0040
+epoch 46/60  train_mse=0.0032  val_mse=0.0040
+epoch 47/60  train_mse=0.0032  val_mse=0.0040
+epoch 48/60  train_mse=0.0032  val_mse=0.0040
+epoch 49/60  train_mse=0.0032  val_mse=0.0040
+epoch 50/60  train_mse=0.0032  val_mse=0.0040
+epoch 51/60  train_mse=0.0032  val_mse=0.0040
+epoch 52/60  train_mse=0.0032  val_mse=0.0040
+epoch 53/60  train_mse=0.0032  val_mse=0.0040
+epoch 54/60  train_mse=0.0032  val_mse=0.0040
+epoch 55/60  train_mse=0.0032  val_mse=0.0040
+epoch 56/60  train_mse=0.0032  val_mse=0.0040
+epoch 57/60  train_mse=0.0032  val_mse=0.0040
+epoch 58/60  train_mse=0.0032  val_mse=0.0040
+epoch 59/60  train_mse=0.0032  val_mse=0.0040
+epoch 60/60  train_mse=0.0032  val_mse=0.0040
+
+Saved best checkpoint (val_mse=0.0040) -> gnn_critic.pt
+Saved validation report -> gnn_critic_report.json
+Validation (100 held-out mesh(es) vs. heuristic critic): mean MAE=0.0393  mean Pearson r=0.8448

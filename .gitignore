@@ -1,0 +1,41 @@
+# Generated outputs and working directories
+agd_outputs/
+archive/
+generated_meshes/
+Hallucination free output/_work/
+Hallucination free output/meshes/
+scripts/_thesis_sofa_case/
+scripts/_thesis_fig_scratch/
+src/agd_outputs/
+src/ablation_input/
+src/ablation_input_dec/
+src/ablation_out/
+ablation_out/
+server/output/
+server/uploads/
+frontend/dist/
+
+# Large datasets and sample assets
+3d_samples/
+Data set/
+data/
+critic_dataset/
+triposr_inputs/
+viva/
+
+# Model caches and vendor checkouts
+LLaVA/
+llava_gguf_cache/
+shap_e_model_cache/
+TripoSR/
+TripoSR/.venv-triposr/
+
+# Python and local environment files
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# Miscellaneous artifacts
+server/_jobs/
+torch-2.12.0+cu126-cp310-cp310-win_amd64.whl

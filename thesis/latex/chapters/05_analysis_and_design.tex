@@ -1,0 +1,403 @@
+%============================== CHAPTER 5 =====================================
+\chapter{Analysis and Design}
+\label{ch:design}
+
+\section{Introduction}
+
+Chapter~\ref{ch:approach} presented the conceptual design of Adversarial Geometric
+Distillation as a six stage correction loop. This chapter converts that blueprint
+into a system architecture.
+
+It sets out the architectural drivers and the rationale for each significant
+decision, presents the top level layered architecture, decomposes the system into
+modules and describes the responsibility of each, specifies the data flow and the
+interfaces across which modules interact, describes the process and deployment
+architecture that the hardware constraints imposed, and locates the extended
+contribution precisely within the resulting structure. In accordance with the
+separation of concerns required of this chapter, algorithms, pseudocode and
+implementation detail are deferred to Chapter~\ref{ch:implementation}.
+
+\section{Architectural Drivers}
+\label{sec:drivers}
+
+Software architecture is determined by the constraints that cannot be negotiated.
+Four such constraints shaped this system, and nearly every decision in the
+remainder of this chapter descends from one of them.
+
+\begin{enumerate}[leftmargin=*]
+  \item Topology is unreachable by vertex motion
+  (Section~\ref{sec:topology-unreachable}). A correction architecture that
+  consists solely of an optimizer is incapable of addressing the dominant defect
+  class, so the consequence is a structurally distinct repair stage, sequenced
+  before refinement.
+
+  \item Render based detection is interior blind. A shell buried inside
+  the visible surface casts no silhouette; a tunnel through the interior alters
+  shading only subtly, so the consequence is that the primary detection signal must be
+  geometric, with view based detectors contributory rather than authoritative.
+
+  \item The correction objective rewards destruction. Because fewer
+  components and lower genus improve the score, an unconstrained search converges
+  toward deletion, so the consequence is that a preservation guard is a required
+  architectural component, not an optional safeguard.
+
+  \item Four gigabytes of video memory, and no compiled graphics
+  toolchain, together force software rasterization, a pure PyTorch
+  differentiable renderer, quantized CPU inference for the multimodal detector,
+  and serialized access to the accelerator.
+\end{enumerate}
+
+\section{Rationale for the Design of the Framework}
+\label{sec:design-rationale}
+
+Table~\ref{tab:design-rationale} records each significant architectural decision,
+the driver that forced it, and the consequence of the alternative. Presenting the
+rejected alternative alongside the decision is deliberate. An architecture is
+justified by what it rules out as much as by what it adopts.
+
+\begin{table}[H]
+\centering
+\caption{Architectural decisions, their drivers, and the rejected alternatives}
+\label{tab:design-rationale}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.5cm}|p{2.6cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Decision} & \textbf{Driver} & \textbf{Consequence of the alternative} \\
+\hline
+Separate repair stage, sequenced before refinement & Driver 1 & Refinement alone
+cannot alter $\chi$; an earlier iteration of this system produced scores that
+never moved for exactly this reason \\
+\hline
+Critic consumes geometry only, never images & Driver 2 & A view conditioned critic
+inherits the blindness of the view; interior defects would be undetectable in
+principle \\
+\hline
+Volumetric re extraction as a repair sub stage & Drivers 1, 2 & No other mechanism
+in the framework can remove an interior shell \\
+\hline
+Preservation guard with baseline seeding & Driver 3 & The best iterate search
+selects the most destroyed candidate \\
+\hline
+Guard re baselined after repair & Driver 3 & Repair's legitimate area removal is
+charged against the optimizer, blocking every subsequent edit \\
+\hline
+Detection as independent, toggleable detectors & Ablation requirement & Ablation
+becomes a code change rather than a configuration change, and conditions cannot be
+isolated \\
+\hline
+Image reference detector excluded from per view fusion & Locality & A whole image
+similarity has no per vertex meaning; fusing it dilutes genuine spatial signal \\
+\hline
+Software rasterizer in pure NumPy & Driver 4 & Evaluation cannot run while the
+accelerator is occupied by generation \\
+\hline
+Differentiable renderer in pure PyTorch & Driver 4 & Compiled differentiable
+rasterizers require a toolchain unavailable on the target machine \\
+\hline
+Serialized accelerator access & Driver 4 & Two concurrent generations exceed
+available memory and neither completes \\
+\hline
+Correction layer independent of the web application & Reusability & The same loop
+could not be driven by the evaluation harness and the command line interface \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\section{Top Level Architecture}
+\label{sec:toplevel}
+
+The system is organized into five layers, shown in
+Figure~\ref{fig:fig_5_1_architecture}. Each layer depends only on those below it.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_5_1_architecture}
+\caption{Top level layered architecture of the AGD system.}
+\label{fig:fig_5_1_architecture}
+\end{figure}
+
+\subsection{Presentation Layer}
+
+A browser based interface through which a user supplies a photograph, selects a
+generator and correction parameters, observes the pipeline executing in real time,
+and inspects the original and corrected meshes side by side together with the
+quantitative audit. Its role in the architecture is demonstrative. It makes the
+correction process observable, which matters for a system whose principal claim is
+that defects are invisible to ordinary inspection.
+
+\subsection{Orchestration Layer}
+
+Accepts requests, manages job lifecycle and state, streams progress events to the
+presentation layer, serializes access to the accelerator, and applies the
+generation quality gate. This layer contains no correction logic.
+
+\subsection{Generation Layer}
+
+Produces the mesh that the correction layer will audit. Two generator families are
+supported, a local feed forward model executed as an isolated subprocess, and an
+online commercial service accessed over HTTP. The architectural significance of
+supporting both is that it demonstrates the generator independence claim of
+Section~\ref{sec:novel-approach}. The correction layer receives a mesh and is
+indifferent to its provenance.
+
+\subsection{Correction Layer}
+
+The research contribution. It realizes the six stage loop of
+Section~\ref{sec:workflow} and is deliberately independent of every layer above
+it, communicating progress through an optional callback whose failures are
+absorbed, so that an unresponsive listener cannot disturb correction. This
+independence is what allows the identical loop to be driven by the web
+application, the command line interface, the ablation harness and the ground truth
+benchmark, a property that Chapter~\ref{ch:evaluation} depends upon, because it
+guarantees that the evaluated system and the deployed system are the same system.
+
+\subsection{Analysis Layer}
+
+Computes mesh level quality scores and geometric error metrics, and hosts the
+experimental harnesses. It is separated from the correction layer so that the
+measures used to evaluate the system are not the measures the system
+optimizes, which is the architectural expression of the circularity concern
+addressed in Section~\ref{sec:eval-strategy}.
+
+\section{Module Decomposition}
+\label{sec:modules}
+
+Within the correction and analysis layers, responsibility is divided as shown in
+Table~\ref{tab:modules}. The decomposition follows the principle that
+judging and editing are distinct concerns, and that the several
+kinds of judgement are themselves distinct.
+
+\begin{table}[H]
+\centering
+\caption{Module responsibilities within the correction and analysis layers}
+\label{tab:modules}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.0cm}|p{3.0cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Module} & \textbf{Concern} & \textbf{Responsibility} \\
+\hline
+Repair & Structural editing & Rewrites the simplicial complex via volumetric
+re extraction, floater removal, hole filling \\
+\hline
+Renderer & Observation & Produces multi view RGB, depth, normal, silhouette and
+edge buffers without an accelerator \\
+\hline
+Detectors & Appearance judgement & Independent per view severity signals, combined
+by maximum fusion \\
+\hline
+Critic & Geometric judgement (local) & Per vertex anomaly score from mesh
+properties alone \\
+\hline
+Discriminator & Geometric judgement (global) & Mesh level composite score from
+topological, spectral and face quality terms \\
+\hline
+Grounding & Fusion & Combines critic scores with visibility projected view
+severities into a per vertex weight map \\
+\hline
+Optimizers & Geometric editing & Vertex position updates under the weighted energy
+\\
+\hline
+Guard & Arbitration & Accepts, rejects or rolls back each iteration \\
+\hline
+Differentiable renderer & Gradient transport & Supplies the image to vertex
+gradient path for image guided optimizers \\
+\hline
+Geometry metrics & Measurement & Distance, normal and perceptual error metrics for
+evaluation only \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\subsection{The Critic and the Discriminator Are Distinct}
+
+The distinction between these two modules is easily missed and is architecturally
+important.
+
+The critic is per vertex. Its output is a vector over $|V|$
+vertices, and its purpose is to determine where to edit. It feeds
+grounding.
+
+The discriminator is per mesh. Its output is a scalar, and its
+purpose is to determine whether a mesh is acceptable. It feeds the quality
+gate and the reporting layer.
+
+Merging them would be a design error. A scalar cannot localize, and a per vertex
+field is not a decision. Their separation is what allows the quality gate to
+operate on generation output before the correction layer is invoked at all.
+
+\subsection{Two Renderers, Deliberately}
+
+The architecture contains two distinct renderers, and the duplication is
+intentional. The software rasterizer is fast and runs anywhere, but is
+not differentiable; it serves detection and reporting, where thousands of views
+may be produced but no gradient is required. The differentiable
+renderer is slow and memory bounded, but transports gradients from an image loss
+to vertex positions; it serves image guided refinement alone. Neither can perform
+the other's function, and unifying them would force every detection render to pay
+the cost of differentiability.
+
+\section{Data Flow and Interaction Design}
+\label{sec:dataflow}
+
+Figure~\ref{fig:fig_5_2_dataflow} shows the end to end flow of data through the
+system for a single correction job.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_5_2_dataflow}
+\caption{End to end data flow for a single correction job.}
+\label{fig:fig_5_2_dataflow}
+\end{figure}
+
+\subsection{The Generation Quality Gate}
+\label{sec:quality-gate}
+
+Between generation and correction the orchestrator applies a gate whose rationale
+is a boundary condition of the entire research. The correction layer can
+clean up a mesh, but it cannot rescue one. Vertex smoothing cannot change
+topology, and even volumetric re extraction only rebuilds the shape that is
+actually present. If a sample emerged as a blob bearing no resemblance to the
+photograph, no correction makes it resemble the photograph.
+
+The gate therefore scores each generated sample and, if it falls below a
+threshold, discards it and regenerates with a different random seed rather than
+passing it downstream. Re rolling is both cheaper and far more likely to help than
+refining unusable input.
+
+This mechanism was arrived at independently, but it is the same conclusion reached
+by Hallo3D \cite{wang2024hallo3d}, whose detection module declines to apply its
+correction term when the input cannot be parsed, on the stated grounds that doing
+so would further degrade images already of poor quality. Two systems with
+different architectures converging on ``do not attempt correction on input too
+degraded to correct'' suggests a property of the paradigm rather than of either
+implementation.
+
+The gate is applied only to local generators. An online service exposes no random
+seed to re roll, and each call consumes account credit.
+
+\subsection{Interfaces and Substitution Points}
+\label{sec:interfaces}
+
+Three interfaces carry the extensibility of the system, and every live path
+depends on these rather than on concrete implementations. The first is a detector
+interface, taking views and camera metadata in and producing per view
+severities out. The second is an optimizer interface, which resets once per mesh
+and then steps with the
+current weights, optionally supporting step size scaling so the guard can
+request a gentler retry. The third is a critic interface, taking a mesh in and
+producing a per vertex score vector out.
+
+Table~\ref{tab:substitution-points} records what a future component must supply, and
+what remains unaffected. The value of this design is demonstrated by the ablation
+of Section~\ref{sec:eval-ablation}, in which each experimental condition differs
+only in configuration.
+
+\begin{table}[H]
+\centering
+\caption{Substitution points and their isolation properties}
+\label{tab:substitution-points}
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.2cm}|p{3.6cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{To add} & \textbf{Supply} & \textbf{Unaffected because} \\
+\hline
+A detector & The detector interface & Fusion is a maximum over a list \\
+\hline
+An optimizer & The optimizer interface & The loop invokes only reset and step \\
+\hline
+A critic & A per vertex score vector & Grounding consumes an array, not a class \\
+\hline
+A generator & A generation adapter & The correction layer never observes the
+generator \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\section{Process and Deployment Architecture}
+\label{sec:deployment}
+
+The 4~GB memory constraint has an architectural expression beyond algorithm
+choice, shown in Figure~\ref{fig:fig_5_3_process}.
+
+The application server, the correction layer, the evaluation harnesses and the
+image guidance components share one runtime environment. Local generation executes
+in a separate environment, invoked as an isolated subprocess and serialized
+behind an exclusive lock. Three properties follow.
+
+The first is memory isolation. Generation and correction never hold their peak
+allocations simultaneously. The second is fault isolation. A generator failure,
+whether an out of memory condition or a driver fault, surfaces as a subprocess exit
+code rather than terminating the server. The third is queueing rather than
+contention, because two concurrent generations would each require roughly
+two thirds of available video memory and would page against one another until
+neither completed, jobs wait rather than compete. Online generation bypasses the
+lock entirely, since it consumes no local accelerator.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_5_3_process}
+\caption{Process and deployment architecture, showing environment separation and
+serialized accelerator access.}
+\label{fig:fig_5_3_process}
+\end{figure}
+
+\section{Positioning the Extended Contribution}
+\label{sec:positioning-contribution}
+
+It is important to state precisely which parts of this architecture constitute the
+contribution of this research, and which are supporting infrastructure.
+
+The supporting infrastructure, not claimed as novel, comprises the generators, the
+diffusion and image text models used as guidance, the mesh library, the graph
+convolution operator, the marching cubes algorithm, the web application, and the
+software rasterizer.
+
+The extended contribution consists of four architectural elements.
+
+\begin{enumerate}[leftmargin=*]
+  \item The grounding module, the fusion point at which a per vertex
+  geometric judgement and visibility tested per view evidence are combined into a
+  single spatial correction signal. This is the element that replaces the semantic
+  bottleneck of the closest prior work, and it is the architectural realization of
+  the hypothesis.
+
+  \item The sequencing of structural repair before geometric refinement,
+  together with volumetric re extraction as a repair sub stage. This is what gives
+  the framework the capability, absent from every method reviewed in
+  Chapter~\ref{ch:literature}, to alter topological invariants.
+
+  \item The geometry preservation guard, with symmetric disqualification,
+  baseline seeding, rollback with step size backoff, and re baselining after
+  repair. This converts a correction loop that could degrade its input into one
+  that provably cannot, and it is the property that makes unattended operation
+  defensible.
+
+  \item The separation of per vertex critic from per mesh discriminator,
+  which permits localization and admission control to be distinct decisions and
+  makes the quality gate possible.
+\end{enumerate}
+
+A useful test of this positioning is that removing any of the four leaves a system that
+still runs but no longer answers the research question. Removing the grounding
+module leaves an unlocalized repair tool; removing repair leaves a smoother that
+cannot address the dominant defect class; removing the guard leaves a loop whose
+optimum is destruction; removing the critic/discriminator separation leaves a
+system that cannot decline to act.
+
+\section{Summary}
+
+This chapter converted the conceptual design of Chapter~\ref{ch:approach} into a
+system architecture. It identified four architectural drivers, namely the
+unreachability of topology by vertex motion, the interior blindness of
+render based detection, the destructive incentive in the correction objective, and
+the hardware ceiling, and recorded each significant design decision against the
+driver that forced it and the alternative it displaced. It presented a five layer
+architecture in which the correction layer is deliberately independent of the
+application above it, guaranteeing that the evaluated system and the deployed
+system are identical. It decomposed the correction and analysis layers into
+modules, drawing particular attention to two separations that are easy to
+overlook, namely per vertex critic from per mesh discriminator, and differentiable from
+non differentiable renderer. It specified the data flow, the generation quality
+gate and its independent corroboration in the literature, and the three interfaces
+that carry extensibility. Finally it stated precisely which architectural elements
+constitute the contribution of this research. Chapter~\ref{ch:implementation} now
+describes how this architecture was realized.

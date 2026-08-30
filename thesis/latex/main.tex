@@ -1,0 +1,231 @@
+%==============================================================================
+%  ADVERSARIAL GEOMETRIC DISTILLATION BASED MITIGATING HALLUCINATIONS
+%  IN 3D MODEL GENERATION
+%
+%  N D G S Dissasekara — 215519C
+%  BSc (Hons) in Artificial Intelligence
+%  Department of Computational Mathematics, Faculty of Information Technology
+%  University of Moratuwa, Sri Lanka — 2026
+%
+%  BUILD:  pdflatex main.tex   (run twice for TOC / cross-references)
+%          No bibtex/biber run is required — the bibliography is a manual
+%          thebibliography environment in chapters/99_references.tex.
+%
+%  FORMATTING implemented here, per the CM 4900 rules:
+%    * Margins   — top/bottom/right 1.0 in, left 1.6 in
+%    * Font      — Times New Roman equivalent, 12 pt, 1.5 line spacing
+%    * Numbering — no number on title page; roman (i, ii, iii) for the
+%                  preliminary pages; arabic (1, 2, 3) from Chapter 1;
+%                  centred at the foot of every page
+%    * Sections  — arabic, 1 / 1.1 / 1.1.1
+%    * Refs      — IEEE-formatted, listed ALPHABETICALLY by first author's
+%                  surname, numbered [1], [2], ... and cited by number
+%==============================================================================
+
+\documentclass[12pt,a4paper,oneside]{report}
+
+%--- Page geometry -----------------------------------------------------------
+\usepackage[a4paper,top=1.0in,bottom=1.0in,right=1.0in,left=1.6in]{geometry}
+
+%--- Encoding and font -------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}          % Times New Roman text + matching maths
+\usepackage[scaled=0.9]{helvet}
+\usepackage{courier}
+
+%--- Language and typography -------------------------------------------------
+\usepackage[english]{babel}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{microtype}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+
+%--- Mathematics -------------------------------------------------------------
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[chapter]
+\newtheorem{corollary}{Corollary}[chapter]
+
+%--- Tables and figures ------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage[font=normalsize,labelfont=bf,justification=centering]{caption}
+\renewcommand{\arraystretch}{1.25}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+%--- Lists -------------------------------------------------------------------
+\usepackage{enumitem}
+\setlist{itemsep=2pt,parsep=2pt,topsep=4pt}
+
+%--- Code listings -----------------------------------------------------------
+\usepackage{xcolor}
+\usepackage{listings}
+\definecolor{codegray}{gray}{0.96}
+\definecolor{codecomment}{rgb}{0.25,0.45,0.25}
+\definecolor{codekeyword}{rgb}{0.10,0.20,0.60}
+\definecolor{codestring}{rgb}{0.60,0.20,0.20}
+\definecolor{placeholderbg}{rgb}{1.00,0.97,0.86}
+\definecolor{placeholderrule}{rgb}{0.75,0.55,0.10}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codegray},
+  keywordstyle=\color{codekeyword}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
+  numbers=left, numberstyle=\tiny\color{gray}, numbersep=8pt,
+  frame=single, rulecolor=\color{gray!50},
+  breaklines=true, breakatwhitespace=false,
+  showstringspaces=false, tabsize=2,
+  captionpos=b, xleftmargin=14pt, framexleftmargin=14pt
+}
+\lstdefinestyle{pseudo}{language=,basicstyle=\ttfamily\small,numbers=none,
+  backgroundcolor=\color{white},keywordstyle=\bfseries,
+  morekeywords={INPUT,OUTPUT,for,while,if,else,then,end,return,do,repeat,until,function,procedure}}
+
+%--- Headers, footers, page numbering ----------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+%--- Chapter and section headings --------------------------------------------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\centering}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}{12pt}{\Large\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-20pt}{28pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\itshape}{\thesubsubsection}{1em}{}
+
+%--- Table of contents formatting --------------------------------------------
+\usepackage{tocloft}
+\renewcommand{\cftchapfont}{\bfseries}
+\renewcommand{\cftchappagefont}{\bfseries}
+\setlength{\cftbeforechapskip}{6pt}
+\renewcommand{\cfttoctitlefont}{\hfill\Large\bfseries\MakeUppercase}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftloftitlefont}{\hfill\Large\bfseries\MakeUppercase}
+\renewcommand{\cftafterloftitle}{\hfill}
+\renewcommand{\cftlottitlefont}{\hfill\Large\bfseries\MakeUppercase}
+\renewcommand{\cftafterlottitle}{\hfill}
+
+%--- Hyperlinks (kept black so the printed thesis looks conventional) --------
+\usepackage[hidelinks,breaklinks=true]{hyperref}
+\hypersetup{
+  pdftitle={Adversarial Geometric Distillation Based Mitigating Hallucinations in 3D Model Generation},
+  pdfauthor={N D G S Dissasekara (215519C)},
+  pdfsubject={BSc (Hons) in Artificial Intelligence — University of Moratuwa}
+}
+
+%==============================================================================
+%  FIGURE PLACEHOLDER MACRO
+%
+%  Every figure that still has to be produced is marked with \figureneeded.
+%  It prints a clearly visible box carrying the generation prompt, so no
+%  placeholder can survive to submission unnoticed. Replace each one with:
+%
+%      \begin{figure}[H]\centering
+%        \includegraphics[width=0.9\textwidth]{figures/fig_X_Y.png}
+%        \caption{...}\label{fig:...}
+%      \end{figure}
+%
+%  A checklist of every outstanding figure is in FIGURES_TODO.md.
+%==============================================================================
+% Implemented with core LaTeX only (no tcolorbox) so it compiles on a minimal
+% TeX installation.
+\newcommand{\figureneeded}[3]{%
+  % #1 = label stem, #2 = caption, #3 = generation prompt
+  \begin{figure}[H]
+  \centering
+  \setlength{\fboxrule}{1pt}%
+  \fcolorbox{placeholderrule}{placeholderbg}{%
+    \begin{minipage}{0.90\textwidth}
+    \setlength{\parskip}{5pt}%
+    \raggedright\sloppy
+    {\bfseries\ttfamily [FIGURE TO BE INSERTED]}\par
+    {\footnotesize\itshape Generation prompt:} {\footnotesize #3}\par
+    % \detokenize makes the underscores in the label stem printable; without
+    % it they are read as subscript characters and pdflatex errors out.
+    {\scriptsize\ttfamily figures/\detokenize{#1}}
+    \end{minipage}}
+  \caption{#2}
+  \label{fig:#1}
+  \end{figure}%
+}
+
+%--- Convenience macros ------------------------------------------------------
+\newcommand{\agd}{AGD}
+\newcommand{\etal}{\textit{et al.}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+%==============================================================================
+%  ALGORITHM / PSEUDOCODE HEADING
+%
+%  Pseudocode is content, not a photograph, so it must NOT be wrapped in a
+%  \begin{figure}[H]...\end{figure}: an [H] float is a single unbreakable box,
+%  and a code listing long enough to exceed one page's remaining height then
+%  has nowhere to go but off the bottom margin. \algheading prints a numbered
+%  "Algorithm N.M: Caption" heading with its own chapter-scoped counter and
+%  sets \label{#2} against it, then the listing that follows is placed as an
+%  ordinary (non-floating) block that can break across a page like any other
+%  text. Wrap the listing itself in \begin{spacing}{1.0}...\end{spacing} to
+%  counteract the document's \onehalfspacing, which otherwise inflates every
+%  code line by 50% and was the main contributor to the overflow.
+%==============================================================================
+\newcounter{agdalgorithm}[chapter]
+\renewcommand{\theagdalgorithm}{\thechapter.\arabic{agdalgorithm}}
+\newcommand{\algheading}[2]{%
+  \par\addvspace{10pt}%
+  \refstepcounter{agdalgorithm}%
+  \noindent\textbf{Algorithm~\theagdalgorithm: #1}\label{#2}%
+  \par\addvspace{4pt}%
+}
+
+%==============================================================================
+\begin{document}
+
+%------------------------------------------------------------------ COVER ----
+\pagestyle{empty}
+\include{chapters/00a_cover}
+
+%------------------------------------------------- PRELIMINARY PAGES (i..) ---
+\pagestyle{fancy}
+\pagenumbering{roman}
+\setcounter{page}{1}
+\include{chapters/00b_frontmatter}
+
+%----------------------------------------------------------- MAIN BODY (1..) --
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\include{chapters/01_introduction}
+\include{chapters/02_literature_review}
+\include{chapters/03_technology}
+\include{chapters/04_approach}
+\include{chapters/05_analysis_and_design}
+\include{chapters/06_implementation}
+\include{chapters/07_evaluation}
+\include{chapters/08_conclusion}
+
+%--------------------------------------------------------------- BACK MATTER --
+\include{chapters/99_references}
+\include{chapters/99_appendices}
+
+\end{document}

@@ -1,0 +1,276 @@
+%========================== PRELIMINARY PAGES =================================
+% Roman numerals, centered at foot. Order mandated by the CM 4900 template:
+% Declaration, Dedication, Acknowledgement, Abstract, Table of Contents,
+% List of Figures, List of Tables, List of Abbreviations, List of Appendices.
+%==============================================================================
+
+%------------------------------------------------------------- DECLARATION ---
+\chapter*{DECLARATION}
+\addcontentsline{toc}{chapter}{Declaration}
+
+I declare that this is my own work and this thesis/dissertation does not
+incorporate without acknowledgement any material previously submitted for a
+degree or diploma in any other University or Institute of higher learning and to
+the best of my knowledge and belief it does not contain any material previously
+published or written by another person except where the acknowledgement is made
+in the text. I retain the right to use this content in whole or part in future
+works (such as articles or books).
+
+\vspace{1.4cm}
+\noindent
+\begin{tabular}{@{}p{7.0cm}|p{5.0cm}@{}}
+Signature: \dotfill & Date: \dotfill \\
+\end{tabular}
+
+\vspace{1.6cm}
+
+The above candidate has carried out research for the undergraduate
+thesis/dissertation under my supervision. I confirm that the declaration made
+above by the student is true and correct.
+
+\vspace{1.0cm}
+\noindent Name of Supervisor: Prof.\ A.T.P.\ Silva
+
+\vspace{1.2cm}
+\noindent
+\begin{tabular}{@{}p{7.0cm}|p{5.0cm}@{}}
+Signature of the Supervisor: \dotfill & Date: \dotfill \\
+\end{tabular}
+
+\clearpage
+
+%--------------------------------------------------------------- DEDICATION ---
+\chapter*{DEDICATION}
+\addcontentsline{toc}{chapter}{Dedication}
+
+I dedicate this thesis to my family for their constant love, support, and
+encouragement, and to my supervisor for the invaluable guidance, patience, and
+expertise that made this research possible.
+
+\clearpage
+
+%---------------------------------------------------------- ACKNOWLEDGEMENT ---
+\chapter*{ACKNOWLEDGEMENT}
+\addcontentsline{toc}{chapter}{Acknowledgement}
+
+I would like to express my sincere gratitude to all those who supported and
+guided me throughout the completion of this research. First and foremost, I
+extend my heartfelt thanks to my supervisor for the invaluable guidance,
+continuous encouragement, patience, and insightful feedback provided throughout
+this study. Their support and mentorship played a vital role in shaping both the
+direction and the quality of this research.
+
+I would also like to thank the lecturers and academic staff of the Department of
+Computational Mathematics, Faculty of Information Technology, University of
+Moratuwa, for their knowledge, guidance, and academic support. My sincere
+appreciation also goes to my friends and colleagues for their encouragement and
+support during this journey. Finally, I am deeply grateful to my family for their
+unconditional love, understanding, and constant encouragement, which gave me the
+strength and motivation to complete this work.
+
+\clearpage
+
+%------------------------------------------------------------------ ABSTRACT --
+% Guideline 4: ~1 page. No citations, no abbreviations, no references, no
+% future work. Must contain: research area, research gap (~1/4 page), and the
+% solution (~3/4 page) covering hypothesis, inputs/process/outputs, the
+% theoretical framework, its position within the artificial-intelligence body
+% of knowledge, the evaluation, and a conclusion.
+%------------------------------------------------------------------------------
+\chapter*{ABSTRACT}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Generative systems that synthesize three dimensional assets from a single
+photograph or a written prompt have become practical, but the objectives that
+train them are defined entirely in two dimensional pixel space. A prior learned
+from images carries no explicit representation of three dimensional structure, so
+a generated object can be individually plausible in every rendered view while
+being incoherent as a solid. Such invented structure is termed a geometric
+hallucination, and it appears as duplicated frontal features, floating
+disconnected fragments, spurious handles and tunnels through surfaces that should
+be closed, and shells buried entirely inside the visible surface.
+
+The research gap is one of mechanism rather than of degree. Methods that reshape
+the guidance signal act before any explicit surface exists, and therefore reduce
+the probability of a hallucination without providing any means of repairing one
+already produced. Methods that add multimodal supervision inspect rendered views
+with a large multimodal model and return the result as a natural language
+negative prompt, which collapses a spatially localized observation into a text
+string and discards the coordinates of the defect; the correction that follows is
+applied as an image space loss, and no image space loss can alter the number of
+connected components or the genus of a mesh. The defect class that remains is
+therefore precisely the class the existing mechanisms cannot reach.
+
+This thesis proposes Adversarial Geometric Distillation, a post generation
+correction layer that keeps the entire detect and correct cycle inside the
+geometric domain. The hypothesis is that geometric hallucinations are corrected
+more effectively when both detection and correction are expressed as spatial
+quantities on the mesh rather than mediated through a semantic or image space
+channel. The system takes a generated mesh, and optionally the photograph that
+conditioned it, and returns a corrected mesh together with a quantitative audit
+of its topological and spectral properties. It analyzes the mesh with spectral
+graph theory and algebraic topology, scores every vertex with a geometry only
+critic, maps per view evidence back onto the vertices each view can actually see
+through a visibility test, and applies a bounded refinement in which a structural
+repair stage precedes geometric smoothing because vertex movement provably cannot
+change the number of components or the genus. A preservation guard rejects any
+iteration that does not improve upon leaving the mesh untouched. Positioned
+within the artificial intelligence body of knowledge, the work sits at the
+intersection of generative modeling, geometric deep learning, and computational
+topology. It contributes a graph convolutional critic that supplies per vertex
+spatial supervision where prior systems supplied only global or linguistic
+signals, and it demonstrates that a learned critic and a classical topological
+audit can be composed into a single closed correction loop.
+
+Evaluation follows two complementary designs that avoid measuring the loop
+against its own objective. A ground truth recovery experiment corrupts watertight
+solids with controlled defects and measures how much of the true shape is
+recovered; volumetric re extraction improved surface accuracy by a median of
+thirty nine percent over the corrupted input and by ten percent over the
+pre existing surface local method, reduced the worst case surface error by more
+than half relative to that method, and produced closed correct topology meshes in
+the large majority of cases where surface local repair produced none. A component wise ablation on
+real generator output isolated the contribution of each stage, and a survey of
+eighty raw generations across three generators established that a commercial
+service removes the visible defect class almost entirely while showing no
+advantage on the invisible one. A locally deployed multimodal detector was
+measured and found to return a constant severity irrespective of mesh condition,
+a negative result that is reported in full because it independently motivates the
+geometry first architecture adopted here. The work concludes that spatially
+grounded geometric feedback is measurably more effective than image space and
+semantic alternatives for reliable correction of generated three dimensional
+assets, and that topological correctness, not surface accuracy, is the axis on
+which such correction should be judged.
+
+\vspace{0.6cm}
+\noindent\textbf{Keywords:} Generative artificial intelligence, geometric
+hallucination, three dimensional model generation, mesh refinement, spectral
+graph theory, algebraic topology, graph neural networks
+
+\clearpage
+
+%-------------------------------------------------------- TABLE OF CONTENTS ---
+\renewcommand{\contentsname}{TABLE OF CONTENTS}
+\tableofcontents
+\clearpage
+
+%--------------------------------------------------------- LIST OF FIGURES ----
+\renewcommand{\listfigurename}{LIST OF FIGURES}
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+
+%---------------------------------------------------------- LIST OF TABLES ----
+\renewcommand{\listtablename}{LIST OF TABLES}
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+
+%---------------------------------------------------- LIST OF ABBREVIATIONS ---
+\chapter*{LIST OF ABBREVIATIONS}
+\addcontentsline{toc}{chapter}{List of Abbreviations}
+
+\begin{longtable}{|p{3.2cm}|L{9.5cm}|}
+\hline
+\textbf{Abbreviation} & \textbf{Description} \\
+\hline
+\endhead
+2D    & Two Dimensional \\
+\hline
+3D    & Three Dimensional \\
+\hline
+AGD   & Adversarial Geometric Distillation \\
+\hline
+API   & Application Programming Interface \\
+\hline
+AVX   & Advanced Vector Extensions \\
+\hline
+BCE   & Binary Cross Entropy \\
+\hline
+CAD   & Computer Aided Design \\
+\hline
+CD    & Chamfer Distance \\
+\hline
+CLIP  & Contrastive Language Image Pre training \\
+\hline
+CPU   & Central Processing Unit \\
+\hline
+CUDA  & Compute Unified Device Architecture \\
+\hline
+DDIM  & Denoising Diffusion Implicit Model \\
+\hline
+GAN   & Generative Adversarial Network \\
+\hline
+GCN   & Graph Convolutional Network \\
+\hline
+GGUF  & GPT Generated Unified Format \\
+\hline
+GNN   & Graph Neural Network \\
+\hline
+GPU   & Graphics Processing Unit \\
+\hline
+GSO   & Google Scanned Objects \\
+\hline
+GT    & Ground Truth \\
+\hline
+HD95  & 95th Percentile Hausdorff Distance \\
+\hline
+IoU   & Intersection over Union \\
+\hline
+LMM   & Large Multimodal Model \\
+\hline
+MSE   & Mean Squared Error \\
+\hline
+NCS   & Normal Consistency Score \\
+\hline
+NeRF  & Neural Radiance Field \\
+\hline
+PBR   & Physically Based Rendering \\
+\hline
+RAM   & Random Access Memory \\
+\hline
+ReLU  & Rectified Linear Unit \\
+\hline
+SDF   & Signed Distance Function \\
+\hline
+SDS   & Score Distillation Sampling \\
+\hline
+SSE   & Server Sent Events \\
+\hline
+SSIM  & Structural Similarity Index Measure \\
+\hline
+VLM   & Vision Language Model \\
+\hline
+VRAM  & Video Random Access Memory \\
+\hline
+VSD   & Variational Score Distillation \\
+\hline
+\end{longtable}
+
+\clearpage
+
+%------------------------------------------------------ LIST OF APPENDICES ----
+\chapter*{LIST OF APPENDICES}
+\addcontentsline{toc}{chapter}{List of Appendices}
+
+\begin{longtable}{|p{3.0cm}|L{9.7cm}|}
+\hline
+\textbf{Appendix} & \textbf{Description} \\
+\hline
+\endhead
+Appendix A & Commands for Reproducing the Reported Results \\
+\hline
+Appendix B & Reference Implementations of Key Functions \\
+\hline
+Appendix C & Per Mesh Ground Truth Recovery Results \\
+\hline
+Appendix D & Extended Implementation Detail and Configuration Defaults \\
+\hline
+Appendix E & User Guide for the Interactive Web Application \\
+\hline
+Appendix F & Plan of Action, Schedule and Risk Management \\
+\hline
+\end{longtable}
+
+
+\clearpage

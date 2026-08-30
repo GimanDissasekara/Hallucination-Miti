@@ -1,0 +1,643 @@
+%============================== CHAPTER 6 =====================================
+\chapter{Implementation}
+\label{ch:implementation}
+
+\section{Introduction}
+
+Chapter~\ref{ch:design} specified the architecture of the AGD system. This chapter
+describes how that architecture was realized, covering the development environment, the
+hardware and software platforms, the implementation of each module, the central
+algorithms in pseudocode, the integration of the components into a working
+pipeline, and the testing carried out during development.
+
+Where the implementation departs from the design, or from what the project
+proposal anticipated, the departure is stated together with the constraint that
+forced it. Two implementation defects discovered during development are also
+documented, because both had consequences for measurement and both are instructive.
+
+\section{Overall Development Environment}
+
+Development was carried out in Python 3.10 on Windows 11, using Git for version
+control. The codebase is organized into a correction package containing the loop,
+repair, detectors, optimizers and differentiable renderer; a set of supporting
+modules for the critic, discriminator, grounding, rendering, guidance and metrics;
+a server package hosting the web application; a browser client; and a scripts
+directory containing generation adapters and evaluation harnesses.
+
+\subsection{Two Isolated Runtime Environments}
+
+The deployment architecture of Section~\ref{sec:deployment} is realized as two
+separate Python virtual environments. The primary environment hosts the
+application server, the correction loop, the evaluation harnesses, and the
+accelerated components used for image guidance. A second, generation only
+environment hosts the local feed forward generator and is invoked as a subprocess.
+
+This separation is not stylistic. It was adopted after an incident in which a
+package installed into the system interpreter rather than the project environment
+caused the image guidance components to fail silently. The pipeline
+continued to run and produced output, but the guidance contribution was absent. A
+strict rule that no interpreter other than the project environments is ever
+invoked was adopted in response, and is recorded here because silent degradation is
+the most dangerous class of environment fault in a research codebase.
+
+\section{Hardware and Software Platforms}
+\label{sec:impl-platform}
+
+All work was performed on the hardware of Table~\ref{tab:hardware}, an RTX 2050
+with 4~GB of video memory, an eight core AVX2 processor without AVX-512 support,
+and 16~GB of system memory. Table~\ref{tab:impl-adaptations} records the
+implementation adaptations this forced, each of which differs from what the
+proposal specified.
+
+\begin{table}[H]
+\centering
+\caption{Implementation adaptations forced by the available hardware}
+\label{tab:impl-adaptations}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.4cm}|p{3.4cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Proposal specified} & \textbf{Implemented} & \textbf{Reason} \\
+\hline
+SDS text-to-3D generation via a framework requiring $\geq$12~GB & Feed forward
+image-to-3D generation \cite{jun2023shape} plus a commercial service & The
+required framework cannot be loaded in 4~GB; the target hallucination mechanism is
+unchanged \\
+\hline
+Full precision multimodal model on a 24~GB accelerator & 7B parameter model,
+4-bit quantized, executed on the CPU & Same model family
+\cite{liu2023llava} at a feasible footprint \\
+\hline
+Compiled differentiable rasterizer & Pure PyTorch soft rasterizer
+\cite{liu2019softras} & No C++/CUDA toolchain available \\
+\hline
+Accelerated multi view rendering & Pure NumPy software rasterizer & Rendering must
+proceed while the accelerator is occupied \\
+\hline
+Latest inference runtime & Runtime pinned to an earlier release & Later builds are
+compiled for AVX-512 and terminate immediately on this processor \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\section{Module wise Implementation}
+
+\subsection{Mesh Ingestion and the Vertex Welding Requirement}
+\label{sec:impl-ingestion}
+
+Meshes are loaded through the geometry library, centered, and scaled into a unit
+bounding box so that all distance metrics are comparable across objects.
+
+A defect discovered during evaluation is documented here because it materially
+affected measurement. The library's standard loading call does not merge
+vertices that were split along texture coordinate seams. A textured mesh is
+therefore presented to the pipeline with duplicated vertices at every seam, and
+its connectivity is read incorrectly. On the commercial service outputs the effect
+was severe. The pipeline observed an average of 160 connected components where the
+true value was 2, and a floater mass of 96\% where the true value was
+approximately 0\%. Table~\ref{tab:uvseam} gives representative cases.
+
+\begin{table}[H]
+\centering
+\caption{Effect of unmerged texture seam vertices on observed connectivity}
+\label{tab:uvseam}
+\begin{tabular}{|l|c|c|}
+\noalign{\hrule height 1.5pt}
+\textbf{Mesh} & \textbf{Components as loaded} & \textbf{True components} \\
+\hline
+Sample A & 256 & 5 \\
+\hline
+Sample B & 233 & 1 \\
+\hline
+Sample C & 43  & 1 \\
+\noalign{\hrule height 1.5pt}
+\end{tabular}
+\end{table}
+
+
+The defect is invisible on untextured output, which is why it survived until
+textured meshes were first evaluated. The correction is a position welding load
+path applied uniformly at every ingestion point. The methodological lesson is
+general and worth stating plainly. Topological metrics are only meaningful on
+position welded meshes, and reporting connectivity on seam split input is a
+silent and severe error rather than a noisy one.
+
+\subsection{Discriminator}
+\label{sec:impl-discriminator}
+
+The discriminator computes the mesh level composite score of
+Equation~\ref{eq:disc-score}. Topological invariants
+are obtained from the Euler characteristic (Equation~\ref{eq:euler}) and connected
+components via a sparse graph traversal. Spectral quantities use the trace
+identities of Equation~\ref{eq:traces} for eigenvalue variance, avoiding
+eigendecomposition entirely, and a sparse partial eigensolver for the Fiedler
+value; a cotangent weighted variant refines the variance term with edge length
+information. Face quality terms cover per face aspect ratio, degenerate face fraction and
+non manifold edge count, combined by Equation~\ref{eq:qual-penalty}. The six penalties are combined with the weights of
+Table~\ref{tab:penalties}. This is the same score against which the generation
+quality gate of Section~\ref{sec:quality-gate} is thresholded, so no second
+implementation of mesh quality exists to drift out of sync with the one used
+elsewhere in the pipeline.
+
+\subsection{Critic}
+\label{sec:impl-critic}
+
+Both critic variants consume the same four per vertex features, so that the
+learned variant's contribution is isolated to how it combines them rather
+than to what it observes, namely degree anomaly as a valence $z$-score, edge length
+anomaly as a $z$-score of mean incident edge length, curvature anomaly as the
+deviation of the vertex normal from the mean neighbor normal, and a floater score
+approaching unity for vertices on small components, computed with a sparse
+connected components routine that remains fast on meshes of several hundred
+thousand vertices.
+
+The heuristic critic combines these through the fixed linear blend of
+Equation~\ref{eq:critic-score}, with weights $0.15$, $0.15$, $0.35$ and $0.35$
+respectively. Curvature and component membership are weighted highest because they
+correspond most directly to the two most common defect classes.
+
+The learned critic instantiates the propagation rule of
+Equation~\ref{eq:gcn} as two graph convolutional layers \cite{kipf2017gcn} with a
+hidden width of 16,
+\begin{equation}
+\mathbf{H}^{(1)} = \operatorname{ReLU}\!\bigl(\hat{\mathbf{A}}\,\mathbf{X}\,
+  \mathbf{W}^{(0)}\bigr), \qquad
+\hat{\mathbf{s}} = \sigma\!\bigl(\hat{\mathbf{A}}\,\mathbf{H}^{(1)}\,
+  \mathbf{W}^{(1)}\bigr),
+\label{eq:gcn-critic}
+\end{equation}
+where $\mathbf{X} \in \mathbb{R}^{n \times 4}$ stacks the four per vertex
+features of Equation~\ref{eq:critic-score} row wise, and $\sigma$ is the
+logistic function. Message passing means a vertex's
+score depends on its neighbors' raw signals, which yields spatially coherent
+localization, so that an entire hallucinated region scores together rather than producing
+independent per vertex verdicts. Two rounds of message passing give each vertex a
+two hop receptive field.
+
+\subsubsection{Training the Learned Critic, and Its Ceiling}
+
+Training is the point at which an honest limitation must be recorded. There
+exists no corpus of meshes annotated with per vertex ground truth hallucination
+labels, and constructing one by hand was beyond the scope of this project.
+The learned critic is therefore trained by regression against the
+heuristic critic's continuous output $s_i$ under a mean squared error loss,
+\begin{equation}
+\mathcal{L}_{\mathrm{critic}} = \frac{1}{n}\sum_{i=1}^{n}
+  \bigl(\hat{s}_i - s_i\bigr)^2,
+\label{eq:critic-loss}
+\end{equation}
+with validation held out per mesh rather than per vertex, so that a mesh's own
+geometry cannot leak between training and validation partitions.
+
+The training corpus was constructed from ModelNet10 \cite{wu2015modelnet}, which
+ships only clean models. Each clean mesh was paired with corrupted copies carrying
+one of three injected defects, namely a displaced spike, a deleted face patch, or an
+appended disconnected blob, so that the critic observes both clean and
+defective geometry. The resulting corpus comprises 400 meshes, split 300
+training and 100 validation, trained for 60 epochs with the Adam optimizer at a
+learning rate of $10^{-3}$; the checkpoint with the lowest validation loss is
+retained.
+
+The resulting model reproduces the heuristic with a best validation mean squared
+error of $4.0\times10^{-3}$ and, on the 100 held out meshes, a per mesh Pearson
+correlation of mean $0.845$ and median $0.908$, against a mean absolute error of
+$0.039$. The gap between the mean and the median indicates a left skewed
+distribution, that is, a minority of meshes pull the mean down while most meshes
+are fit closely, consistent with the harder cases being those where the
+heuristic's fixed linear blend and the learned graph aware combination
+disagree most. Two
+consequences follow, and both are stated plainly rather than deferred to the
+limitations section.
+
+First, the learned critic is bounded above by the heuristic it distils
+from. It can approximate that function and localize more coherently, but it
+cannot be more accurate than its supervision. Second, the reported correlation
+measures agreement with the heuristic, not accuracy against ground truth,
+and must not be read as the latter. The synthetic corruptions used for the
+ground truth benchmark do carry known per vertex provenance and would supply
+genuine labels; retraining against them is identified as further work in
+Section~\ref{sec:further-work}.
+
+\subsection{Multi View Renderer}
+
+The renderer is a software rasterizer written entirely in NumPy, requiring neither
+an accelerator nor a display server. Camera positions follow
+Equation~\ref{eq:fibonacci}. Each camera emits five buffers, namely Phong shaded RGB with
+ambient, diffuse and Blinn-Phong specular terms; perspective correct depth by
+$1/z$ interpolation; a per pixel barycentrically interpolated normal map; a binary
+silhouette; and an edge map from depth gradient thresholding.
+
+A configuration detail carries measurement consequences. Face colors may be hashed
+for appearance consistency checks, or rendered as uniform neutral grey. Whenever a
+vision language model or image text encoder inspects the renders, uniform shading
+is used, because hashed per face color is an artificial signal that such models
+were never trained to interpret.
+
+\subsection{Detectors}
+
+Each detector implements the interface of Section~\ref{sec:interfaces} and emits
+per view severities. Consistency detection embeds views and computes angularly
+weighted all pairs disagreement, preferring depth embeddings because they are
+invariant to shading. Janus detection compares near opposite view pairs after
+horizontal mirroring. Depth anomaly detection measures internal depth tear density
+and silhouette fragmentation. Image reference detection embeds the conditioning
+photograph and near frontal renders with an image text encoder
+\cite{radford2021clip} and additionally computes silhouette intersection over
+union.
+
+Detector results are combined by maximum fusion. The image reference detector's
+result is deliberately routed around the fusion step and surfaced separately,
+because a whole image similarity carries no per vertex locality; including it
+would raise the severity of every view uniformly and dilute genuine spatial
+signal.
+
+\subsection{Topology Repair and Volumetric Re extraction}
+\label{sec:impl-repair}
+
+Repair runs three sub stages in sequence. Volumetric re extraction
+voxelizes the surface onto a padded grid at a resolution of 160, applies a
+morphological closing whose radius must exceed half the widest hole to be bridged,
+flood fills the exterior to obtain a solid, optionally carves that solid with the
+photograph's foreground mask, applies light Gaussian smoothing to suppress voxel
+stepping, and re extracts the outer surface by marching cubes
+\cite{lorensen1987marching}. Floater removal discards components below a
+face count fraction, always retaining the largest. Hole filling closes
+boundary loops and is disabled by default.
+
+Because re extraction rewrites rather than edits, the result is validated before
+acceptance. A mesh whose surface area falls outside the ratio range $[0.4, 2.5]$
+relative to its input is rejected as a failed re extraction, and the pipeline
+falls back to surface local repair. The rejection case is not a failure mode but a
+designed one, although Section~\ref{sec:eval-gt} reports that it did not engage on
+any mesh of the ground truth benchmark, whose corpus is restricted by construction
+to objects without thin structure.
+
+\subsection{Optimizers}
+
+Three optimizers compose behind the common interface.
+
+The anchored Laplacian optimizer performs four inner steps per outer
+iteration at a learning rate of $0.10$ with decay $0.9$, balancing the smoothing
+and anchor terms of Equation~\ref{eq:combined-energy}. It uses cotangent weights
+\cite{desbrun1999implicit} and clamps each vertex's per step displacement to a
+small fraction of the bounding box diagonal. An adaptive schedule shifts the
+balance from smoothing toward fidelity across the run, so that early iterations
+denoise and later iterations preserve.
+
+The image guided optimizer combines an image text similarity term with a
+differentiable silhouette loss. The silhouette term proved to be the component
+that actually alters shape. It renders the mesh's soft alpha from the
+photograph's viewpoint and descends the squared difference against the
+photograph's foreground mask, auto aligned by centroid and area radius so that it
+measures shape rather than framing. Section~\ref{sec:eval-silhouette} reports the
+controlled experiment establishing that the image text term alone produces no
+measurable shape change.
+
+The diffusion prior optimizer applies score distillation from a frozen
+Stable Diffusion teacher \cite{rombach2022latentdiffusion}. One scope reduction is
+recorded. Image conditioned teachers such as Zero-1-to-3 \cite{liu2023zero123}
+require a network with additional pose and image conditioning channels for which
+no pipeline was available in the installed library version, so a fixed generic
+text prompt is used instead. This makes the term a general plausibility prior
+rather than a photograph specific one, which is precisely the role assigned to
+it in Section~\ref{sec:workflow}.
+
+\subsubsection{Conditioning the Displacement Rather Than the Gradient}
+
+One implementation detail materially determined whether image guided refinement
+worked at all, and it is not obvious.
+
+Adaptive per coordinate optimizers normalize each coordinate independently, so
+early steps are approximately a fixed magnitude multiplied by the sign of
+the gradient. Every coordinate therefore moves the same distance in whatever
+direction a noisy render gradient happened to point. Two consequences follow. The
+surface crumples into high frequency noise, and any conditioning applied to the
+gradient beforehand is destroyed by the normalization.
+
+The solution adopted is to condition the resulting displacement instead.
+Graph diffusion over the one ring neighborhood preserves the low frequency,
+regional component of the update, namely the part capable of representing a real shape
+correction, while per vertex jitter cancels. The displacement is then projected
+onto the vertex normal, because tangential motion cannot alter the silhouette,
+which is the only quantity the image losses observe, and can only slide vertices
+across the surface and degrade the triangulation.
+
+\subsection{Differentiable Renderer}
+
+Because no compiled differentiable rasterizer could be installed, one was written
+in pure PyTorch. Two design decisions follow from the constraint. Soft coverage
+\cite{liu2019softras} assigns each pixel a differentiable membership in each
+triangle via a sigmoid of the signed distance to the nearest edge, so that
+silhouette and occlusion gradients exist at all. A hard depth buffer is
+non differentiable at precisely the boundaries that matter. Pixel chunking bounds
+peak memory. The pixel by face interaction tensor is the memory bottleneck, so
+pixels are processed in blocks and peak allocation depends on the block size
+rather than the image resolution, allowing the renderer to fit in the memory
+remaining after the diffusion teacher is resident.
+
+\subsection{The Geometry Preservation Guard}
+\label{sec:impl-guard}
+
+The guard is implemented as an arbitration step at the end of each iteration.
+
+Two area references are established. The growth reference is the raw
+surface area of the input. The loss reference is the area of a lightly
+smoothed copy of the input, that is, the area with the mesh's own
+high frequency roughness removed. The distinction matters, because raw area over counts by
+however much noise a mesh carries, so denoising alone would register as
+destruction against a raw reference and every legitimate edit would be rejected.
+
+An iteration is disqualified if it loses more than 12\% of the loss reference or
+gains more than 15\% of the growth reference. A dead band of 2\% applies to the
+soft fidelity penalty only, never to the hard disqualification thresholds. The
+candidate search is seeded with the unedited mesh so that an edit is retained only
+if it improves on doing nothing, and the guard is re baselined after the repair
+stage so that repair's legitimate area removal is not charged against the
+optimizer.
+
+On rejection the mesh reverts to the last accepted state and the guidance
+optimizers' step size is halved. The backoff is monotone, never increased
+mid run, so that a working step size, once found, is retained. Before this
+mechanism existed, a twelve iteration run inflated surface area from 31\% to 71\%
+above the input and terminated early at iteration~2.
+
+\subsection{Generation Quality Gate}
+
+The gate scores each generated sample with the discriminator and re rolls the
+generator with a different seed if the score exceeds a threshold of $0.45$, up to
+three attempts, retaining the least bad sample if none passes. The threshold was
+calibrated on a synthetic damage series. A box with 12\% of its faces removed plus
+added floaters scores $0.38$ and is kept, because the repair stage handles that
+level of damage; one with 25\% removed scores $0.49$ and is re rolled. The gate is
+disabled for the online generator, which exposes no seed and bills per call.
+
+\subsection{Web Application}
+
+The application server exposes endpoints for job submission, progress streaming,
+job status and mesh retrieval. Progress is delivered as a server sent event stream
+to which the correction loop contributes through the callback described in
+Section~\ref{sec:toplevel}; exceptions raised by a listener are absorbed, so an
+unresponsive client cannot disturb correction. The browser client renders both
+meshes for side by side inspection and plots the topology and score trajectories
+across iterations. Figure~\ref{fig:fig_6_1_application} shows the interface during
+a correction run, continued in Figure~\ref{fig:fig_6_1_application_b} with the
+evaluation charts and saved run library.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_6_1_application_a}
+\caption{The interactive web application during a correction run: the generation
+panel, live stage progress and the before/after mesh comparison.}
+\label{fig:fig_6_1_application}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_6_1_application_b}
+\caption{The interactive web application during a correction run, continued: the
+hallucination score and topology defect breakdowns, and the saved run library.}
+\label{fig:fig_6_1_application_b}
+\end{figure}
+
+\section{Algorithms and Pseudocode}
+
+\subsection{The Correction Loop}
+
+Algorithm~\ref{alg:loop} gives the six stage loop. The input is a mesh
+and an optional photograph; there is no text prompt anywhere in the procedure.
+
+\algheading{Guarded six stage correction loop}{alg:loop}
+\begin{spacing}{1.0}
+\begin{lstlisting}[style=pseudo,frame=single]
+INPUT :  mesh M0, optional photograph P, configuration C
+OUTPUT:  corrected mesh M*, audit report R
+
+  M        <- M0
+  A_growth <- area(M0)
+  A_loss   <- area(smooth(M0)) # roughness-free loss reference
+  best     <- score(M0) # seed with "do nothing"
+  M_best   <- M0 ;  M_good <- M0 ;  s <- 1.0
+
+  for k = 0 .. C.outer_iters - 1 do
+      # -- Stage 1: structural repair (k = 0 only, by default) 
+      if k = 0 and C.repair then
+          M_r <- repair(M, C) # voxel re-extraction, floaters, holes
+          if accepted(M_r) then
+              M <- M_r
+              A_growth <- area(M) ;  A_loss <- area(smooth(M))   # re-baseline
+          end if
+      end if
+
+      # Render       
+      V <- render_views(M, C.num_views) # RGB, depth, silhouette, normal, edge
+
+      # Detect 
+      sev <- max_fuse( [d.detect(V) for d in detectors] )
+
+      # Ground 
+      bias <- project_to_visible_vertices(M, sev)   # depth-buffer test
+      w    <- region_weights( critic.score(M), bias, C )
+
+      # Refine -
+      M_new <- optimizer.step(M, w, k)
+
+      # Score and guard 
+      loss   <- 1 - area(M_new) / A_loss
+      growth <- area(M_new) / A_growth - 1
+      if loss > C.max_loss or growth > C.max_growth then
+          M <- M_good  # roll back, do not compound damage
+          s <- s / 2 ;  optimizer.scale_steps(s)
+          continue
+      end if
+      M <- M_new ;  M_good <- M_new
+      S <- combined_score(M, mean(sev), loss, growth)
+      if S < best then  best <- S ;  M_best <- M  end if
+      if converged(best) then break end if
+  end for
+
+  return M_best, audit(M0, M_best)
+\end{lstlisting}
+\end{spacing}
+
+Two properties of Algorithm~\ref{alg:loop} deserve emphasis. Seeding \code{best}
+with the score of the unedited mesh means an edit is kept only if it strictly
+improves on inaction. Rolling back to \code{M\_good} rather than continuing from
+the rejected state means damage cannot accumulate across iterations.
+
+\subsection{Volumetric Re extraction}
+
+Algorithm~\ref{alg:voxel} gives the repair sub stage that removes interior shells.
+
+\algheading{Volumetric re extraction}{alg:voxel}
+\begin{spacing}{1.0}
+\begin{lstlisting}[style=pseudo,frame=single]
+INPUT :  mesh M, resolution r, closing radius c, optional mask K
+OUTPUT:  single watertight mesh M', or NONE if validation fails
+
+  O     <- voxelize_surface(M, resolution = r) # occupancy grid
+  O     <- pad(O, c + 2)
+  Oc    <- binary_closing(O, radius = c) # bridge holes < 2c wide
+  S     <- flood_fill_exterior(Oc)  # exterior -> complement
+  Solid <- NOT S  # interior shells absorbed
+  if K is not NONE then
+      Solid <- carve_by_silhouette(Solid, K) # visual-hull carve
+  end if
+  Solid <- gaussian_smooth(Solid, sigma) # suppress voxel stepping
+  M'    <- marching_cubes(Solid)
+  M'    <- largest_component(M')
+  M'    <- rescale_to_frame_of(M)
+  if area(M') / area(M) not in [0.4, 2.5] then
+      return NONE # failed re-extraction
+  end if
+  return M'
+\end{lstlisting}
+\end{spacing}
+
+The flood fill step is the operative one for interior shells. Filling from the
+exterior and complementing marks every voxel not reachable from outside as solid,
+so any buried surface is absorbed into the interior and simply ceases to exist
+when the outer surface is re extracted. No view based method can achieve this,
+because the shell is never observed.
+
+\subsection{Grounding}
+
+Algorithm~\ref{alg:ground} gives the fusion of geometric and view evidence.
+
+\algheading{Projective grounding to per vertex weights}{alg:ground}
+\begin{spacing}{1.0}
+\begin{lstlisting}[style=pseudo,frame=single]
+INPUT :  mesh M, per-view severities sev, camera angles A,
+         critic scores z, fraction tau, hops h, range [w_min, w_max]
+OUTPUT:  per-vertex weight vector w
+
+  bias <- zeros(|V|)
+  for each view v in sev do
+      D        <- depth_buffer(M, A[v])  # rasterize once
+      visible  <- vertices of M whose projected depth == D at their pixel
+      for i in visible do
+          bias[i] <- max(bias[i], sev[v]) # accumulate by maximum
+      end for
+  end for
+
+  t    <- quantile(z, 1 - tau) # top tau fraction
+  mask <- dilate_over_graph(z >= t, hops = h) # preserve connectivity
+  w    <- full(|V|, w_min)
+  w[mask] <- w_min + normalize(z[mask]) * (w_max - w_min)
+  w    <- max(w, w_min + bias * (w_max - w_min))   # elementwise fusion
+  return w
+\end{lstlisting}
+\end{spacing}
+
+The visibility test is what distinguishes this from the directional heuristic used
+in earlier iterations of this work. Selecting vertices whose normals face the
+camera assigns severity to geometry hidden behind the surface; rasterizing a depth
+buffer and comparing projected depth restricts the assignment to vertices the
+camera can actually see.
+
+Stated in closed form, for view $k$ with rotation $R_k$ and the pinhole focal
+length $f = (G/2)/\tan(\mathrm{fov}/2)$ implied by the render grid of side $G$,
+each vertex $v_i$ projects to camera space as $\mathbf{p}_i^{(k)} = R_k\,
+(v_i - \bar{v})/\max_j\lVert v_j - \bar{v}\rVert$, with pixel coordinates
+\begin{equation}
+(u_i, w_i) = \left(
+  f\,\frac{p^{(k)}_{i,x}}{z^{(k)}_i} + \frac{G}{2},\;\;
+  f\,\frac{p^{(k)}_{i,y}}{z^{(k)}_i} + \frac{G}{2}
+\right),
+\label{eq:projection}
+\end{equation}
+and the visibility predicate combines a facing test with a $z$-buffer occlusion
+test at tolerance $\varepsilon$,
+\begin{equation}
+\mathrm{vis}_k(i) = \bigl[\langle n_i, d_k\rangle < 0\bigr] \;\wedge\;
+  \bigl[\, z^{(k)}_i \le Z_k(u_i, w_i) + \varepsilon \,\bigr],
+\label{eq:visibility}
+\end{equation}
+where $Z_k$ is the depth buffer rasterized once per view and $d_k$ the camera
+direction. The per vertex bias accumulates by maximum rather than by sum,
+\begin{equation}
+b_i = \max_k \bigl\{\, \sigma_k \cdot \mathrm{vis}_k(i) \,\bigr\},
+\label{eq:bias-fusion}
+\end{equation}
+so that a defect visible from one camera angle is not diluted by the many angles
+from which it is hidden. This is the quantity denoted \code{bias} in
+Algorithm~\ref{alg:ground}, and it is combined with the critic's thresholded and
+dilated score elementwise by maximum, exactly as pseudocoded, so that neither
+signal can suppress the other.
+
+\section{Workflow Diagram}
+
+Figure~\ref{fig:fig_6_2_workflow} shows the implemented pipeline end to end,
+including the two runtime environments and the points at which each module is
+invoked.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth, height=0.85\textheight, keepaspectratio]{figures/fig_6_2_workflow}
+\caption{Implemented pipeline workflow, from photograph to audited corrected mesh.}
+\label{fig:fig_6_2_workflow}
+\end{figure}
+
+\section{Integration of Components}
+
+Integration follows the interface contracts of Section~\ref{sec:interfaces}. The
+correction loop is constructed with a critic, a list of detectors and an
+optimizer, all injected by the caller. Four callers exist, namely the web application,
+the command line interface, the ablation harness and the ground truth benchmark,
+and all four drive the same loop.
+
+This uniformity is not incidental; it is a methodological requirement. An earlier
+version of the ablation harness invoked a single pass refinement function that the
+system no longer used, and consequently reported a score change of exactly zero on
+every row, because it was measuring code that was no longer part of the pipeline. Routing
+every experiment through the production entry point is what guarantees that the
+evaluated system and the deployed system are the same system, and the episode is
+recorded in Section~\ref{sec:problems-encountered} as one of the more instructive
+failures of the project.
+
+\section{Testing During Development}
+\label{sec:impl-testing}
+
+Testing during development consisted of a smoke script exercising the
+discriminator, the renderer and the geometry metric modules on a reference mesh,
+supplemented by manual inspection of rendered output and by the evaluation
+harnesses themselves.
+
+This is reported precisely rather than favorably. The smoke script does
+not contain assertions. It computes and prints values, and reports success
+unconditionally, so it can fail only by raising an exception. It also does not
+exercise the correction loop, the repair module, the guard, the critic or the
+grounding module, that is, none of the components that constitute the
+contribution of this research. Its practical value during development was
+confined to detecting import errors, interface breakage and outright crashes.
+
+Verification of the components that matter was therefore carried out through the
+evaluation harnesses of Chapter~\ref{ch:evaluation} and through manual inspection,
+rather than through automated regression tests. This is a genuine weakness of the
+engineering process. Its consequence is that a silent numerical regression in the
+correction path would not have been detected automatically, and the two defects
+documented in Sections~\ref{sec:impl-ingestion} and~\ref{sec:problems-encountered}
+were both found by manual measurement rather than by a test. Constructing a
+proper test suite covering the loop, repair, guard, critic and grounding modules is
+identified as the highest priority engineering work in
+Section~\ref{sec:further-work}.
+
+\section{Summary}
+
+This chapter described the realization of the AGD architecture. It recorded the
+two environment runtime structure and the silent failure incident that motivated
+it, and set out the implementation adaptations forced by 4~GB of video memory and
+the absence of a compiled graphics toolchain. It described each module in turn,
+namely the ingestion path and the texture seam welding defect that made every textured
+mesh's connectivity wrong until corrected; the discriminator's trace identity
+shortcut that avoids eigendecomposition; the four feature critic, its graph
+convolutional variant, and the honest statement that regression against a
+heuristic bounds the learned critic above by that heuristic, the software and
+differentiable renderers and why both are required, volumetric re extraction with
+its area ratio validation, the three composed optimizers and the displacement
+conditioning without which image guided refinement crumples the surface, and the
+guard with its dual area references, symmetric thresholds, baseline seeding,
+re baselining and monotone backoff. It gave pseudocode for the correction loop,
+volumetric re extraction and projective grounding, and described the integration
+discipline that ensures every experiment drives the production pipeline. Finally
+it reported the state of automated testing accurately, including what the existing
+smoke script does not verify. Chapter~\ref{ch:evaluation} now evaluates the
+implemented system.

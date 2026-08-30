@@ -1,0 +1,604 @@
+%============================== APPENDICES ====================================
+% Replaces the template placeholder appendices ("Sample Questionnaire",
+% "Online Journal Interfaces") which did not relate to this project.
+%==============================================================================
+\appendix
+\renewcommand{\thechapter}{\Alph{chapter}}
+\titleformat{\chapter}[display]
+  {\normalfont\Large\bfseries\centering}
+  {\MakeUppercase{APPENDIX}\ \thechapter}{12pt}{\Large\MakeUppercase}
+
+\chapter{Commands for Reproducing the Reported Results}
+\label{app:repro}
+
+Every quantitative result in Chapter~\ref{ch:evaluation} is reproducible with the
+commands below. All are executed with the project's primary virtual environment
+interpreter; no other interpreter should be used, for the reason given in
+Section~\ref{sec:problems-encountered}. Neither of the two principal experiments
+requires an accelerator.
+
+\section{Experiment A, Ground Truth Recovery}
+
+The published $N = 28$ result was assembled from two passes, run at different
+points during evaluation; each pass is a single invocation of the same script,
+individually reproducible in a few minutes per class on the hardware of
+Table~\ref{tab:hardware}, since neither pass requires an accelerator.
+
+\begin{lstlisting}[caption={Ground truth recovery benchmark, first pass ($N =
+                   23$)}, label={lst:repro-a}]
+.venv\Scripts\python.exe scripts\gt_recovery_benchmark.py ^
+    --classes sofa bed dresser monitor bathtub toilet night_stand ^
+    --voxel-resolution 160 ^
+    --output-dir docs\reports\eval
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Ground truth recovery benchmark, second pass, 5
+                   further meshes from the bathtub class},
+                   label={lst:repro-a2}]
+.venv\Scripts\python.exe scripts\gt_recovery_benchmark.py ^
+    --classes bathtub --per-class 15 --seed 100 ^
+    --output-dir docs\reports\eval\_chunks\bathtub
+\end{lstlisting}
+
+The two results files are combined by keeping every mesh from the first pass
+unchanged and adding only mesh identifiers absent from it, so a mesh
+solidified successfully in both passes is not double counted and its first
+pass corruption instance is the one reported. This logic, together with the
+recomputed aggregate summary and significance tests, is a short, self contained
+script; its purpose is to make explicit that combining two passes is a
+deterministic bookkeeping step over already computed per mesh results, not a
+second layer of measurement. Each single class invocation was run to
+completion before the next began specifically to bound peak memory, since a
+single process scoring all classes' candidates in one run was observed to
+consume several gigabytes per class scored and was not used for the published
+result for that reason.
+
+Outputs are a per mesh results file, the aggregate table reproduced as
+Table~\ref{tab:gt-results}, and the two figures referenced in
+Section~\ref{sec:eval-gt}.
+
+\section{Experiment B, Component Wise Ablation}
+
+\begin{lstlisting}[caption={Real mesh component ablation},
+                   label={lst:repro-b}]
+.venv\Scripts\python.exe src\ablation.py ^
+    --input-dir  src\ablation_input ^
+    --output-dir src\ablation_out ^
+    --no-render
+\end{lstlisting}
+
+Outputs are per condition, per mesh rows from which Table~\ref{tab:ablation-results}
+is aggregated.
+
+\section{Experiment C, Cross Generator Defect Survey}
+
+\begin{lstlisting}[caption={Cross generator defect survey},
+                   label={lst:repro-c}]
+.venv\Scripts\python.exe scripts\generator_survey.py
+\end{lstlisting}
+
+Scans every raw generated mesh already on disk under \code{server/\_jobs},
+grouped by generator, and writes a per mesh CSV plus the aggregate
+summary reproduced as Table~\ref{tab:generator-survey} and
+Figure~\ref{fig:fig_7_3_generator_survey}. No new generation calls are made.
+
+\section{Single Mesh Correction}
+
+\begin{lstlisting}[caption={Correcting one mesh from the command
+line}, label={lst:repro-single}]
+.venv\Scripts\python.exe scripts\hallucination_free.py ^
+    --mesh path\to\input.obj ^
+    --reference-image path\to\photo.jpg ^
+    --outer-iters 5 ^
+    --num-views 8
+\end{lstlisting}
+
+\section{Interactive Application}
+
+\begin{lstlisting}[caption={Launching the web application},
+                   label={lst:repro-app}]
+.venv\Scripts\python.exe -m uvicorn server.app:app --port 8000
+cd frontend && npm run dev
+\end{lstlisting}
+
+\chapter{Reference Implementations of Key Functions}
+\label{app:functions}
+
+Chapters~\ref{ch:technology}, \ref{ch:approach} and~\ref{ch:implementation} give
+the mathematical form of every function in the pipeline. This appendix gives the
+functions themselves, verbatim from the source tree, so that a reader
+reproducing this work can check an implementation line by line against the
+equation it realizes rather than reconstructing it from prose alone. Each
+listing states the file it is drawn from; none is abridged in a way that changes
+its behavior.
+
+\section{Topological Invariants}
+
+Connected components and genus (Section~\ref{sec:topology-theory},
+Equation~\ref{eq:euler}) are obtained without eigendecomposition or a full
+component split, which is what keeps them affordable at every iteration of the
+correction loop.
+
+\begin{lstlisting}[language=Python,
+caption={Genus and connected components, from
+\code{src/refinement/repair.py}}, label={lst:genus-components}]
+def _genus(mesh: trimesh.Trimesh) -> float:
+    """Estimate genus from the Euler characteristic (V - E + F = 2 - 2g)."""
+    n = int(mesh.vertices.shape[0])
+    if n == 0:
+        return 0.0
+    e = int(len(mesh.edges_unique))     # unique edges, never mesh.edges
+    f = int(mesh.faces.shape[0])
+    euler = float(n - e + f)
+    return float((2.0 - euler) / 2.0)
+
+
+def _count_components(mesh: trimesh.Trimesh) -> int:
+    edges = mesh.edges_unique
+    n = mesh.vertices.shape[0]
+    if n == 0:
+        return 0
+    if len(edges) == 0:
+        return n
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    A = csr_matrix(
+        (np.ones(len(edges)), (edges[:, 0], edges[:, 1])),
+        shape=(n, n),
+    )
+    n_comp, _ = connected_components(A, directed=False)
+    return int(n_comp)
+\end{lstlisting}
+
+\section{Discriminator Composite Score}
+
+The six penalty terms of Equation~\ref{eq:disc-score} and Table~\ref{tab:penalties}
+are combined exactly as follows; the weights in the listing are the ones
+reported in the table.
+
+\begin{lstlisting}[language=Python,
+caption={Composite hallucination score, from \code{src/discriminator.py}},
+label={lst:disc-score}]
+score = (0.20 * comp_penalty
+       + 0.30 * genus_penalty
+       + 0.15 * var_penalty
+       + 0.10 * fiedler_penalty
+       + 0.10 * cot_var_penalty
+       + 0.15 * geo_quality_penalty)
+return float(min(max(score, 0.0), 1.0))
+\end{lstlisting}
+
+\section{Per Vertex Critic Features}
+
+The four features of Equation~\ref{eq:critic-score} are computed as follows; the
+heuristic critic consumes them through the fixed linear blend already given
+there, and the GNN critic of Equation~\ref{eq:gcn-critic} consumes the identical
+tensor through message passing instead.
+
+\begin{lstlisting}[language=Python,
+caption={The four per vertex anomaly features, from \code{src/critic.py}},
+label={lst:critic-features}]
+def compute_vertex_features(mesh: trimesh.Trimesh) -> np.ndarray:
+    """Per-vertex anomaly features, shape (num_vertices, 4), each in [0, 1]."""
+    vertices = mesh.vertices
+    num_vertices = vertices.shape[0]
+
+    degrees = mesh.vertex_degree
+    deg_score = _sigmoid(np.abs(_zscore(degrees)))
+
+    edges = mesh.edges_unique
+    lengths = np.linalg.norm(
+        vertices[edges[:, 0]] - vertices[edges[:, 1]], axis=1)
+    mean_len = _accumulate_mean(lengths, edges, num_vertices)
+    len_score = _sigmoid(np.abs(_zscore(mean_len)))
+
+    curv_score = _curvature_anomaly(mesh)   # 1 - cos(normal, mean neighbour normal)
+    comp_score = _component_anomaly(mesh, edges)  # 1 - (component size / largest)
+
+    return np.stack([deg_score, len_score, curv_score, comp_score], axis=1)
+\end{lstlisting}
+
+\section{Grounding: Projection with a Visibility Test}
+
+Equations~\ref{eq:projection}--\ref{eq:bias-fusion} are realized as a single
+vectorized pass per view, avoiding a per vertex Python loop.
+
+\begin{lstlisting}[language=Python,
+caption={View-to-vertex projection and occlusion test, abridged from
+\code{src/grounding.py}}, label={lst:grounding}]
+f = (grid_size / 2.0) / np.tan(np.radians(fov_deg / 2.0))
+for view, score in view_scores.items():
+    az, el = view_angles[view]
+    R = _rotation_matrix(az, el)
+    cam = verts @ R.T                          # (V, 3) camera space
+    z_cam = camera_dist - cam[:, 2]             # positive = in front
+    px = (f * cam[:, 0] / z_cam + grid_size / 2.0).astype(int)
+    py = (-f * cam[:, 1] / z_cam + grid_size / 2.0).astype(int)
+
+    in_bounds = (px >= 0) & (px < grid_size) & (py >= 0) & (py < grid_size)
+    facing = (normals @ R.T)[:, 2] > 0.0
+    candidate = in_bounds & facing & (z_cam > 0)
+
+    idx = np.where(candidate)[0]
+    cells = py[idx] * grid_size + px[idx]
+    zbuf = np.full((grid_size * grid_size,), np.inf)
+    np.minimum.at(zbuf, cells, z_cam[idx])      # coarse z-buffer per cell
+    visible = idx[z_cam[idx] <= zbuf[cells] + depth_eps]
+
+    bias[visible] = np.maximum(bias[visible], float(score))  # max-fusion
+\end{lstlisting}
+
+\section{Ground Truth Corruption and Error Measurement}
+
+The controlled corruption of Section~\ref{sec:eval-gt} and the bidirectional
+Chamfer distance of Equation~\ref{eq:cd-se} are implemented as follows.
+
+\begin{lstlisting}[language=Python,
+caption={Controlled corruption, from \code{scripts/gt\_recovery\_benchmark.py}},
+label={lst:corrupt}]
+def corrupt_mesh(gt, seed, n_floaters=6, hole_fraction=0.06, add_interior=True):
+    rng = np.random.default_rng(seed)
+    parts = []
+    # Holes: drop a random fraction of faces.
+    keep = np.ones(len(gt.faces), dtype=bool)
+    n_drop = int(hole_fraction * len(gt.faces))
+    keep[rng.choice(len(gt.faces), size=n_drop, replace=False)] = False
+    parts.append(trimesh.Trimesh(vertices=gt.vertices.copy(),
+                                  faces=gt.faces[keep], process=False))
+    # Floaters: small icospheres scattered around the object.
+    for _ in range(n_floaters):
+        r = float(rng.uniform(0.02, 0.06))
+        f = trimesh.creation.icosphere(subdivisions=1, radius=r)
+        f.apply_translation(rng.uniform(-0.6, 0.6, size=3))
+        parts.append(f)
+    # Interior shell: a shrunk copy of the object, fully buried.
+    if add_interior:
+        inner = gt.copy(); inner.apply_scale(0.45)
+        parts.append(inner)
+    return trimesh.util.concatenate(parts)
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,
+caption={Bidirectional Chamfer distance, from \code{src/geometry\_metrics.py}},
+label={lst:chamfer}]
+def chamfer_distance(mesh_a, mesh_b, n_points=8_000):
+    pts_a, _ = _sample_surface(mesh_a, n_points)
+    pts_b, _ = _sample_surface(mesh_b, n_points)
+    d_ab = _nearest_distances(pts_a, pts_b)   # cKDTree query, O(N log M)
+    d_ba = _nearest_distances(pts_b, pts_a)
+    cd_fwd, cd_bwd = float(np.mean(d_ab)), float(np.mean(d_ba))
+    return {"cd": cd_fwd + cd_bwd, "cd_forward": cd_fwd, "cd_backward": cd_bwd}
+\end{lstlisting}
+
+\section{The Geometry Preservation Guard}
+
+The soft fidelity penalty of Equation~\ref{eq:guard-fidelity} is the only place
+the dead band $\delta$ enters; the hard caps of
+Equation~\ref{eq:guard-admissible} are checked separately and are never
+dead banded.
+
+\begin{lstlisting}[language=Python,
+caption={Soft fidelity penalty with a dead band, from
+\code{src/refinement/loop.py}}, label={lst:fidelity}]
+def _fidelity_penalty(geom_loss: float, geom_growth: float,
+                       tolerance: float) -> float:
+    """Only the drift BEYOND `tolerance` (in each direction) is charged."""
+    return max(0.0, geom_loss - tolerance) + max(0.0, geom_growth - tolerance)
+\end{lstlisting}
+
+\chapter{Per Mesh Ground Truth Recovery Results}
+\label{app:per-mesh}
+
+Table~\ref{tab:gt-results} of Section~\ref{sec:eval-gt} reports values aggregated
+across the $N = 28$ benchmark meshes. This appendix gives the per mesh breakdown
+from which those aggregates are computed, emitted as a results file by the
+commands of Listing~\ref{lst:repro-a} and merged as described there, and read
+from \code{docs/reports/eval/gt\_recovery.csv}.
+
+Each mesh is reported under four conditions. Three are the conditions of
+Section~\ref{sec:eval-gt}, namely the corrupted input, surface local repair, and
+the full volumetric repair contributed by this work. The fourth is the ablated
+control, marching cubes re extraction with the morphological closing, the
+silhouette carve and the area ratio validation all disabled, which isolates how
+much of the volumetric condition's advantage is attributable to voxelization
+alone rather than to the contributions of this work. Its bearing on the argument
+is discussed in Section~\ref{sec:eval-baselines}.
+
+The breakdown is split by metric family so that each table fits the text block:
+distance to ground truth (Table~\ref{tab:per-mesh-distance}), surface normal
+agreement (Table~\ref{tab:per-mesh-normals}) and topological outcome
+(Table~\ref{tab:per-mesh-topology}). Mesh identifiers are those of the ModelNet10
+test split, and the face count is that of the solidified ground truth against
+which all four conditions are scored.
+
+No column records the area ratio decision explicitly, but it is visible
+indirectly: three meshes (bathtub 0112, 0114 and 0118) carry identical genus and
+component counts, and near identical Chamfer distance, in their surface and
+voxel rows, because the guard rejected the volumetric candidate for these three
+and the pipeline fell back to surface repair, as discussed in
+Section~\ref{sec:eval-guard-behaviour}. This did not occur on the original 23
+meshes, and did not occur on the earlier $N = 10$ run of the same benchmark
+either, so the guard's activation rate has now been observed to take three
+different values, zero, three of ten, and three of twenty eight, across three
+independent samples, which is itself the evidence behind the sample dependence
+claim of Section~\ref{sec:eval-guard-behaviour}.
+
+\input{chapters/_gen_per_mesh_tables}
+
+\chapter{Extended Implementation Detail and Configuration Defaults}
+\label{app:config}
+
+Table~\ref{tab:config-defaults} records the configuration values used to produce
+every result in Chapter~\ref{ch:evaluation}. They are given here rather than in
+Chapter~\ref{ch:implementation} so that the narrative of that chapter is not
+interrupted, and so that a reader reproducing the work has a single reference.
+
+\begin{table}[H]
+\centering
+\caption{Configuration defaults used throughout the evaluation}
+\label{tab:config-defaults}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{5.0cm}|p{2.2cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Parameter} & \textbf{Value} & \textbf{Governs} \\
+\hline
+\multicolumn{3}{!{\vrule width 1.5pt}l!{\vrule width 1.5pt}}{\textit{Correction loop}} \\
+\hline
+Outer iterations & 5 & Number of detect refine cycles \\
+\hline
+Rendered views & 8 & Camera count, Fibonacci sampling \\
+\hline
+View resolution & 256 px & Render buffer size \\
+\hline
+Repair schedule & Iteration 0 only & Repair is a rewrite, not an increment \\
+\hline
+\multicolumn{3}{!{\vrule width 1.5pt}l!{\vrule width 1.5pt}}{\textit{Topology repair}} \\
+\hline
+Voxel grid resolution & 160 & Re extraction fidelity \\
+\hline
+Morphological closing radius & 2 voxels & Maximum hole width bridged \\
+\hline
+Accepted area ratio band & $[0.4,\ 2.5]$ & Validation of re extraction \\
+\hline
+Minimum component fraction & 0.002 & Floater removal threshold \\
+\hline
+Hole filling & Disabled & Preserves legitimate openings \\
+\hline
+\multicolumn{3}{!{\vrule width 1.5pt}l!{\vrule width 1.5pt}}{\textit{Preservation guard}} \\
+\hline
+Maximum geometry loss & 0.12 & Hard disqualification (destructive) \\
+\hline
+Maximum geometry growth & 0.15 & Hard disqualification (crumpled) \\
+\hline
+Geometry tolerance & 0.02 & Dead band on the soft penalty only \\
+\hline
+Fidelity weight & 2.0 & Weight of the soft penalty in the score \\
+\hline
+\multicolumn{3}{!{\vrule width 1.5pt}l!{\vrule width 1.5pt}}{\textit{Anchored Laplacian optimizer}} \\
+\hline
+Inner steps per outer iteration & 4 & Optimizer sub steps \\
+\hline
+Learning rate / decay & 0.10 / 0.9 & Step size schedule \\
+\hline
+Smoothing / anchor balance & 0.5 / 0.5 & Initial $\lambda$ split \\
+\hline
+Adaptive end balance & 0.3 / 0.7 & Final $\lambda$ split (fidelity weighted) \\
+\hline
+Displacement clamp & 0.006 & Fraction of bounding box diagonal per step \\
+\hline
+Cotangent weighting & Enabled & Area and angle aware smoothing \\
+\hline
+\multicolumn{3}{!{\vrule width 1.5pt}l!{\vrule width 1.5pt}}{\textit{Critic}} \\
+\hline
+Feature weights & 0.15 / 0.15 / 0.35 / 0.35 & Degree, edge length, curvature,
+component \\
+\hline
+Graph convolution layers & 2 & Message passing rounds \\
+\hline
+Hidden width & 16 & Learned critic capacity \\
+\hline
+Top fraction / dilation hops & $\tau$ / 1 & Region selection and connectivity
+preservation \\
+\hline
+\multicolumn{3}{!{\vrule width 1.5pt}l!{\vrule width 1.5pt}}{\textit{Generation quality gate}} \\
+\hline
+Maximum accepted score & 0.45 & Re roll threshold \\
+\hline
+Maximum attempts & 3 & Re roll budget \\
+\hline
+Applies to & Local generators only & Online service exposes no seed \\
+\hline
+\multicolumn{3}{!{\vrule width 1.5pt}l!{\vrule width 1.5pt}}{\textit{Ground truth benchmark}} \\
+\hline
+Ground truth grid resolution & 192 & Higher than repair grid by design \\
+\hline
+Sample points for distance metrics & 8000 & Chamfer and Hausdorff estimation \\
+\hline
+Corruption, deleted faces & 6\% & Hole injection \\
+\hline
+Corruption, interior shell scale & 0.45 & Buried duplicate surface \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\chapter{User Guide for the Interactive Web Application}
+\label{app:userguide}
+
+\section{Purpose}
+
+The application demonstrates the correction pipeline end to end and makes its
+intermediate stages observable. This matters for a system whose central claim is
+that the defects it addresses are invisible to ordinary visual inspection. The
+application allows a user to see the audit numbers change even when the rendered
+mesh looks unaltered.
+
+\section{Operation}
+
+\begin{enumerate}[leftmargin=*]
+  \item Start the services using the commands of
+  Listing~\ref{lst:repro-app}, and open the client in a browser.
+
+  \item Upload a photograph of a single object. Accepted formats are PNG,
+  JPEG, WebP and BMP. A plain background produces the most reliable silhouette and
+  therefore the strongest image grounding.
+
+  \item Select a generator. The local option runs on the machine's
+  accelerator and is subject to the quality gate described in
+  Section~\ref{sec:quality-gate}. The online option requires a configured API
+  credential and consumes account credit per call.
+
+  \item Set the correction parameters. The number of rendered views and
+  the number of outer iterations are the two that most affect runtime. The
+  defaults of Table~\ref{tab:config-defaults} are appropriate for most inputs.
+
+  \item Observe the run. Progress is streamed stage by stage, namely repair,
+  render, detect, ground, refine, guard, for each iteration. If the quality
+  gate rejects a generated sample, the re roll is shown explicitly rather than
+  hidden.
+
+  \item Inspect the result. The original and corrected meshes are
+  displayed side by side, with the audit reporting component count, genus,
+  watertightness and the score trajectory across iterations. Both meshes can be
+  downloaded.
+\end{enumerate}
+
+\section{Interpreting the Output}
+
+Three points of guidance follow from the findings of
+Chapter~\ref{ch:evaluation}.
+
+Read the topology numbers, not the rendered appearance. The
+cross generator survey established that the dominant defect class has almost no
+render signature. A corrected mesh that looks identical to its input may
+nevertheless have gone from genus 5 to genus 0.
+
+An unchanged mesh is a valid outcome. If the guard determined that no
+iteration improved upon the input, the original is returned deliberately. This is
+the non regression property described in Section~\ref{sec:stage-guard}, not a
+failure to run.
+
+Correction cannot recover shape the generator never produced. If the
+generated mesh does not resemble the photograph, the appropriate action is to
+regenerate rather than to increase the iteration count, the precondition finding
+of Section~\ref{sec:eval-qualitative}.
+
+%============================== APPENDIX E ====================================
+\chapter{Plan of Action}
+\label{app:plan}
+
+This appendix records the plan under which the research was conducted and the
+actual progression against it, as required by the departmental report structure.
+Dates are taken from the project's version control history, so the record is the
+one the repository actually attests to rather than a reconstruction.
+
+\section{Phased Plan and Outcome}
+
+The work was organized into six phases. Table~\ref{tab:plan-phases} states the
+objective of each, the period over which it ran, and its outcome.
+
+\begin{table}[H]
+\centering
+\caption{Project phases, schedule and outcome}
+\label{tab:plan-phases}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{0.7cm}|p{3.3cm}|p{2.1cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{\#} & \textbf{Phase} & \textbf{Period} & \textbf{Outcome} \\
+\hline
+1 & Problem formulation and literature survey & May 2026 &
+Research gap defined; the closest prior work identified at the level of
+mechanism (Chapter~\ref{ch:literature}) \\
+\hline
+2 & Core geometric analysis: spectral and topological discriminator, per vertex
+critic, multi view renderer & Jun 2026 &
+Detection pipeline operational on reference meshes \\
+\hline
+3 & Generation front end and image grounding & Jul 2026 &
+Feed forward generation integrated; photograph conditioned correction and the
+differentiable silhouette term added \\
+\hline
+4 & Closed loop refinement, structural repair and the preservation guard &
+Jul 2026 &
+Six stage loop with best iterate rollback and non regression guarantee \\
+\hline
+5 & Multimodal detection and the interactive application & Jul 2026 &
+Quantized vision language detector integrated as an optional stage; web
+application delivering live progress \\
+\hline
+6 & Evaluation, analysis and thesis preparation & Jul--Aug 2026 &
+Five experiments executed and reported in Chapter~\ref{ch:evaluation}; thesis
+written \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\section{Deviations from the Original Plan}
+
+Three deviations occurred, each with a stated reason and a recorded consequence.
+They are listed here rather than concealed, because each affected the shape of
+the evaluation.
+
+The evaluation corpus was substituted. The proposal anticipated
+Objaverse and Google Scanned Objects. ModelNet10 was used instead, for the
+methodological reason given in Section~\ref{sec:eval-setup}, namely that the
+benchmark requires a watertight ground truth and scanned corpora resist clean
+solidification. The validity cost is recorded in Section~\ref{sec:threats}.
+
+The generation strategy was changed. The proposal anticipated
+optimization based generation through score distillation. Feed forward
+image conditioned generation was used instead, because the available accelerator
+provides 4~GB of video memory against the 24~GB the proposal assumed. The
+substitution does not affect the research question, since the hallucination
+classes under study arise in both families, and the consequences are traced in
+Table~\ref{tab:constraints}.
+
+Two planned baselines were not executed. Reproduction of external
+repair methods, and the plain volumetric control, remain outstanding. Their
+absence is stated in Section~\ref{sec:eval-baselines} and they are the first
+items of further work in Section~\ref{sec:further-work}.
+
+\section{Risk Management}
+
+Table~\ref{tab:plan-risks} records the principal risks identified during
+planning, together with the mitigation applied and whether the risk materialized.
+
+\begin{table}[H]
+\centering
+\caption{Identified risks, mitigations and outcomes}
+\label{tab:plan-risks}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.4cm}|Y|p{2.4cm}!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Risk} & \textbf{Mitigation applied} & \textbf{Materialized?} \\
+\hline
+Insufficient video memory for the planned pipeline &
+Feed forward generation; pure NumPy rasterizer; quantized detector executed on
+the processor; serialized accelerator access &
+Yes, and mitigated \\
+\hline
+Correction degrades meshes it cannot improve &
+Area ratio preservation guard with best iterate rollback; correction is rejected
+unless it improves upon leaving the mesh untouched &
+Yes, and prevented (Section~\ref{sec:eval-gt}) \\
+\hline
+No ground truth for generated meshes &
+Second benchmark built on controlled corruption of watertight solids, so an
+independent truth exists &
+Yes, and mitigated \\
+\hline
+Multimodal detector proves unreliable &
+Detector excluded from the correction signal by architecture; geometry only
+critic retained as the sole source of per vertex weights &
+Yes, and contained (Section~\ref{sec:eval-vlm}) \\
+\hline
+Inference runtime incompatible with the available processor &
+Runtime version pinned after the incompatibility was diagnosed &
+Yes, and resolved (Section~\ref{sec:problems-encountered}) \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+The pattern in the final column is itself a finding. Every identified risk
+materialized, and none halted the research, because each had been given an
+architectural mitigation rather than a contingency note.

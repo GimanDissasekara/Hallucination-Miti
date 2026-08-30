@@ -1,0 +1,270 @@
+{
+  "generated_at": "2026-06-29 17:07:54",
+  "pipeline": [
+    "TripoSR",
+    "render",
+    "detect",
+    "correct-loop",
+    "save"
+  ],
+  "output_dir": "D:\\Research in Gen AI\\EXP_06\\Hallucination free output",
+  "count": 2,
+  "models": [
+    {
+      "name": "CAr_triposr",
+      "original_mesh": "CAr_triposr_original.obj",
+      "corrected_mesh": "CAr_triposr_hallucination_free.obj",
+      "score_before": 0.4512956910168858,
+      "score_after": 0.3188201405796269,
+      "best_iteration": 3,
+      "iterations": 6,
+      "seconds": 489.84,
+      "metrics_before": {
+        "loop_score": 0.4512956910168858,
+        "components": 4,
+        "genus": 0.0,
+        "euler_char": 2.0,
+        "spectral_irregularity": 43.22739337702192,
+        "quality_penalty": 0.23765230338961935,
+        "comp_penalty": 0.6,
+        "genus_penalty": 0.0,
+        "spec_penalty": 1.0
+      },
+      "metrics_after": {
+        "loop_score": 0.3188201405796269,
+        "components": 1,
+        "genus": 3.0,
+        "euler_char": -4.0,
+        "spectral_irregularity": 46.00797895564082,
+        "quality_penalty": 0.19606713526542285,
+        "comp_penalty": 0.0,
+        "genus_penalty": 0.3,
+        "spec_penalty": 1.0
+      },
+      "repair": {
+        "vertices_before": 68882,
+        "vertices_after": 68856,
+        "faces_before": 137760,
+        "faces_after": 137720,
+        "components_before": 4,
+        "components_after": 1,
+        "genus_before": 0.0,
+        "genus_after": 3.0,
+        "holes_filled": true,
+        "watertight_after": true,
+        "actions": [
+          "removed_floaters",
+          "filled_holes"
+        ]
+      },
+      "history": [
+        {
+          "iteration": 0,
+          "combined_score": 0.2723919647620741,
+          "loop_score": 0.3257794760644307,
+          "components": 1,
+          "genus": 3.0,
+          "spectral_irregularity": 44.51315397728231,
+          "quality_penalty": 0.21926492021476907,
+          "mean_view_severity": 0.14782110505657553,
+          "max_view_severity": 0.5806793707806049,
+          "mean_weight": 0.3455156488665221,
+          "seconds": 110.7012799999793
+        },
+        {
+          "iteration": 1,
+          "combined_score": 0.2695103995805278,
+          "loop_score": 0.32257996936210565,
+          "components": 1,
+          "genus": 3.0,
+          "spectral_irregularity": 45.233080110938296,
+          "quality_penalty": 0.2085998978736854,
+          "mean_view_severity": 0.14568140342351285,
+          "max_view_severity": 0.5761530586986122,
+          "mean_weight": 0.3431421838428069,
+          "seconds": 65.16746550000971
+        },
+        {
+          "iteration": 2,
+          "combined_score": 0.2677830247960508,
+          "loop_score": 0.3202118018770936,
+          "components": 1,
+          "genus": 3.0,
+          "spectral_irregularity": 45.735807358857734,
+          "quality_penalty": 0.20070600625697863,
+          "mean_view_severity": 0.14544921160695112,
+          "max_view_severity": 0.5756163736910664,
+          "mean_weight": 0.34268561648810386,
+          "seconds": 65.86878119996982
+        },
+        {
+          "iteration": 3,
+          "combined_score": 0.2667638677103429,
+          "loop_score": 0.3188201405796269,
+          "components": 1,
+          "genus": 3.0,
+          "spectral_irregularity": 46.00797895564082,
+          "quality_penalty": 0.19606713526542285,
+          "mean_view_severity": 0.14529923101534695,
+          "max_view_severity": 0.5759582474324357,
+          "mean_weight": 0.34266190821915316,
+          "seconds": 94.00982440001098
+        },
+        {
+          "iteration": 4,
+          "combined_score": 0.2664846151711744,
+          "loop_score": 0.31772023299693275,
+          "components": 1,
+          "genus": 3.0,
+          "spectral_irregularity": 46.13950620806202,
+          "quality_penalty": 0.19240077665644253,
+          "mean_view_severity": 0.14693484024440484,
+          "max_view_severity": 0.581204373282926,
+          "mean_weight": 0.3454394330730791,
+          "seconds": 88.76015540002845
+        },
+        {
+          "iteration": 5,
+          "combined_score": 0.26589293300916483,
+          "loop_score": 0.317085819921443,
+          "components": 1,
+          "genus": 3.0,
+          "spectral_irregularity": 46.16857318210223,
+          "quality_penalty": 0.19028606640481005,
+          "mean_view_severity": 0.14644286354718253,
+          "max_view_severity": 0.5802491915060995,
+          "mean_weight": 0.3448710889243874,
+          "seconds": 64.65760480001336
+        }
+      ]
+    },
+    {
+      "name": "chair_triposr",
+      "original_mesh": "chair_triposr_original.obj",
+      "corrected_mesh": "chair_triposr_hallucination_free.obj",
+      "score_before": 0.6441372020775293,
+      "score_after": 0.45533195737872834,
+      "best_iteration": 4,
+      "iterations": 6,
+      "seconds": 341.89,
+      "metrics_before": {
+        "loop_score": 0.6441372020775293,
+        "components": 15,
+        "genus": -5.0,
+        "euler_char": 12.0,
+        "spectral_irregularity": 17.161872639952115,
+        "quality_penalty": 0.14712400692509733,
+        "comp_penalty": 1.0,
+        "genus_penalty": 0.5,
+        "spec_penalty": 1.0
+      },
+      "metrics_after": {
+        "loop_score": 0.45533195737872834,
+        "components": 2,
+        "genus": 8.0,
+        "euler_char": -14.0,
+        "spectral_irregularity": 13.92520373868617,
+        "quality_penalty": 0.11777319126242758,
+        "comp_penalty": 0.2,
+        "genus_penalty": 0.8,
+        "spec_penalty": 1.0
+      },
+      "repair": {
+        "vertices_before": 55651,
+        "vertices_after": 55311,
+        "faces_before": 111278,
+        "faces_after": 110650,
+        "components_before": 15,
+        "components_after": 2,
+        "genus_before": -5.0,
+        "genus_after": 8.0,
+        "holes_filled": true,
+        "watertight_after": true,
+        "actions": [
+          "removed_floaters",
+          "filled_holes"
+        ]
+      },
+      "history": [
+        {
+          "iteration": 0,
+          "combined_score": 0.3985773930509305,
+          "loop_score": 0.46037570568106045,
+          "components": 2,
+          "genus": 8.0,
+          "spectral_irregularity": 16.226150154371872,
+          "quality_penalty": 0.13458568560353473,
+          "mean_view_severity": 0.254381330247294,
+          "max_view_severity": 0.8002683955562475,
+          "mean_weight": 0.46754739084713465,
+          "seconds": 52.958579800033476
+        },
+        {
+          "iteration": 1,
+          "combined_score": 0.3973253059720383,
+          "loop_score": 0.45834016436429625,
+          "components": 2,
+          "genus": 8.0,
+          "spectral_irregularity": 15.41329535278288,
+          "quality_penalty": 0.1278005478809873,
+          "mean_view_severity": 0.2549573030567699,
+          "max_view_severity": 0.8107744010907801,
+          "mean_weight": 0.47056356898339297,
+          "seconds": 52.60741739999503
+        },
+        {
+          "iteration": 2,
+          "combined_score": 0.39607798500001773,
+          "loop_score": 0.45685103431485913,
+          "components": 2,
+          "genus": 8.0,
+          "spectral_irregularity": 14.737691235136278,
+          "quality_penalty": 0.12283678104953034,
+          "mean_view_severity": 0.25427420326538797,
+          "max_view_severity": 0.8089833476446908,
+          "mean_weight": 0.4704788473916869,
+          "seconds": 52.717951100028586
+        },
+        {
+          "iteration": 3,
+          "combined_score": 0.3954578678293394,
+          "loop_score": 0.4560032827010538,
+          "components": 2,
+          "genus": 8.0,
+          "spectral_irregularity": 14.286283800369427,
+          "quality_penalty": 0.12001094233684584,
+          "mean_view_severity": 0.2541852331286725,
+          "max_view_severity": 0.8125841590461446,
+          "mean_weight": 0.47182781553616565,
+          "seconds": 52.62266160000581
+        },
+        {
+          "iteration": 4,
+          "combined_score": 0.3950634605229532,
+          "loop_score": 0.45533195737872834,
+          "components": 2,
+          "genus": 8.0,
+          "spectral_irregularity": 13.92520373868617,
+          "quality_penalty": 0.11777319126242758,
+          "mean_view_severity": 0.254436967859478,
+          "max_view_severity": 0.8126483144786821,
+          "mean_weight": 0.4724530322731892,
+          "seconds": 61.74063739995472
+        },
+        {
+          "iteration": 5,
+          "combined_score": 0.3949678828388904,
+          "loop_score": 0.45497867526362906,
+          "components": 2,
+          "genus": 8.0,
+          "spectral_irregularity": 13.710654007757826,
+          "quality_penalty": 0.11659558421209679,
+          "mean_view_severity": 0.25494270051450024,
+          "max_view_severity": 0.8124449829092053,
+          "mean_weight": 0.47301037883775976,
+          "seconds": 68.50420780002605
+        }
+      ]
+    }
+  ]
+}

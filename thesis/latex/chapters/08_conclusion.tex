@@ -1,0 +1,368 @@
+%============================== CHAPTER 8 =====================================
+\chapter{Conclusion and Further Work}
+\label{ch:conclusion}
+
+\section{Introduction}
+
+This chapter concludes the thesis. It summarizes the achievements
+quantitatively, assesses the extent to which each of the four objectives stated in
+Section~\ref{sec:objectives} was met, discusses the limitations of the work,
+describes the substantive problems encountered during the research, and proposes
+further work.
+
+\section{Summary of Achievements}
+\label{sec:achievements}
+
+This research designed, implemented and evaluated Adversarial Geometric
+Distillation, a post generation correction layer that keeps the entire
+detect and correct cycle for geometric hallucination inside the geometric domain.
+Table~\ref{tab:achievements} summarizes the quantitative outcomes.
+
+\begin{table}[H]
+\centering
+\caption{Quantitative summary of achievements}
+\label{tab:achievements}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{5.0cm}|Y|p{2.0cm}!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Achievement} & \textbf{Measurement} & \textbf{Evidence} \\
+\hline
+Surface accuracy recovered from corrupted input & Median Chamfer improvement
+\textbf{33.9\%}, $p < 0.0001$, rank-biserial $+1.00$ &
+Section~\ref{sec:eval-gt} \\
+\hline
+Improvement over the pre existing method & Median Chamfer
+\textbf{$+4.7$\%}, $p = 0.0218$, rank-biserial $+0.49$ &
+Section~\ref{sec:eval-gt} \\
+\hline
+Worst case surface error reduced & \textbf{HD95 $-47$\%} versus surface local
+repair (0.035 vs 0.066) & Section~\ref{sec:eval-gt} \\
+\hline
+Topological correctness achieved & \textbf{20 of 28} meshes watertight, versus
+\textbf{0 of 28} for surface repair & Section~\ref{sec:eval-gt} \\
+\hline
+Spurious handles reduced & Mean $\lvert$genus$\rvert$ \textbf{6215 $\rightarrow$
+28}; \textbf{16 of 28} reach genus 0 exactly & Section~\ref{sec:eval-gt} \\
+\hline
+Topology corrected on real generator output & Components \textbf{2.1 $\rightarrow$
+1.4}; 5 of 8 merged to a single watertight component &
+Section~\ref{sec:eval-ablation} \\
+\hline
+Full topology recovery demonstrated & Generated sofa, genus \textbf{5
+$\rightarrow$ 0}, eleven fragments merged into a single watertight component &
+Section~\ref{sec:eval-qualitative} \\
+\hline
+Premise established by measurement & \textbf{80} raw generations surveyed;
+commercial service median $\lvert$genus$\rvert$ \textbf{7.0} &
+Section~\ref{sec:eval-generator-survey} \\
+\hline
+Image grounded geometric correction validated & Silhouette intersection over union
+\textbf{0.001 $\rightarrow$ 0.723}; image text term \textbf{0.001 $\rightarrow$
+0.001} & Section~\ref{sec:eval-silhouette} \\
+\hline
+View based detection assessed & Constant severity \textbf{0.100} across all
+\textbf{18} view mesh pairs & Section~\ref{sec:eval-vlm} \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+Beyond the numbers, three findings of the research merit separate statement.
+
+The dominant residual defect class is invisible. The survey of 80
+generations established that improvements in visual quality do not remove
+geometric defects and actively conceal them. This reframes the contribution, since the
+value of a geometric audit layer lies precisely in reaching what inspection
+cannot.
+
+The contribution is topological, not geometric. Volumetric re extraction
+and surface local repair are statistically indistinguishable on Chamfer distance;
+the decisive advantage lies in watertightness and genus. Reporting this
+distinction rather than obscuring it behind an aggregate score is itself a
+methodological result.
+
+The image understanding path did not work, and that justifies the
+architecture. Both the multimodal detector and the image text optimizer were
+measured and found to produce no discriminative or geometric effect. Rather than
+weakening the thesis, this independently supports its central architectural
+decision, because the defect class that dominates has almost no render signature.
+
+\section{Achievement of the Objectives}
+\label{sec:objectives-achieved}
+
+\subsection{Objective 1, Critical Review of the Literature}
+
+Achieved. Chapter~\ref{ch:literature} reviewed the field chronologically
+and thematically, from point set and voxel generation through neural fields,
+score distilled optimization and feed forward synthesis to mesh native generation
+and multimodal correction. It contributed a distinction absent from the existing
+literature, namely between semantic and geometric 3D hallucination,
+which positions the several bodies of work that share the term and scopes this
+thesis precisely. It examined the closest prior work at the level of mechanism
+rather than in outline, producing a five row comparison establishing that the
+limitation is architectural. The method acts inside the generation loop and
+corrects through an image space loss incapable of altering topological invariants.
+
+\subsection{Objective 2, Study of the Technology and Definition of the Gap}
+
+Achieved. Chapter~\ref{ch:technology} examined score distillation,
+spectral graph theory, algebraic topology, graph convolution and self distillation,
+justified the selection of each, positioned the framework within the
+artificial intelligence body of knowledge, and stated the limitations of each
+foundation. It defined the research gap in technological terms across three
+components, and established the constraint that determines the architecture:
+because a continuous deformation of vertex positions leaves the simplicial complex
+unchanged, no vertex motion optimizer can alter the Euler characteristic, and
+therefore structural repair must precede geometric refinement. It also defined
+precisely the limited sense in which the framework is adversarial.
+
+\subsection{Objective 3, Design and Development of the Framework}
+
+Achieved. Chapters~\ref{ch:approach} to~\ref{ch:implementation} designed
+and built the framework, namely a six stage correction loop comprising structural repair,
+multi view rendering, pluggable detection, projective grounding, composed
+refinement and a preservation guard. Four elements constitute the extended
+contribution, namely the grounding module that fuses per vertex geometric judgement
+with visibility tested view evidence; the sequencing of volumetric re extraction
+before refinement; the geometry preservation guard with symmetric thresholds,
+baseline seeding, rollback and monotone backoff; and the separation of per vertex
+critic from per mesh discriminator. The system was delivered as a working
+implementation with a command line interface, two evaluation harnesses and an
+interactive web application.
+
+\subsection{Objective 4, Evaluation of the Contribution}
+
+Substantially achieved, with one qualification that is stated plainly.
+
+Chapter~\ref{ch:evaluation} evaluated the framework through five experiments with
+appropriate statistical treatment, reporting topological and surface accuracy
+metrics, avoiding both circularity and the distance to input trap, and setting out
+the threats to validity in full. Ground truth recovery, component wise ablation
+and a cross generator survey were all completed.
+
+The qualification concerns baselines. Objective~4 promises comparison against
+baseline models. Internal baselines were run, namely the null condition of doing
+nothing, and the pre existing surface local repair that this work extends, both on
+identical input, and the ablation's cumulative structure makes each condition a
+baseline for the next. However, no published external method was
+reproduced as executable code, and one specific internal condition is absent,
+namely marching cubes re extraction alone, without the morphological closing, silhouette
+carve and area ratio validation contributed here. Without that condition, the
+headline result remains consistent with the alternative explanation that
+voxelization in general, rather than this work's contribution specifically,
+accounts for the improvement. This is the most significant evidentiary gap in the
+thesis, it is recorded in Section~\ref{sec:eval-baselines} as well as here, and it
+is the first item of further work.
+
+\section{Limitations}
+\label{sec:limitations}
+
+Correction is upper bounded by generation. The framework corrects the
+geometry it is given; it cannot reconstruct shape the generator never produced.
+The qualitative case of Section~\ref{sec:eval-qualitative} demonstrates this
+directly. Topology was fully corrected, but the result remained a coarse,
+voxel stepped approximation of its conditioning photograph, not a faithful
+reproduction of it.
+
+The learned critic is bounded by its supervision. Because no corpus of
+per vertex hallucination labels exists, the graph convolutional critic is trained
+by regression against the heuristic critic's output. It can therefore approximate
+that function and localize more coherently, but cannot exceed it in accuracy. The
+reported mean correlation of $0.845$ measures agreement with the heuristic, not accuracy
+against truth.
+
+Sample sizes are small. Twenty eight meshes in ground truth recovery, eight in the
+ablation, eight from the commercial generator. Conclusions are correspondingly
+qualified, and the commercial generator finding is deliberately stated as ``no
+advantage in this sample'' rather than as a stronger claim.
+
+The synthetic corruption is modeled, not sampled. Defects were designed
+to resemble real generator failures rather than drawn from them, so
+Experiment~A measures recovery from a plausible approximation of the problem.
+
+The ground truth is simplified geometry. ModelNet10 solidified at grid
+192 is computer aided design geometry, not real scanned objects, and the
+solidification requirement further restricts the corpus to chunky classes.
+
+The multimodal detection path is non functional in this configuration.
+Reported as a measured negative result rather than as a working component.
+
+No human evaluation was conducted. The closest prior work conducts a
+58 participant perceptual study; no comparable study was performed here.
+
+Automated testing is inadequate. As reported in
+Section~\ref{sec:impl-testing}, the development smoke script contains no
+assertions and exercises none of the modules constituting the contribution.
+Verification relied on the evaluation harnesses and manual inspection.
+
+\section{Problems Encountered}
+\label{sec:problems-encountered}
+
+The problems below are recorded because they consumed substantial research time,
+because several affected measurements before they were found, and because each
+carries a transferable lesson.
+
+\subsection{Silent Failures Were the Costliest Class}
+
+Three separate defects shared the property that the system continued to run and
+produce plausible output while being wrong. This class proved far more expensive
+than outright crashes.
+
+Unmerged texture seam vertices. The standard mesh loading call does not
+weld vertices split along texture coordinates, so every textured mesh was read
+with wildly incorrect connectivity, an average of 160 connected components
+against a true value of 2, and 96\% floater mass against approximately 0\%. The
+defect is invisible on untextured meshes, so it survived until textured
+commercial output was first measured. Every commercial generator figure computed
+before the fix was wrong. The lesson is that topological metrics are meaningful only on
+position welded meshes.
+
+Measuring code that was no longer the system. An earlier ablation harness
+invoked a single pass refinement function that the pipeline had ceased to use, and
+consequently reported a score change of exactly zero on every row. The result
+looked like a negative finding about the method; it was in fact a measurement of
+dead code. The lesson is to route every experiment through the production entry
+point, so that the evaluated system and the deployed system cannot diverge.
+
+Wrong interpreter, absent guidance. A package installed into the system
+Python rather than the project environment caused the image guidance components to
+fail without error; the pipeline ran to completion with that contribution simply
+missing. The lesson is that an optional component that degrades silently is worse than
+one that fails loudly.
+
+\subsection{Hardware Constraints as Engineering Problems}
+
+An instruction set incompatibility. Recent builds of the inference runtime
+used for the multimodal detector are compiled for AVX-512, which the available
+processor does not implement; the model terminated at load with a hardware
+exception. The resolution was to pin the runtime to an earlier build, which is
+recorded in the dependency specification with the reason, because the failure mode
+gives no diagnostic pointing at the cause.
+
+The memory ceiling. Four gigabytes of video memory prevented the use of
+the score distillation generation framework the proposal specified, prevented
+full precision multimodal inference, prevented compiled differentiable
+rasterization, and required serialized accelerator access because two concurrent
+generations would page against one another until neither completed. Each of these
+became an architectural decision rather than a compromise, as traced in
+Table~\ref{tab:constraints}.
+
+\subsection{A Numerical Pathology in the Cotangent Laplacian}
+
+One mesh, under the cotangent weighted condition of Experiment~B, produced a
+single condition wall clock time measured in hours. The cotangent weight for an
+edge diverges as the area of an adjacent triangle approaches zero; the
+implementation floors the denominator to prevent division by zero but imposes no
+upper bound, so a degenerate sliver triangle can emit an enormous finite weight
+that dominates the rows of the operator it touches. The condition was excluded
+from timing analysis rather than reported as a result, and the correction, an
+angle based clamp together with removal of degenerate faces before operator
+construction, is identified as further work. The episode is recorded because a
+numerical fragility of this kind is easy to overlook in a formulation that is
+mathematically standard.
+
+\subsection{An Instructive Surprise About the Generator}
+
+The raw output of the local generator contained numerous internal shells,
+in one measured case, 26 nested surfaces reduced to one after correct
+extraction. These are invisible from every external viewpoint and therefore
+undetectable by any view based method, including the multi view detectors of this
+framework. Discovering this shaped the architecture materially. It is the single
+clearest justification for volumetric re extraction, and it is why the framework
+does not rely on rendering as its primary detection modality.
+
+\section{Further Work}
+\label{sec:further-work}
+
+Proposals are ordered by their value to the research claim.
+
+1. Complete the baseline comparison. Add a marching cubes only condition,
+namely re extraction without the morphological closing, silhouette carve or
+area ratio validation, and an unweighted Laplacian condition with no critic
+weighting and no repair. Together these would separate the contribution of this
+work from that of voxelization in general, closing the gap identified in
+Section~\ref{sec:eval-baselines}. Reproducing an established mesh repair method
+such as MeshFix \cite{attene2010meshfix} or screened Poisson reconstruction
+\cite{kazhdan2013poisson} as an external baseline would strengthen this further.
+
+2. Train the critic on genuine per vertex labels. The synthetic
+corruptions already generated for Experiment~A carry known per vertex provenance,
+namely which vertices belong to an added floater, which lie on the boundary of a deleted
+patch, which constitute a buried shell. Retraining the graph convolutional critic
+against these labels under a binary objective, reporting average precision and
+area under the receiver operating characteristic rather than correlation against a
+heuristic, would remove the ceiling identified in
+Section~\ref{sec:impl-critic}. Either outcome is informative.
+
+3. Stratify the ablation corpus by defect severity. Experiment~B was
+conducted on near clean meshes and was consequently a weak instrument. Splitting
+the corpus into defective and clean subsets by a stated rule, and reporting each
+separately, would isolate component contributions far more sharply and would also
+measure the guard's ``does no harm'' property on clean input directly.
+
+4. Base the preservation guard on visible rather than total area. The
+guard currently measures total surface area, which includes interior shells. A
+future repair that legitimately deletes a buried shell would register as
+destruction and be wrongly rejected. Measuring silhouette area across rendered
+views, while retaining total area as a secondary signal, would remove this
+obstacle to further work on interior defects.
+
+5. Contrastive multimodal detection. Experiment~D established that the
+detector's output is dominated by a constant prior driven response. Following the
+contrastive decoding principle of 3D-VCD \cite{ogunleye2026vcd}, the difference
+between the detector's response on a mesh and on a deliberately corrupted copy of
+that mesh would cancel the constant component and retain only the
+geometry sensitive part. The corruption operator already exists. A binary
+existence question protocol in place of a calibrated severity, following 3D-POPE
+\cite{yang20253dgrand}, is a cheaper first step and may alone restore
+discrimination.
+
+6. A dual head critic. The defect classes divide along a natural axis,
+since floaters are discrete and bounded, while tunnels and interior shells are
+distributed and irregular. A single fixed blend serves both poorly. The dual stream
+principle applied in a different domain by DEAR \cite{zhou2026dear}, namely separate
+branches for structurally stable and structurally disordered entities, fused
+rather than pre blended, transfers directly, and can be evaluated using the
+per defect type labels that proposal 2 produces.
+
+7. Human evaluation. A perceptual study in which practitioners rate
+original and corrected meshes would test whether measured topological improvement
+corresponds to perceived usability, and would address the absence noted in
+Section~\ref{sec:limitations}.
+
+8. Engineering hardening. An automated test suite covering the loop,
+repair, guard, critic and grounding modules; the numerical clamp for the cotangent
+operator described in Section~\ref{sec:problems-encountered}; and evaluation on
+scanned object corpora \cite{downs2022gso, deitke2023objaverse} once the
+watertight target requirement can be relaxed.
+
+\section{Summary}
+
+This thesis addressed geometric hallucination in generated three dimensional
+assets, namely structure that a generator invented rather than inferred, arising because
+the objectives that supervise these systems are defined in two dimensional pixel
+space and carry no representation of three dimensional structure. It established
+that existing mitigation strategies cannot reach the residual defect class,
+since score space methods act before a surface exists, and multimodal methods route
+spatial observations through language and correct through image space losses that
+provably cannot alter topological invariants.
+
+It proposed, built and evaluated Adversarial Geometric Distillation, a
+post generation correction layer in which detection is geometry native, grounding
+is projective rather than linguistic, and correction is structural before it is
+geometric, under a guard that cannot return a mesh worse than its input.
+Evaluation on ground truth showed a median Chamfer improvement of 33.9\%
+($p < 0.0001$) over the corrupted input and 4.7\% ($p = 0.0218$) over the
+pre existing method, a 47\% reduction in worst case surface error relative to that
+method, and watertight correct topology output on 20 of 28 meshes where it
+produced none, while establishing that the contribution is topological
+correctness rather than marginal surface accuracy. A
+survey of 80 generations established the premise by measurement. Commercial
+generation has removed the visible defect class and not the invisible one.
+
+Two components were measured and found not to work, and both are reported as such:
+the multimodal detector returns a constant severity irrespective of mesh
+condition, and image text guidance produces no geometric change. Neither
+undermines the thesis. Both independently support its central architectural
+decision, because the defect class that dominates real generator output has almost
+no signature in any rendered view, which is precisely why correction must be
+grounded in geometry rather than appearance.

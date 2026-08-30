@@ -1,0 +1,38 @@
+# EXP_06 — AGD pipeline + live backend (single self-contained venv at the repo root: .venv)
+numpy>=1.20
+scipy>=1.10
+pillow>=10.0
+trimesh>=4.10.0
+networkx>=2.5
+# Live backend (server/app.py — FastAPI + SSE; python-multipart handles image upload)
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+# Optional: full-accuracy SSIM (numpy fallback used if absent)
+scikit-image>=0.22
+# Optional: VLM / GNN features
+accelerate>=0.27
+transformers>=4.38
+torch>=2.2
+torch-geometric>=2.5
+# Optional: SDS diffusion prior (sds_guidance.py — needs a CUDA torch build)
+diffusers>=0.27
+# Optional: ablation plots + report/visual generation (src/ablation.py, scripts/generate_*_visuals.py, scripts/plot_gt_recovery.py)
+matplotlib>=3.7
+# Optional: Tripo3D online generator (scripts/tripo3d_generate.py)
+requests>=2.28
+# Optional: thesis / report document generation (scripts/generate_*.py, scripts/reformat_thesis_doc.py, scripts/create_presentation.py)
+python-docx>=1.1
+python-pptx>=0.6.21
+lxml>=4.9
+# Optional: LLaVA-1.6 GGUF hallucination detector on CPU (lmm_detector.py);
+# install with:  pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+# PINNED: wheels for 0.3.24+ (and 0.3.33 on PyPI) are compiled with AVX512, which
+# this machine's Ryzen 7 7435HS (Zen 3+, AVX2-only) lacks — model load dies with
+# STATUS_ILLEGAL_INSTRUCTION (0xc000001d). 0.3.22 is the newest AVX2-only wheel.
+llama-cpp-python==0.3.22
+# Optional: frontier-VLM detector via the Anthropic API (lmm_detector_api.py).
+# Opt-in only — the local GGUF backend above stays the default. Billed per call
+# and NOT covered by a Claude Pro subscription; credits are purchased separately
+# at console.anthropic.com. Needs ANTHROPIC_API_KEY in the environment or .env.
+anthropic>=0.40

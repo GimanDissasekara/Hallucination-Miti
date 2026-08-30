@@ -1,0 +1,462 @@
+%============================== CHAPTER 2 =====================================
+\chapter{Geometric Hallucination in Generative 3D Content}
+\label{ch:literature}
+
+\section{Introduction}
+
+Chapter~\ref{ch:introduction} argued that modern generative 3D systems produce
+assets that are visually appealing while still carrying geometric hallucinations:
+duplicated parts, floating components, spurious handles, and surfaces that are not
+closed. That concern emerges from the historical trajectory of the field itself.
+Neural scene representations such as NeRF \cite{mildenhall2020nerf} made
+continuous 3D reconstruction practical, while score distilled pipelines such as
+DreamFusion \cite{poole2023dreamfusion}, Magic3D \cite{lin2023magic3d},
+Fantasia3D \cite{chen2023fantasia3d} and ProlificDreamer
+\cite{wang2023prolificdreamer} transferred the power of large 2D priors into 3D
+generation without giving those priors any explicit understanding of topology or
+object integrity.
+
+The literature therefore needs to be read not only as a sequence of quality
+improvements, but as a sequence of unresolved structural compromises. Recent
+systems such as Hallo3D \cite{wang2024hallo3d} acknowledge the limitation by
+introducing multimodal hallucination detection, yet they still convert spatial
+errors into textual feedback and then ask a 2D prior to interpret that feedback
+again. For a framework such as Adversarial Geometric Distillation (AGD), the
+relevant question is not which model produces sharper renders, but which class of
+method can detect, localize and correct structural defects in a way that is
+faithful to 3D geometry.
+
+Accordingly, this chapter reviews prior work through an AGD oriented lens. It
+first separates two distinct phenomena that share the name ``3D hallucination'',
+because conflating them is the most common weakness in this literature. It then
+traces the chronological shift from explicit geometric representations to implicit
+fields and diffusion guided generation, compares the major methods, critiques
+their strengths and weaknesses, examines the closest prior work at the level of
+mechanism, and finally states the unresolved research gap that motivates a
+closed loop, spatially grounded refinement framework.
+
+\section{Two Meanings of Three Dimensional Hallucination}
+\label{sec:two-meanings}
+
+The word ``hallucination'' is applied in the 3D literature to two phenomena that
+share a name and a broad cause, but almost none of their methodology. Separating
+them is a precondition for reviewing the field coherently, and no existing paper
+draws the distinction explicitly.
+
+Semantic 3D hallucination occurs when a multimodal model generates
+language that is inconsistent with a 3D scene, asserting that an object
+is present when it is not, or misdescribing its attributes. This is the subject of
+3D-GRAND \cite{yang20253dgrand}, which contributes a million scale grounded
+dataset and the 3D-POPE evaluation protocol; of Peng \etal\
+\cite{peng2025understanding}, who characterize the phenomenon in 3D
+vision language models; of 3D-VCD \cite{ogunleye2026vcd}, which suppresses it in
+embodied agents through contrastive decoding over deliberately corrupted input;
+and of DEAR \cite{zhou2026dear}, which addresses entity hallucination in
+radiology report generation. It is measured with language metrics, namely precision and
+recall over mentioned objects, ROUGE, and the rate at which a model answers
+``yes'' to existence questions.
+
+Geometric 3D hallucination occurs when a generative model synthesizes
+structure that has no support in the conditioning signal. This is the
+subject of Hallo3D \cite{wang2024hallo3d} and of the present work. It is measured
+with topological and surface metrics, namely connected components, genus, Chamfer
+distance, and watertightness.
+
+The two share a cause, an over reliance on learned priors where evidence is weak
+or absent, and nothing else. A method that reduces the rate at which a model
+falsely reports a chair in a room says nothing about whether a generated chair
+mesh has four spurious tunnels through its seat. This thesis addresses the
+geometric sense exclusively. Where the semantic literature is cited, it is cited
+for transferable protocol design (Section~\ref{sec:eval-vlm}) rather than
+for shared results, and that borrowing is stated explicitly at the point of use.
+
+\section{Chronological Review of Prior Work}
+
+\subsection{Early Development of Generative 3D Assets}
+
+The earliest data driven approaches to 3D object generation operated directly on
+volumetric and point cloud representations. Fan \etal\ \cite{fan2017point}
+proposed a Point Set Generation Network that reconstructed 3D point clouds from
+single view images using a multi layer perceptron decoder, establishing the first
+end to end learned pipeline for 3D shape synthesis. While geometrically
+expressive, point clouds lack surface topology altogether. There is no notion
+of a connected component or a genus to be correct or incorrect, and they are
+incompatible with downstream rendering and simulation engines.
+
+Voxel and implicit representations subsequently emerged as alternatives. Schwarz
+\etal\ \cite{schwarz2022voxgraf} introduced VoxGRAF, which used sparse voxel grids
+for efficient 3D aware image synthesis within a generative adversarial framework.
+The cubic memory complexity of voxel representations, however, limited achievable
+resolution. Concurrently, NeRF \cite{mildenhall2020nerf} demonstrated that
+continuous volumetric scenes could be learned purely from posed 2D images through
+differentiable volume rendering, enabling high fidelity view synthesis at the cost
+of per scene optimization.
+
+Zero shot text guided generation marked the first integration of large
+vision language models with 3D synthesis. Dream Fields \cite{jain2022dreamfields}
+guided NeRF optimization using CLIP \cite{radford2021clip} similarity between
+rendered views and text prompts, demonstrating that image text models could serve
+as 3D supervision signals. Latent-NeRF \cite{metzer2023latentnerf} introduced
+shape guided generation by conditioning optimization on latent shape codes,
+improving geometric consistency relative to unconstrained CLIP based approaches.
+Point-E \cite{nichol2022pointe} and Shap-E \cite{jun2023shape} then presented
+diffusion based pipelines producing point clouds and implicit functions directly
+in seconds rather than hours, at the cost of coarser surface detail, a
+trade off that is directly relevant to this thesis, because Shap-E is the
+generator used throughout the evaluation.
+
+Figure~\ref{fig:fig_2_1_evolution_timeline} summarizes this trajectory, and makes
+visible the divergence that motivates the research. Visual quality has risen
+steadily across the period, while geometric and topological correctness has not.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_2_1_evolution_timeline}
+\caption{Evolution of generative 3D technologies, and the point at which the
+geometry blindness of 2D supervision becomes structural.}
+\label{fig:fig_2_1_evolution_timeline}
+\end{figure}
+
+\subsection{Recent Developments and Persistent Failure Modes}
+
+Despite rapid progress, several failure modes characterize the current state of
+generative 3D, and each is a direct consequence of supervising 3D structure with a
+2D objective.
+
+The first is the Janus problem. SDS based methods generate multi faced
+artefacts because the 2D diffusion prior scores each rendered view
+independently, without enforcing any view consistency constraint in 3D space
+\cite{poole2023dreamfusion, armandpour2023perpneg}. The second is geometric
+hallucination proper. Generated meshes contain floating
+components ($\beta_0 > 1$), unintended topological handles ($g > 0$),
+degenerate faces, and non manifold edges, and critically, several of these
+cannot be detected from any single 2D view, a property established
+empirically in Section~\ref{sec:eval-vlm}. The third is over saturation and
+over smoothing. SDS gradients produce
+over saturated textures and geometrically over smoothed surfaces, owing to the
+averaging effect of the expected gradient over the noise schedule
+\cite{poole2023dreamfusion, lin2023magic3d}. The fourth is mode collapse.
+Without appropriate score conditioning, SDS
+optimization converges to a single 3D configuration, a limitation addressed by
+ProlificDreamer's variational formulation \cite{wang2023prolificdreamer} and by
+score space techniques \cite{wang2024taming, hong2023debiasing}. The fifth is
+the semantic bottleneck in correction loops. Existing closed loop
+approaches \cite{wang2024hallo3d} convert spatial 3D detections into
+natural language prompts, discarding vertex level spatial information in the
+process.
+
+Mesh native generation offers a partial escape. MeshGPT \cite{siddiqui2024meshgpt}
+generates triangle meshes autoregressively with a decoder only transformer,
+producing clean, compact topology by construction. It is trained on curated
+artist meshes rather than distilled from a 2D prior, so it avoids the failure
+mode entirely, but it inherits the coverage limits of its training corpus and
+does not address the enormous body of assets produced by score distilled and
+feed forward systems. Repairing existing output and generating clean output are
+complementary, not competing, objectives.
+
+\subsection{Issues and Research Challenges}
+
+The most persistent challenge is that 2D priors are not intrinsically 3D aware.
+DreamFusion style pipelines converge to high probability frontal solutions while
+under constraining unseen regions, producing the Janus problem, mirrored faces,
+redundant limbs and structurally inconsistent reverse sides
+\cite{poole2023dreamfusion, wang2024taming}. Texture oriented systems such as
+TextMesh \cite{tsalicoglou2024textmesh} improve appearance, yet inherit the
+underlying structural ambiguity because the optimization signal remains dominated
+by 2D image priors. Symmetry aware architectures such as SYM3D
+\cite{yang2024sym3d} improve 3D awareness by exploiting structural regularity,
+but they encode a prior about a class of shapes rather than a validity constraint
+on the resulting surface.
+
+From a geometric perspective these failures matter because they are not merely
+perceptual. They correspond to measurable defects in topology and mesh
+regularity. For a closed orientable surface the Euler characteristic and genus are
+related by
+\begin{equation}
+\chi = V - E + F, \qquad g = \frac{2 - \chi}{2},
+\label{eq:euler-genus-intro}
+\end{equation}
+where $V$, $E$ and $F$ are the counts of vertices, edges and faces. When
+hallucinations create extra handles, disconnected parts or duplicated structures,
+these invariants change even when a single rendered view still appears plausible.
+This is why AGD emphasizes geometric grounding rather than image level quality
+assessment alone.
+
+A second challenge arises when multimodal models are introduced as detectors.
+Hallo3D \cite{wang2024hallo3d} and vision language backbones such as LLaVA
+\cite{liu2023llava} make it possible to describe visible anomalies in natural
+language, but multimodal models can themselves hallucinate, omit subtle defects,
+or overstate spurious ones, a phenomenon documented across the semantic 3D
+literature \cite{peng2025understanding, yang20253dgrand, ogunleye2026vcd}. When
+the output of such a detector is converted into a negative prompt rather than a
+localized 3D constraint, the system creates a semantic bottleneck. Geometry
+is corrected indirectly through language rather than directly through spatial
+evidence.
+
+\section{Comparative Analysis of Existing Methods}
+
+Table~\ref{tab:comparative} compares the principal methods along the axes that
+matter for this research, namely the underlying representation, the source of 3D
+supervision, whether any hallucination mitigation exists and of what kind, and
+whether the method can act on an already generated asset.
+
+\begin{table}[H]
+\centering
+\caption{Comparative analysis of existing generative and mitigation methods}
+\label{tab:comparative}
+\footnotesize
+\begin{tabularx}{\textwidth}{|p{2.6cm}|p{2.5cm}|p{2.4cm}|p{2.6cm}|Y|}
+\hline
+\textbf{Method} & \textbf{Representation} & \textbf{3D supervision} &
+\textbf{Hallucination mitigation} & \textbf{Acts post generation?} \\
+\hline
+Point-E \cite{nichol2022pointe} & Point cloud & Diffusion & None & No \\
+\hline
+Shap-E \cite{jun2023shape} & Implicit function & Diffusion & None & No \\
+\hline
+DreamFusion \cite{poole2023dreamfusion} & NeRF & SDS & None & No \\
+\hline
+Magic3D \cite{lin2023magic3d} & NeRF $\rightarrow$ DMTet & SDS (coarse to fine) &
+None & No \\
+\hline
+Fantasia3D \cite{chen2023fantasia3d} & DMTet + PBR & SDS (disentangled) & None &
+No \\
+\hline
+ProlificDreamer \cite{wang2023prolificdreamer} & NeRF & VSD & Partial
+(diversity) & No \\
+\hline
+Perp-Neg \cite{armandpour2023perpneg} & NeRF & SDS + negative prompt & Janus
+(partial) & No \\
+\hline
+Entropic SDS \cite{wang2024taming} & NeRF & SDS + entropy term & Mode collapse &
+No \\
+\hline
+TextMesh \cite{tsalicoglou2024textmesh} & Mesh & SDS + mesh regularization & None
+& No \\
+\hline
+MeshGPT \cite{siddiqui2024meshgpt} & Mesh (autoregressive) & Supervised & Clean
+by construction & No \\
+\hline
+Hallo3D \cite{wang2024hallo3d} & NeRF / mesh & SDS + LMM feedback & Semantic
+(language) & No, acts \emph{during} generation \\
+\hline
+\textbf{AGD (proposed)} & \textbf{Mesh} & \textbf{Geometric energy} &
+\textbf{Spatial (3D grounded)} & \textbf{Yes} \\
+\hline
+\end{tabularx}
+\end{table}
+
+The final column is the one that separates this work from every row above it.
+Every listed mitigation strategy requires access to the generation process. None
+can be applied to a mesh that already exists, which, as
+Section~\ref{sec:eval-generator-survey} demonstrates, is precisely the situation
+practitioners face when using closed commercial services.
+
+\section{The Closest Prior Work, Hallo3D, at the Level of Mechanism}
+\label{sec:hallo3d}
+
+Because Hallo3D \cite{wang2024hallo3d} is the nearest neighbor to this research,
+it is examined here at the level of mechanism rather than described in outline.
+
+Hallo3D comprises three modules, all of which operate during generation,
+inside the SDS loop. First, multi modal hallucination detection feeds one
+rendered view together with a 3D aware prompt to an LMM, and parses the response
+by regular expression into an enhanced negative prompt, a text string
+such as ``multi head, unnatural lighting, distorted color, long neck''. Second,
+prompt enhanced re consistency inverts the render to noise via DDIM,
+re denoises it under that negative prompt to obtain a re consistent image
+$\hat{x}_0$, and trains the 3D model on the loss
+$\mathcal{L}_{\mathrm{CG}} = \mathbb{E}[(\hat{x}_0 - x_0)]$, which is a mean
+squared error in image space. Third, multi view appearance
+alignment applies attention in which keys and values are drawn from a chosen
+focal view and queries from all views, aligning color and texture across
+viewpoints. The final objective is
+$\mathcal{L} = \mathcal{L}_{\mathrm{SDS}} + w\,\mathcal{L}_{\mathrm{CG}}$ with
+$w = 0.1$, and the correction term is introduced late in optimization and
+evaluated only every fourth iteration to bound its cost.
+
+Table~\ref{tab:hallo3d-vs-agd} sets out the five differences that define the
+contribution of this thesis.
+
+\begin{table}[H]
+\centering
+\caption{Mechanism level comparison between Hallo3D and the proposed AGD framework}
+\label{tab:hallo3d-vs-agd}
+\begin{tabularx}{\textwidth}{|p{3.1cm}|Y|Y|}
+\hline
+ & \textbf{Hallo3D} \cite{wang2024hallo3d} & \textbf{AGD (this work)} \\
+\hline
+When it acts & \textbf{During} generation, inside the SDS loop & \textbf{After}
+generation, on a finished mesh \\
+\hline
+What it requires & Access to the optimizer, the diffusion model and the 3D
+representation & Only the mesh, and optionally the conditioning photograph \\
+\hline
+Detection output & A \textbf{text} negative prompt, parsed by regular expression &
+\textbf{Per vertex weights} that localize the defect \\
+\hline
+Correction acts on & 2D pixels ($\mathcal{L}_{\mathrm{CG}}$ is an image space
+MSE) & \textbf{Mesh geometry and topology} directly \\
+\hline
+Can it change topology? & \textbf{No}, a pixel loss cannot alter genus or
+component count & \textbf{Yes}, this is the purpose of the repair stage \\
+\hline
+\end{tabularx}
+\end{table}
+
+Two observations follow, and both are load bearing for this thesis.
+
+The first concerns reach. Because Hallo3D acts inside the optimization
+loop, it cannot be applied to a mesh produced by a closed commercial service.
+There is no SDS loop to hook into, no negative prompt, and no access to the
+optimizer. Section~\ref{sec:eval-generator-survey} reports that meshes from such a
+service carry a median absolute genus of 7.0, which means those defects lie in a
+region that Hallo3D's approach structurally cannot reach, on the class of
+generator that practitioners actually use.
+
+The second concerns capability. Since $\mathcal{L}_{\mathrm{CG}}$ is a mean
+squared error over images, and since no continuous deformation of vertex positions
+can change the Euler characteristic of a mesh, Hallo3D can correct
+appearance inconsistency, such as Janus faces or color drift, but cannot
+remove a tunnel. The topological results of Chapter~\ref{ch:evaluation} therefore
+lie in a category the prior work does not address.
+
+It is equally important to record where Hallo3D validates decisions taken
+independently in this work. Its detection module returns \code{None} when the
+detector cannot parse a structure, skipping the correction term entirely, on the
+stated grounds that this prevents further degrading images that are already of
+poor quality. That is precisely the rationale behind the generation quality gate
+described in Section~\ref{sec:quality-gate} and the self rejection behavior of
+the geometry preservation guard, that correction should not be attempted on input too
+degraded to correct. Similarly, Hallo3D reports that the quality of its results is
+inherently tied to the performance of the baseline generator, the same
+precondition finding that Section~\ref{sec:eval-qualitative} reaches
+independently. An examiner encountering that limitation in this thesis should read
+it as a property of the generation, detection and correction paradigm rather than as
+a defect of this implementation.
+
+\section{Strengths and Limitations of Current Approaches}
+
+Score Distillation Sampling \cite{poole2023dreamfusion, lin2023magic3d,
+wang2023prolificdreamer} achieves high visual quality by leveraging the richness
+of pre trained 2D diffusion priors. Its critical limitation is that the
+optimization objective is defined entirely in pixel space, so no geometric constraint
+prevents the optimizer from converging to topologically invalid configurations.
+
+Score space debiasing \cite{armandpour2023perpneg, wang2024taming,
+hong2023debiasing} modifies the SDS gradient direction to discourage multi view
+mode collapse. Perp-Neg decomposes the score gradient into perpendicular
+components, applying negative prompts to non frontal views, as
+\begin{equation}
+\nabla \mathcal{L}_{\text{perp-neg}} = \nabla \mathcal{L}_{\mathrm{SDS}}
+ - \sum_{\text{neg}} \mathrm{proj}_{\hat{\epsilon}_{\text{neg}}}
+   \nabla \mathcal{L}_{\mathrm{SDS}}.
+\label{eq:perpneg}
+\end{equation}
+While effective at reducing Janus artefacts, these approaches operate upstream of
+the 3D representation and cannot detect or correct hallucinations that have
+already emerged in the geometry.
+
+Hallo3D \cite{wang2024hallo3d} is the first framework to apply a
+detection loop to 3D hallucinations. Its strength is semantic recognition through
+LMM inspection. Its critical limitation, analyzed in Section~\ref{sec:hallo3d}, is
+the information loss inherent in converting spatial 3D structure into natural
+language and re injecting it as a diffusion conditioning signal, a many to one
+lossy mapping that degrades the spatial precision of the correction.
+
+Classical mesh repair approaches such as MeshFix \cite{attene2010meshfix}
+and screened Poisson surface reconstruction \cite{kazhdan2013poisson} do operate
+on finished meshes and can produce watertight output. They are, however,
+unconditional. They repair according to a fixed geometric criterion with no
+notion of which regions are suspect, no reference to the conditioning signal, and
+no mechanism for declining to act when the input does not need repair. AGD's
+contribution relative to this family is selectivity, a critic that localizes,
+and a guard that refuses.
+
+Laplacian mesh processing \cite{sorkine2005laplacian, botsch2008linear}
+provides the theoretical foundation for the AGD refinement stage. The formulation
+of deformation as minimization of a quadratic energy
+\begin{equation}
+E = \lVert \mathbf{L}\mathbf{v} \rVert^2 \quad
+\text{subject to position constraints}
+\label{eq:laplacian-energy}
+\end{equation}
+enables targeted, bounded mesh correction, but requires explicit specification of
+the spatial constraints, which is exactly what the AGD grounding module
+supplies.
+
+\section{Summary of Issues}
+
+The reviewed methods reveal three convergent structural limitations.
+
+\begin{enumerate}[leftmargin=*]
+  \item Geometry blindness of the optimization objective. SDS and its
+  variants define loss entirely in 2D pixel space, so no term penalizes
+  topological invalidity.
+  \item Absence of vertex level correction signals. No prior method
+  produces a spatially precise per vertex correction gradient derived from 3D
+  geometric analysis.
+  \item Semantic bottleneck in the loop connecting detection to correction.
+  Language mediated feedback discards the spatial precision required for targeted
+  geometric correction, and the correction channel that remains, an image space
+  loss, is incapable of altering topology.
+\end{enumerate}
+
+A fourth limitation is architectural rather than technical. Every mitigation
+method reviewed requires access to the generation process, and therefore cannot be
+applied to the growing volume of assets produced by closed commercial services.
+
+\section{Research Gap}
+\label{sec:research-gap}
+
+\subsection{Definition of the Research Gap}
+
+A systematic examination of the literature supports the following formal statement
+of the research gap.
+
+\begin{quote}
+No existing 3D generation or refinement framework implements a closed loop
+feedback mechanism that (a) detects geometric hallucinations using spatially
+complete 3D metrics drawn from spectral graph theory and algebraic topology,
+(b) grounds those detections directly to individual mesh vertices without
+intermediate conversion to natural language, and (c) applies a spatially
+selective, theoretically bounded geometric correction, including correction of
+topology, using the resulting grounded vertex weights, on a mesh that has
+already been generated.
+\end{quote}
+
+This gap is not a limitation of any specific implementation. It is a structural
+consequence of two design decisions taken across the field, namely the definition of SDS
+objectives in 2D pixel space, and the architectural choice in Hallo3D to use
+natural language as the spatial feedback channel.
+
+The AGD framework is proposed as the principled response. It replaces the language
+channel with a direct numerical grounding mechanism, and augments appearance based
+assessment with a geometry aware energy term
+\begin{equation}
+E(\mathbf{x}) = \lambda\, L_{\mathrm{geo}} + (1 - \lambda)\, D
+\label{eq:agd-energy-intro}
+\end{equation}
+applied selectively at the vertex level through a weight map $w_i$, preceded by a
+structural repair stage that acts on the topological invariants that
+Equation~\ref{eq:agd-energy-intro} alone provably cannot change.
+
+\section{Summary}
+
+This chapter reviewed the development of generative 3D content from explicit
+geometry and implicit fields through diffusion guided synthesis, mesh native
+modeling and multimodal correction. It first separated two distinct phenomena
+that share the name ``3D hallucination'', restricting the scope of this thesis to
+the geometric sense and identifying what may legitimately be borrowed from the
+semantic literature. It then showed that although recent methods have improved
+resolution, semantics and diversity, they still cannot guarantee structural
+consistency, particularly under hidden viewpoints and topology sensitive
+conditions. A mechanism level examination of Hallo3D, the closest prior work,
+established two limitations that are architectural rather than incidental. It
+requires access to the generation loop, and its correction signal is an
+image space loss that cannot alter topological invariants. The comparative
+analysis and the formal statement of the research gap make the motivation for AGD
+explicit. The field needs a refinement layer that transforms multi view and
+geometric evidence into direct, spatially localized geometric correction on
+already generated assets. Chapter~\ref{ch:technology} now examines the
+technological foundations on which such a layer can be built.

@@ -1,0 +1,10 @@
+====================================================================
+  CROSS-GENERATOR DEFECT SURVEY
+====================================================================
+  80 raw generator outputs already on disk, 0 skipped.
+
+  Generator              N   comp mean/med    |genus| mean/med/max   watertight   |genus|>2   floater%
+  --------------------------------------------------------------------------------------------------
+  Local feed-forward    66    5.14/2.0        9.46/6.2/93              98%         65%      12.5%
+  Online commercial      8    2.00/1.5        8.12/7.0/16              62%         75%       0.0%
+  Local single-image     6    4.83/3.0        2.08/1.2/6               83%         33%       0.0%

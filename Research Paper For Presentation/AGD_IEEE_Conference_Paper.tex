@@ -1,0 +1,547 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% nocompress stops the cite package turning [2],[3],[4] into the range [2]-[4],
+% which is the only dash in the body text that is not a mathematical operator.
+\usepackage[nocompress]{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{amsthm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+% IEEEtran provides no theorem environments, so amsthm supplies them here.
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+
+\begin{document}
+
+\title{Adversarial Geometric Distillation Based Mitigating\\
+Hallucinations in 3D Model Generation}
+
+\author{\IEEEauthorblockN{N. D. G. S. Dissasekara}
+\IEEEauthorblockA{\textit{Department of Computational Mathematics} \\
+\textit{Faculty of Information Technology, University of Moratuwa}\\
+Katubedda, Sri Lanka}
+\and
+\IEEEauthorblockN{Prof. A. T. P. Silva}
+\IEEEauthorblockA{\textit{Department of Computational Mathematics} \\
+\textit{Faculty of Information Technology, University of Moratuwa}\\
+Katubedda, Sri Lanka}
+}
+
+\maketitle
+
+\begin{abstract}
+Generative systems that synthesize three dimensional assets from a single
+photograph or a written prompt are trained by objectives defined entirely in two
+dimensional pixel space. A prior learned from images carries no explicit
+representation of three dimensional structure, so a generated object can be
+plausible in every rendered view while being incoherent as a solid. We term such
+invented structure a geometric hallucination. We show that the defect class
+which survives current mitigation is precisely the class those mechanisms cannot
+reach. Methods that reshape the guidance signal act before a surface exists, and
+methods that add multimodal supervision collapse a spatially localized
+observation into a text string and then apply the correction as an image space
+loss. We prove that no update to vertex positions leaving the face set fixed can
+change the Euler characteristic, the genus, or the component count of a mesh,
+which makes such correction structurally incapable of repairing topology. We
+propose Adversarial Geometric Distillation, a post generation correction layer
+that keeps the entire detect and correct cycle inside the geometric domain. It
+scores every vertex with a geometry only graph convolutional critic, maps per
+view evidence onto the vertices each view can actually see through a visibility
+test, and applies a bounded refinement in which a structural repair stage
+precedes geometric smoothing. On a ground truth recovery benchmark of 23 meshes,
+volumetric re extraction improves surface accuracy by a median of 39.2 percent
+over the corrupted input and by 10.3 percent over surface local repair, both
+statistically significant, and it yields watertight output on 18 of 23 meshes
+where surface local repair yields none. A survey of 80 raw generations across
+three generators shows that a commercial service removes the visible defect
+class almost entirely while showing no advantage on the invisible one.
+\end{abstract}
+
+\begin{IEEEkeywords}
+generative AI, hallucinations in generative 3D objects, 3D model generation,
+text to 3D and image to 3D synthesis, mesh geometry and topology repair,
+graph neural networks
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Text to 3D and image to 3D generation became practical through score
+distillation, in which a pretrained two dimensional diffusion model supervises a
+three dimensional representation through a differentiable renderer
+\cite{poole2023dreamfusion}. Subsequent systems improved resolution, speed and
+fidelity \cite{lin2023magic3d,jun2023shape,nichol2022pointe}, but all of them
+inherit one property from the formulation, namely that the objective is a
+functional of rendered pixels.
+
+The consequence is not cosmetic. A mesh carrying spurious handles cannot be
+cleanly simplified, a mesh with floating fragments cannot be used in a physics
+simulation, and a mesh that is not watertight has no well defined volume and
+cannot be printed. Improvements in visual quality neither entail nor reveal
+improvements in geometric correctness, because the metrics that certify visual
+quality are themselves computed on renders.
+
+Existing mitigation divides into two families. Guidance space methods reshape
+the distillation signal to reduce the probability of a defect, but they act
+before any explicit surface exists and therefore offer no means of repairing a
+mesh already produced. Multimodal supervision methods, of which Hallo3D
+\cite{wang2024hallo3d} is the closest prior work, inspect rendered views with a
+large multimodal model and return the judgement as a natural language negative
+prompt. This collapses a spatially localized observation into a text string and
+discards the coordinates of the defect, and the correction that follows is
+applied as an image space loss.
+
+This paper makes four contributions. The first is a formal argument, stated as
+Proposition 1, that vertex displacement preserves every combinatorial invariant
+of a mesh, which places topological defects outside the reachable set of any
+purely gradient based correction. The second is Adversarial Geometric
+Distillation, a generator agnostic post generation correction layer that
+separates a topological channel acting on the face set from a geometric channel
+acting on vertex positions. The third is a per vertex graph convolutional critic
+that supplies spatial supervision where prior systems supplied only global or
+linguistic signals. The fourth is an evaluation on ground truth with baselines, a
+null condition, significance testing, and a reported negative result.
+
+\section{Related Work}
+
+\subsection{Score distillation and its objective}
+
+DreamFusion \cite{poole2023dreamfusion} optimizes the parameters $\theta$ of a
+3D representation using gradients from a frozen image diffusion model
+\cite{rombach2022latentdiffusion} applied to renders $\mathcal{I}$,
+\begin{equation}
+\nabla_\theta \mathcal{L}_{\mathrm{SDS}} = \mathbb{E}_{t,\epsilon}\!\left[
+w(t)\bigl(\hat{\epsilon}_\phi(z_t, y, t) - \epsilon\bigr)
+\frac{\partial z}{\partial \mathcal{I}}
+\frac{\partial \mathcal{I}}{\partial \theta}\right].
+\label{eq:sds}
+\end{equation}
+Every factor in \eqref{eq:sds} is defined on rendered pixels. No term is a
+function of the Euler characteristic, of the genus, or of the component count.
+Later work \cite{lin2023magic3d,wang2023prolificdreamer} improves the prior and
+the sampler rather than the domain of the objective.
+
+\subsection{Multimodal supervision}
+
+Hallo3D \cite{wang2024hallo3d} detects hallucination during generation using a
+large multimodal model \cite{liu2023llava} to judge rendered views. It requires
+control of the generator, it requires substantial accelerator resources, and it
+returns judgements in image space. It cannot be applied to a mesh that was
+simply handed to the user, which is the growing case for assets produced by
+closed commercial services.
+
+\subsection{Mesh repair}
+
+Classical repair \cite{attene2010meshfix} and surface reconstruction
+\cite{kazhdan2013poisson} predate generative 3D and assume defects arising from
+scanning rather than from a learned prior. Laplacian and curvature flow
+smoothing \cite{desbrun1999implicit} denoises a surface but, as
+Section~\ref{sec:prop} establishes, it cannot alter the topology of that
+surface.
+
+\section{Problem Formulation}
+\label{sec:prop}
+
+A triangle mesh is written $M = (V,F)$ with vertex matrix
+$V \in \mathbb{R}^{n\times 3}$ and face set $F$ storing vertex indices, and $E$
+denotes the set of unique edges induced by $F$. Let $\chi = |V| - |E| + |F|$ be
+the Euler characteristic, let $g$ be the genus and let $C$ be the number of
+connected components.
+
+\begin{proposition}[Topological invariance of vertex displacement]
+Let $M' = (V', F)$ be obtained from $M = (V,F)$ by any update to vertex
+positions that leaves the face set unchanged. Then $\chi(M') = \chi(M)$,
+$g(M') = g(M)$, $C(M') = C(M)$, and $M'$ is watertight if and only if $M$ is
+watertight.
+\end{proposition}
+
+\begin{proof}
+Each invariant is a function of $F$ alone. The edge set $E$ is derived from $F$
+by deduplicating the three index pairs of every triangle, so $|V|$, $|E|$ and
+$|F|$ are unchanged, and therefore $\chi$ is unchanged and so is
+$g = (2-\chi)/2$. The adjacency graph $G = (V,E)$ retains its arc set, so its
+partition into reachability classes is unchanged and therefore so is $C$. The
+incidence count $\deg_F(e) = |\{f \in F : e \subset f\}|$ is computed from $F$
+only, so the predicate $\forall e\,\deg_F(e)=2$ is unchanged.
+\end{proof}
+
+\begin{corollary}
+Topological defects lie outside the reachable set of any optimizer that updates
+only vertex positions, including score distillation, CLIP guidance
+\cite{radford2021clip} and Laplacian smoothing.
+\end{corollary}
+
+The corollary explains why the surviving defect class is exactly the class that
+current mechanisms cannot address, and it dictates the architecture described
+below, because a correction layer must contain a channel that rewrites $F$.
+
+\section{Method}
+
+\begin{figure*}[t]
+\centerline{\includegraphics[width=\textwidth]{figures/fig_4_1_pipeline.png}}
+\caption{The AGD correction loop. A structural repair stage precedes geometric
+refinement because, by Proposition 1, vertex movement cannot change topology.
+The loop retains the best scoring iterate rather than the last one.}
+\label{fig:pipeline}
+\end{figure*}
+
+AGD is a map $\mathcal{A}\!:\mathbb{M}\to\mathbb{M}$ on the space of meshes. It
+consumes a generated mesh, and optionally the conditioning photograph, and it
+never references generator parameters. Fig.~\ref{fig:pipeline} shows the loop.
+
+\subsection{Topological audit}
+
+The mesh is scored without rendering. Connected components are obtained as
+equivalence classes of the vertex adjacency graph, equivalently as
+$C = \dim\ker(\mathbf{L})$ for the graph Laplacian
+$\mathbf{L} = \mathbf{D} - \mathbf{A}$. The genus follows from the relation
+$\chi = 2-2g$. Spectral irregularity is computed from traces rather than from an
+eigendecomposition,
+\begin{equation}
+\mathrm{Var}(\lambda) = \frac{\mathrm{tr}(\mathbf{L}^2)}{n} -
+\left(\frac{\mathrm{tr}(\mathbf{L})}{n}\right)^{2},
+\label{eq:eigvar}
+\end{equation}
+which costs $O(|V|+|E|)$, and the Fiedler value $\lambda_2$
+\cite{fiedler1973algebraic,chung1997spectral} detects a mesh close to
+disconnection. These terms combine into a bounded hallucination score
+\begin{equation}
+S = 0.20\pi_{c} + 0.30\pi_{g} + 0.15\pi_{v} + 0.10\pi_{f}
+  + 0.10\pi_{\mathrm{ct}} + 0.15\pi_{q},
+\label{eq:score}
+\end{equation}
+in which $\pi_{c} = \min(1,(C-1)/5)$ and $\pi_{g} = \min(1,|g|/10)$.
+
+One prerequisite governs all of the above. Exported meshes are frequently
+polygon soup, in which a single geometric point is stored many times. Metrics
+are computed only after vertices are welded across texture and normal seams,
+because without this step a solid object can report hundreds of spurious
+components.
+
+\subsection{Per vertex critic}
+
+Each vertex receives a feature vector $\mathbf{x}_i \in \mathbb{R}^4$ holding
+the standardized valence, the standardized mean incident edge length, a
+curvature anomaly $1 - \langle n_i, \bar n_i\rangle$ measured against the mean
+neighbour normal, and a floater score
+$1 - |\mathcal{C}(v_i)| / \max_j |\mathcal{C}_j|$. A heuristic critic blends
+them as
+\begin{equation}
+s_i = \mathrm{clip}\!\left(\frac{\mathbf{w}^{\top}\mathbf{x}_i}
+{\textstyle\sum_k w_k},\,0,\,1\right),
+\label{eq:critic}
+\end{equation}
+with $\mathbf{w} = (0.15,0.15,0.35,0.35)$. A two layer graph convolutional
+network \cite{kipf2017gcn} is then trained by regression to reproduce $s_i$
+while propagating context across the mesh graph,
+\begin{equation}
+\mathbf{H}^{(l+1)} = \sigma\!\left(\tilde{\mathbf{D}}^{-1/2}
+\tilde{\mathbf{A}}\tilde{\mathbf{D}}^{-1/2}\mathbf{H}^{(l)}\mathbf{W}^{(l)}\right).
+\label{eq:gcn}
+\end{equation}
+Training pairs clean ModelNet10 \cite{wu2015modelnet} shapes with copies carrying
+an injected spike, a deleted face patch or an appended disconnected blob, and the
+split is held out per mesh rather than per vertex so that a mesh's own geometry
+cannot leak across partitions. The network reproduces the heuristic with a
+validation Pearson correlation of $0.94$ at a mean squared error of
+$9.3\times10^{-4}$. That figure measures agreement with the supervising heuristic
+and not accuracy against ground truth, so the learned critic is bounded above by
+the function it distils from. No corpus of meshes annotated with per vertex
+hallucination labels exists, which is the reason for training this way and a
+limitation we state rather than defer.
+
+\subsection{Projection grounding}
+
+Per view severities $\sigma_k$ are returned to the surface rather than
+summarized in language. Vertices are projected with the camera model used by the
+renderer, and a vertex receives the severity of a view only if it faces that
+camera and survives a coarse depth buffer occlusion test,
+\begin{equation}
+b_i = \max_k\bigl\{\sigma_k \cdot \mathrm{vis}_k(i)\bigr\}.
+\label{eq:ground}
+\end{equation}
+Maximum accumulation is deliberate, so that a defect visible from one angle is
+not diluted by the many views from which it is hidden.
+
+\subsection{Two channel correction}
+
+By Proposition 1 the correction requires two channels. The topological channel
+rewrites $F$. Floaters are removed, boundary loops are filled, and the mesh is
+re extracted volumetrically. Re extraction voxelizes the surface, applies a
+morphological closing, flood fills the exterior so that everything unreachable
+becomes solid, and recovers a surface with marching cubes
+\cite{lorensen1987marching}. Because marching cubes emits a closed isosurface by
+construction, the output is watertight with $C=1$ regardless of the topology of
+the input.
+
+The geometric channel then moves vertices, modulated per vertex by weights
+derived from $s_i$ and $b_i$,
+\begin{equation}
+\mathbf{v}_i \leftarrow \mathbf{v}_i - \eta_t\bigl[
+\lambda_{\mathrm{geo}}(\mathbf{L}\mathbf{v})_i +
+\lambda_{\mathrm{dist}}(\mathbf{v}_i - \mathbf{v}_i^{(0)})\bigr] w_i .
+\label{eq:update}
+\end{equation}
+The first term denoises. The second term is a fidelity spring to the input. A
+vertex whose weight sits at the floor is effectively frozen, which is the
+spatial precision that a global image space loss cannot express.
+
+\subsection{Preservation guard}
+
+The candidate set is seeded with the untouched input, and any iterate whose
+surface area falls below $0.88$ times or rises above $1.15$ times the reference
+is disqualified. The loop returns $\arg\min_{t\in\mathcal{F}} J(M_t)$ over the
+admissible iterates, so a refinement worse than the input is never returned.
+
+\section{Experimental Setup}
+
+\subsection{Corpora}
+
+Ground truth experiments use ModelNet10 \cite{wu2015modelnet}. Raw ModelNet
+models are open, non manifold computer aided design shells, whereas the
+generators under study produce closed volumetric blobs, so comparing the two
+directly would measure a representational mismatch rather than the correction.
+Each object is therefore first solidified into a watertight target at grid
+resolution 192, which is finer than the resolution used by the correction under
+test. Objects that do not solidify cleanly are excluded rather than scored
+unfairly. ModelNet10 was chosen over Objaverse \cite{deitke2023objaverse}
+because the benchmark requires a watertight target, whereas scanned and artist
+authored corpora are predominantly open thin shells. Experiments on real output
+use meshes from Shap-E \cite{jun2023shape}, a local single image reconstructor,
+and a closed commercial service.
+
+\subsection{Metrics}
+
+Surface accuracy is the bidirectional Chamfer distance
+\cite{fan2017point},
+\begin{equation}
+\mathrm{CD} = \frac{1}{|P|}\sum_{p\in P}\min_{q\in Q}\lVert p-q\rVert_2
+            + \frac{1}{|Q|}\sum_{q\in Q}\min_{p\in P}\lVert q-p\rVert_2,
+\label{eq:cd}
+\end{equation}
+reported together with HD95, normal consistency and mean angular error. All
+meshes are normalized into a unit box, so errors are fractions of the bounding
+box diagonal and are comparable across objects. The topological outcome is
+reported as the component count, the absolute genus and watertightness.
+
+\section{Results}
+
+\subsection{Experiment A, ground truth recovery}
+
+Watertight solids were corrupted with controlled defects and then repaired. In
+total 23 meshes were scored out of 40 candidates, and 17 were excluded for not
+solidifying cleanly. Table~\ref{tab:gt} reports the error to the ground truth
+and Fig.~\ref{fig:gtmetrics} shows the distributions.
+
+\begin{table}[htbp]
+\caption{Experiment A, error to ground truth, 23 meshes, normalized units}
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Metric} & \textbf{Corrupted} & \textbf{Repair} & \textbf{Repair} \\
+ & & \textbf{(surface)} & \textbf{(voxel)} \\
+\hline
+Chamfer $\downarrow$ & 0.0401 & 0.0308 & \textbf{0.0242} \\
+\hline
+HD95 $\downarrow$ & 0.0867 & 0.0675 & \textbf{0.0305} \\
+\hline
+Normal consistency $\uparrow$ & 0.786 & 0.826 & \textbf{0.897} \\
+\hline
+Angular error (deg) $\downarrow$ & 21.62 & 18.28 & \textbf{12.88} \\
+\hline
+Components $\downarrow$ & 8.0 & 2.0 & \textbf{1.2} \\
+\hline
+Absolute genus $\downarrow$ & 6209 & 276 & \textbf{24} \\
+\hline
+Watertight $\uparrow$ & 0 of 23 & 0 of 23 & \textbf{18 of 23} \\
+\hline
+\end{tabular}
+\label{tab:gt}
+\end{center}
+\end{table}
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_7_1_gt_metrics.png}}
+\caption{Error to ground truth by stage. Volumetric re extraction dominates on
+every axis, and it does so most decisively on worst case error.}
+\label{fig:gtmetrics}
+\end{figure}
+
+Paired Wilcoxon signed rank tests on the Chamfer distance give two results.
+Against the corrupted input, volumetric repair shows a median improvement of
+39.2 percent with $W = 0.0$, $p < 0.0001$ and a rank biserial correlation of
+$+1.00$. Every one of the 23 meshes improved, which is what a maximal effect
+size records. Against surface local repair it shows a median improvement of 10.3
+percent with $W = 57.0$, $p = 0.0123$ and a rank biserial correlation of
+$+0.59$, which is a moderate to large effect.
+
+The topological result is more decisive than the surface result. Surface local
+repair reduces the absolute genus from 6209 to 276 and still produces no
+watertight mesh at all, because hole filling triangulates boundary loops and a
+defect with no clean rim offers no loop to fill. Only the channel that rewrites
+$F$ reaches $\chi = 2$.
+
+\subsection{Experiment B, component wise ablation}
+
+On eight real generator outputs, three conditions differing only in the critic,
+namely the heuristic critic, the cotangent weighted critic and the learned
+critic, produced identical topological outcomes, and none of them changed the
+loop score on any mesh. Adding volumetric re extraction reduced the mean
+component count from 2.1 to 1.4 and changed the score on 6 of the 8 meshes. The
+honest reading is that on this corpus the critic variants are indistinguishable,
+and the measurable gain is attributable to the topological channel rather than
+to the learned critic. The corpus was not stratified by defect severity, which
+limits what the ablation can resolve.
+
+\subsection{Experiment C, cross generator survey}
+
+\begin{table}[htbp]
+\caption{Experiment C, defects in 80 raw generations}
+\begin{center}
+\footnotesize
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Generator} & \textbf{N} & \textbf{Comp.} & \textbf{Genus} &
+\textbf{Water} \\
+ & & \textit{mean} & \textit{median} & \textbf{tight} \\
+\hline
+Local feed forward & 66 & 5.14 & 6.2 & 65 of 66 \\
+\hline
+Online commercial & 8 & \textbf{2.00} & \textbf{7.0} & 5 of 8 \\
+\hline
+Local single image & 6 & 4.83 & 1.2 & 5 of 6 \\
+\hline
+\end{tabular}
+\label{tab:survey}
+\end{center}
+\end{table}
+
+Table~\ref{tab:survey} and Fig.~\ref{fig:survey} isolate a result that motivates
+the whole approach. The commercial service has solved one defect class and has
+not solved the other. Floating fragments are essentially eliminated, with a mean
+floater mass near zero against 12.5 percent for the local generator and a
+component count falling from 5.14 to 2.00. These are the defects that are
+visible in a rendered preview. Spurious handles are not solved, since the median
+absolute genus of the commercial service is 7.0 against 6.2 for the local
+generator, and 75 percent of its meshes carry an absolute genus greater than 2.
+
+Commercial 3D generation is therefore not free of hallucination. It is free of
+the hallucinations that a human notices in a thumbnail, which is precisely the
+selection pressure that visual quality metrics apply.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{figures/fig_7_3_generator_survey.png}}
+\caption{Defect profile across three generators. The commercial service wins on
+component count and does not win on genus.}
+\label{fig:survey}
+\end{figure}
+
+\subsection{Experiment D, a negative result on multimodal detection}
+
+A locally deployed multimodal detector \cite{liu2023llava} was asked to rate
+three meshes of known and very different geometric condition across six views
+each. It returned an identical severity of 0.100 on all 18 pairs of mesh and
+view, giving the same value for a clean mesh and for a mesh fragmented into 15
+disconnected pieces with a genus of $-5$. This was verified not to be a parse
+failure default, since the fallback values of the implementation are 0.90, 0.55,
+0.25, 0.05 and 0.30, none of which is 0.100. The model returned well formed
+structured output and answered 0.1 every time, and its free text notes restated
+the defect vocabulary of the query in negated form.
+
+We report this in full because it independently motivates the geometry first
+architecture. A detector that cannot separate a clean mesh from a shattered one
+cannot supply a correction signal, and the failure is consistent with a capacity
+argument, because a fixed length linguistic response carries $O(1)$ information
+whereas the required correction field over $n$ vertices carries $O(n)$.
+
+\section{Discussion and Threats to Validity}
+
+Three limitations bound these claims. The first is that the ground truth is
+simplified geometry, since ModelNet10 solidified at grid resolution 192 is
+chunky furniture and the benchmark excludes thin structure by construction, so
+the guard was never observed to fire and its non regression property is untested
+rather than confirmed. The second is that the ablation corpus was not stratified
+by defect severity, which is why the critic variants are indistinguishable
+there. The third is that no external baseline was reproduced, so the comparison
+is against a surface local method implemented here and against a null condition
+rather than against Hallo3D itself.
+
+A further boundary is architectural rather than empirical. AGD corrects
+structural defects. It does not correct semantic mismatch, because a chair
+generated with three legs instead of four has one component, a genus of zero and
+a watertight surface, so it scores perfectly on every metric used here, and the
+fidelity spring in \eqref{eq:update} anchors the result to the input it was
+given. Correcting that class requires regeneration rather than repair and is out
+of scope.
+
+\section{Conclusion}
+
+We showed that the geometric hallucinations surviving current mitigation are
+exactly those that current mechanisms cannot reach, and we gave the reason,
+namely that vertex displacement preserves every combinatorial invariant of a
+mesh, so no image space loss can repair topology. Adversarial Geometric
+Distillation addresses this by keeping detection and correction inside the
+geometric domain and by separating a topological channel that rewrites the face
+set from a geometric channel that moves vertices under per vertex supervision.
+On ground truth the approach recovers a median of 39.2 percent of the Chamfer
+error with a maximal effect size and produces watertight output where surface
+local repair produces none, and a survey of 80 generations shows that commercial
+quality removes the visible defect class while leaving the invisible one intact.
+The practical conclusion is that topological correctness rather than surface
+accuracy is the axis on which correction of generated 3D assets should be
+judged.
+
+Future work should stratify corpora by defect severity so that the learned
+critic is tested where it can matter, should exercise the preservation guard on
+genuinely thin structure, and should extend the acceptance test for volumetric
+re extraction with a normal fidelity criterion, since an area based test is by
+construction blind to the surface corrugation that re extraction can introduce.
+
+\begin{thebibliography}{00}
+
+\bibitem{poole2023dreamfusion} B. Poole, A. Jain, J. T. Barron, and B. Mildenhall, ``DreamFusion, text to 3D using 2D diffusion,'' in Proc. 11th Int. Conf. Learning Representations (ICLR), Kigali, Rwanda, May 2023.
+
+\bibitem{lin2023magic3d} C. H. Lin et al., ``Magic3D, high resolution text to 3D content creation,'' in Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR), Vancouver, BC, Canada, Jun. 2023, pp. 300--309.
+
+\bibitem{jun2023shape} H. Jun and A. Nichol, ``Shap-E, generating conditional 3D implicit functions,'' May 2023, arXiv 2305.02463.
+
+\bibitem{nichol2022pointe} A. Nichol, H. Jun, P. Dhariwal, P. Mishkin, and M. Chen, ``Point-E, a system for generating 3D point clouds from complex prompts,'' Dec. 2022, arXiv 2212.08751.
+
+\bibitem{wang2024hallo3d} H. Wang, J. Cao, J. Liu, X. Zhou, H. Huang, and R. He, ``Hallo3D, multi modal hallucination detection and mitigation for consistent 3D content generation,'' in Advances in Neural Information Processing Systems (NeurIPS), vol. 37, Vancouver, BC, Canada, Dec. 2024.
+
+\bibitem{rombach2022latentdiffusion} R. Rombach, A. Blattmann, D. Lorenz, P. Esser, and B. Ommer, ``High resolution image synthesis with latent diffusion models,'' in Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR), New Orleans, LA, USA, Jun. 2022, pp. 10684--10695.
+
+\bibitem{wang2023prolificdreamer} Z. Wang et al., ``ProlificDreamer, high fidelity and diverse text to 3D generation with variational score distillation,'' in Advances in Neural Information Processing Systems (NeurIPS), vol. 36, New Orleans, LA, USA, Dec. 2023.
+
+\bibitem{liu2023llava} H. Liu, C. Li, Q. Wu, and Y. J. Lee, ``Visual instruction tuning,'' in Advances in Neural Information Processing Systems (NeurIPS), vol. 36, New Orleans, LA, USA, Dec. 2023.
+
+\bibitem{attene2010meshfix} M. Attene, ``A lightweight approach to repairing digitized polygon meshes,'' The Visual Computer, vol. 26, no. 11, pp. 1393--1406, Nov. 2010.
+
+\bibitem{kazhdan2013poisson} M. Kazhdan and H. Hoppe, ``Screened Poisson surface reconstruction,'' ACM Trans. Graphics, vol. 32, no. 3, pp. 1--13, Jun. 2013.
+
+\bibitem{desbrun1999implicit} M. Desbrun, M. Meyer, P. Schroder, and A. H. Barr, ``Implicit fairing of irregular meshes using diffusion and curvature flow,'' in Proc. 26th Annu. Conf. Computer Graphics and Interactive Techniques (SIGGRAPH), Los Angeles, CA, USA, Aug. 1999, pp. 317--324.
+
+\bibitem{radford2021clip} A. Radford et al., ``Learning transferable visual models from natural language supervision,'' in Proc. 38th Int. Conf. Machine Learning (ICML), Jul. 2021, pp. 8748--8763.
+
+\bibitem{fiedler1973algebraic} M. Fiedler, ``Algebraic connectivity of graphs,'' Czechoslovak Mathematical Journal, vol. 23, no. 2, pp. 298--305, 1973.
+
+\bibitem{chung1997spectral} F. R. K. Chung, Spectral Graph Theory, CBMS Regional Conference Series in Mathematics, no. 92. Providence, RI, USA, American Mathematical Society, 1997.
+
+\bibitem{kipf2017gcn} T. N. Kipf and M. Welling, ``Semi supervised classification with graph convolutional networks,'' in Proc. 5th Int. Conf. Learning Representations (ICLR), Toulon, France, Apr. 2017.
+
+\bibitem{lorensen1987marching} W. E. Lorensen and H. E. Cline, ``Marching cubes, a high resolution 3D surface construction algorithm,'' ACM SIGGRAPH Computer Graphics, vol. 21, no. 4, pp. 163--169, Jul. 1987.
+
+\bibitem{wu2015modelnet} Z. Wu et al., ``3D ShapeNets, a deep representation for volumetric shapes,'' in Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR), Boston, MA, USA, Jun. 2015, pp. 1912--1920.
+
+\bibitem{deitke2023objaverse} M. Deitke et al., ``Objaverse, a universe of annotated 3D objects,'' in Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR), Vancouver, BC, Canada, Jun. 2023, pp. 13142--13153.
+
+\bibitem{fan2017point} H. Fan, H. Su, and L. Guibas, ``A point set generation network for 3D object reconstruction from a single image,'' in Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR), Honolulu, HI, USA, Jul. 2017, pp. 2463--2471.
+
+\end{thebibliography}
+
+\end{document}

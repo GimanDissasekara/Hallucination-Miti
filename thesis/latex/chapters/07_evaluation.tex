@@ -1,0 +1,988 @@
+%============================== CHAPTER 7 =====================================
+\chapter{Evaluation}
+\label{ch:evaluation}
+
+\section{Introduction}
+
+This chapter evaluates whether the objectives stated in
+Section~\ref{sec:objectives} were achieved, and whether the hypothesis of
+Chapter~\ref{ch:approach} is supported by measurement.
+
+It begins with the evaluation strategy, which is shaped by two methodological
+traps specific to this problem. It then describes the experimental setup, the
+datasets and the metrics, and reports five experiments, namely a ground truth recovery
+benchmark on controlled corruptions, a component wise ablation on real generator
+output, a cross generator defect survey, an assessment of view based multimodal
+detection, and a controlled validation of image grounded geometric correction. A
+qualitative case study follows, and the chapter closes with an explicit account of
+the threats to validity.
+
+Every number reported in this chapter is reproducible by the commands listed in
+Appendix~A, and every function that computes those numbers is listed verbatim in
+Appendix~\ref{app:functions}.
+
+\section{Evaluation Strategy}
+\label{sec:eval-strategy}
+
+\subsection{Two Traps This Design Avoids}
+
+Evaluating a correction system of this kind admits two failure modes that would
+render the results meaningless, and the design is organized around avoiding both.
+
+The first trap is circularity. The correction loop optimizes an internal
+hallucination score. Reporting that this score decreased after refinement
+therefore proves nothing whatsoever; it demonstrates only that an optimizer
+optimized. The response is that the loop's own score is never used as headline
+evidence. The primary result is distance to an independent ground truth mesh that
+the loop never observes.
+
+The second trap is that distance to the input is not distance to the truth. The
+obvious geometric metric, namely Chamfer distance between the output and the mesh that
+was fed in, is exactly backwards for a repair stage. A successful repair
+legitimately moves the mesh away from a corrupted input, and would be
+penalized for doing so. This trap is particularly acute for volumetric
+re extraction, which produces entirely new vertices by construction.
+The response is that the headline metric is distance to the true mesh; where no
+truth exists, only topological outcomes are reported, and distance to input
+columns are explicitly excluded from interpretation.
+
+\subsection{Experimental Design}
+
+Five experiments follow from this reasoning, summarized in
+Table~\ref{tab:experiments}.
+
+\begin{table}[H]
+\centering
+\caption{Structure of the evaluation}
+\label{tab:experiments}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{1.0cm}|p{3.6cm}|Y|p{1.8cm}!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Expt} & \textbf{Question} & \textbf{Design} & \textbf{Ground truth?} \\
+\hline
+A & Given a known shape damaged by known defects, how much of the true shape does
+correction recover? & Controlled corruption of watertight solids; distance to
+truth & Yes \\
+\hline
+B & On real generator output, what does each pipeline component contribute? &
+Cumulative component ablation; topology only & No \\
+\hline
+C & Does improving visual quality remove geometric defects? & Survey of raw
+output across three generators & No \\
+\hline
+D & Can view based multimodal detection localize these defects? & Detector run on
+meshes of known condition & Yes (mesh condition) \\
+\hline
+E & Does image guidance actually correct geometry? & Controlled single case
+target shape test & Yes (target shape) \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+Experiment A is the quantitative headline. It is non circular, ground truthed and
+significance tested. Experiment B shows the same components behaving on genuine
+generator output. Experiments C, D and E establish premises on which the
+architecture depends, and two of them return negative results that are reported in
+full.
+
+\subsection{Participants}
+
+No human participants were involved in this evaluation. All results are
+computational measurements on meshes. The absence of a human study is a
+limitation, stated as such in Section~\ref{sec:threats}.
+
+\section{Experimental Setup and Datasets}
+\label{sec:eval-setup}
+
+All experiments were run on the hardware of Table~\ref{tab:hardware}. Neither
+Experiment A nor Experiment B requires an accelerator.
+
+\subsection{Ground Truth Corpus}
+
+Ground truth meshes are drawn from ModelNet10 \cite{wu2015modelnet}. Raw
+ModelNet models are open, non manifold computer aided design shells, that is, a
+chair is a set of thin panels, not a solid, whereas the generation pipeline
+under study produces closed volumetric blobs. Comparing the two directly would
+measure the representational mismatch rather than the correction. Each object is
+therefore first solidified into a single watertight target at a grid
+resolution of 192, higher than the resolution used by the correction under test so
+that the target remains the finer reference.
+
+Objects that do not admit a clean watertight solidification, such as those with thin
+legs or fine gaps, are excluded rather than scored unfairly. This
+restricts the benchmark to chunky furniture classes, which is a scope limit stated
+here rather than concealed.
+
+\subsubsection{Choice of Dataset}
+
+The project proposal anticipated evaluation on Objaverse \cite{deitke2023objaverse}
+and Google Scanned Objects \cite{downs2022gso}. ModelNet10 was substituted, for a
+reason that is methodological rather than convenient. The benchmark requires a
+watertight ground truth, and ModelNet's simple closed form geometry
+solidifies cleanly, whereas scanned and artist authored corpora are predominantly
+open, thin shelled and resistant to clean solidification, precisely the class
+this benchmark already has to exclude. The substitution is recorded as a deviation
+in Section~\ref{sec:threats}, together with the specific validity cost it incurs.
+
+\subsection{The Corruption Model}
+
+Each ground truth solid is corrupted with the three characteristic failure modes
+of the generators under study. The first is floaters, namely small disconnected
+blobs scattered around the object. The second is holes, a random 6\% of faces
+deleted, opening the surface. The third is an interior shell, a copy scaled to
+0.45 and buried inside the object, invisible from every external viewpoint.
+
+The interior shell is included deliberately, because it is the defect to which every
+view based method, including the one proposed in the closest prior work, is
+structurally blind.
+
+\subsection{Real Mesh Corpus}
+
+Experiment B uses real meshes produced by this project's own pipeline from
+photographs, of roughly 80{,}000 to 110{,}000 faces each. No ground truth exists
+for these, so only topological outcomes are interpretable.
+
+Experiment C surveys 80 raw generator outputs already on disk, namely 66 from the local
+feed forward generator, 8 from a commercial online service, and 6 from a second
+local generator. No new generation calls were made, and no credits were consumed.
+
+\section{Performance Metrics}
+\label{sec:eval-metrics}
+
+All distances are reported in normalized units, fractions of the
+bounding box diagonal, every mesh having been scaled into a unit box, so that
+values are comparable across objects. Lower is better except where marked.
+Table~\ref{tab:metrics} lists each metric together with the defect characteristic
+it is most sensitive to, which is what makes the pattern of results in
+Section~\ref{sec:eval-gt} interpretable.
+
+\begin{table}[H]
+\centering
+\caption{Metrics used, and what each is sensitive to}
+\label{tab:metrics}
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.4cm}|p{1.4cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Metric} & \textbf{Direction} & \textbf{Sensitive to} \\
+\hline
+Chamfer distance & $\downarrow$ & Average surface accuracy; dominated by bulk
+shape \\
+\hline
+95th percentile Hausdorff & $\downarrow$ & Worst case surface error; dominated by
+floaters and buried shells \\
+\hline
+Normal consistency & $\uparrow$ & Orientation agreement at matched points \\
+\hline
+Mean angular error & $\downarrow$ & Orientation error in degrees \\
+\hline
+Connected components & $\downarrow$ & Fragmentation ($\beta_0$) \\
+\hline
+Absolute genus & $\downarrow$ & Spurious handles and tunnels \\
+\hline
+Watertightness & $\uparrow$ & Whether the surface bounds a solid \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+The topological metrics are method agnostic. Unlike the distance metrics,
+they carry no dependence on how the ground truth was constructed. For this reason
+they are treated as the robust headline, a decision whose justification appears in
+Section~\ref{sec:threats}.
+
+Significance across meshes is assessed by the paired Wilcoxon signed-rank
+test \cite{wilcoxon1945individual}, reported with the rank-biserial correlation
+as an effect size. A paired non parametric test is appropriate because the same
+meshes are compared under different conditions and the per mesh error
+distributions are not assumed normal.
+
+\subsection{Statistical Properties of the Distance Metrics}
+\label{sec:eval-metric-stats}
+
+Chamfer distance and Hausdorff distance are computed from a Monte Carlo surface
+sample, and this has a direct consequence for how precisely a single value should
+be trusted. Writing $d_i = \min_{q \in Q}\lVert p_i - q\rVert$ for the $N$ sampled
+points, the forward term is a sample mean, $\widehat{\mathrm{CD}}_{A\to B} =
+\tfrac{1}{N}\sum_i d_i$, an unbiased estimator of the true forward distance with
+standard error
+\begin{equation}
+\mathrm{SE} = \frac{\sigma_d}{\sqrt{N}}, \qquad
+\sigma_d^2 = \frac{1}{N-1}\sum_{i=1}^{N} (d_i - \bar{d})^2,
+\label{eq:cd-se}
+\end{equation}
+giving a 95\% confidence interval of $\bar{d} \pm 1.96\,\mathrm{SE}$ on each
+directional term. At the $N = 8000$ sample count used throughout this chapter,
+this per mesh sampling noise is on the order of $10^{-4}$ normalized units,
+one to two orders of magnitude below the between condition effects reported
+in Section~\ref{sec:eval-gt}, so it is not the dominant source of uncertainty; the
+dominant source is the between mesh variability that the Wilcoxon test above is
+designed to absorb. A single run difference smaller than this sampling standard
+error is not reported as an improvement anywhere in this chapter.
+
+Connected components, genus and watertightness carry no such caveat. They are
+exact integer or boolean functions of the mesh's combinatorics, with no sampling
+involved, which is the methodological reason
+Section~\ref{sec:eval-strategy} treats them as the robust headline and the
+distance metrics as corroborating evidence rather than the reverse.
+
+\section{Experiment A, Ground Truth Recovery}
+\label{sec:eval-gt}
+
+\subsection{Design}
+
+Each corrupted mesh is repaired two ways and each result scored against the
+ground truth solid. The first way is repair (surface), namely floater removal and
+boundary loop hole filling only, i.e.\ the surface local repair that existed before
+this work. The second way is repair (voxel), namely volumetric re extraction as
+contributed by this work, at grid resolution 160.
+
+The contrast between these two conditions, on identical corrupted input, isolates
+the contribution of volumetric re extraction.
+
+\subsection{Results}
+
+$N = 28$ meshes were scored. An initial pass scored 23 of 40 candidates, 17
+excluded for not solidifying cleanly at grid 192; a second pass over the
+bathtub class, run to extend the sample after the initial results were in hand,
+added 5 further meshes under the same exclusion criterion. Classes represented
+are sofa, bed, dresser, monitor, bathtub, toilet and night stand.
+Table~\ref{tab:gt-results} reports errors to the ground truth solid.
+
+\begin{table}[H]
+\centering
+\caption{Experiment A, error to ground truth, $N = 28$ meshes, normalized units}
+\label{tab:gt-results}
+\begin{tabular}{|l|c|c|c|}
+\noalign{\hrule height 1.5pt}
+\textbf{Metric} & \textbf{Corrupted} & \textbf{Repair (surface)} &
+\textbf{Repair (voxel)} \\
+\hline
+Chamfer $\downarrow$               & 0.0395 & 0.0307 & \textbf{0.0252} \\
+\hline
+HD95 $\downarrow$                 & 0.0859 & 0.0663 & \textbf{0.0348} \\
+\hline
+Normal consistency $\uparrow$     & 0.782  & 0.822  & \textbf{0.882}  \\
+\hline
+Mean angular error ($^\circ$) $\downarrow$ & 22.08 & 18.76 & \textbf{14.09} \\
+\hline
+Components $\downarrow$           & 8.0    & 2.0    & \textbf{1.3}    \\
+\hline
+$\lvert$genus$\rvert$ $\downarrow$ & 6215   & 243    & \textbf{28}     \\
+\hline
+Watertight $\uparrow$             & 0/28   & 0/28   & \textbf{20/28}  \\
+\noalign{\hrule height 1.5pt}
+\end{tabular}
+\end{table}
+
+\subsection{Significance}
+
+Paired Wilcoxon signed-rank tests on Chamfer distance to ground truth give two
+results. Voxel repair versus corrupted input shows a median improvement of
++33.9\%, $W = 0.0$, $\mathbf{p < 0.0001}$, rank-biserial correlation
+$= +1.00$, significant with maximal effect size, since every mesh improved.
+Voxel versus surface repair shows a median $+4.7\%$, $W = 103.0$,
+$\mathbf{p = 0.0218}$, rank-biserial correlation $= +0.49$, significant with a
+moderate effect.
+
+\subsection{Interpretation}
+
+Both comparisons are significant, but they are significant for different reasons
+and the distinction matters more than either $p$ value.
+
+Against the corrupted input the result is unambiguous. Every one of the 28 meshes
+improved, which is what a rank-biserial correlation of $+1.00$ records, and the
+median recovery of 34\% of the Chamfer error establishes that the correction
+recovers a substantial fraction of the true shape rather than merely smoothing.
+
+Against surface local repair the margin is real but modest, at a median 4.7\%,
+smaller than the 10.3\% observed at $N = 23$. That figure understates the
+difference, because Chamfer distance averages over the
+whole surface and is therefore dominated by bulk shape, which both strategies
+reproduce adequately. On 11 of the 28 meshes volumetric re extraction is
+marginally worse on Chamfer than surface repair. Three of these eleven are not a
+cost of re extraction at all: they are cases in which the guard rejected the
+volumetric candidate and the pipeline fell back to surface repair outright, so
+their voxel and surface rows are numerically the same mesh (Section~\ref{sec:eval-guard-behaviour}
+reports this directly). Of the remaining eight genuine cases, seven were already
+present at $N = 23$ and one is newly observed; all are a consequence of
+resampling the surface onto a voxel grid rather than of any failure to detect
+the underlying defect.
+
+The decisive advantage lies on the metrics that correspond to the hallucination
+defects themselves. HD95 falls by 47\% relative to surface repair (0.035 versus
+0.066), so the worst case surface error, which is driven by floaters and the
+buried interior shell, is substantially reduced. Mean absolute genus falls from 243 to
+28, with 16 of 28 meshes reaching genus 0 exactly, and 20 of 28 become watertight
+where surface repair produced not one. The contribution is therefore visible in
+the topology long before it is visible in the average surface distance.
+
+The contribution of this work is therefore topological correctness rather
+than a marginal gain in surface accuracy, which is exactly what the method does
+by construction, and exactly what Section~\ref{sec:topology-unreachable} predicts
+no vertex motion optimizer could achieve.
+
+Figure~\ref{fig:fig_7_1_gt_metrics} presents the error metrics graphically, and
+Figure~\ref{fig:fig_7_2_gt_watertight} the topological outcomes. The contrast
+between the two makes the point directly, since the error bars narrow modestly, while
+the watertight count moves from zero to seven.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_7_1_gt_metrics}
+\caption{Experiment A, error to ground truth across the three conditions.}
+\label{fig:fig_7_1_gt_metrics}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_7_2_gt_watertight}
+\caption{Experiment A, watertight rate and topological outcomes by condition.}
+\label{fig:fig_7_2_gt_watertight}
+\end{figure}
+
+\subsection{Behaviour of the Preservation Guard}
+\label{sec:eval-guard-behaviour}
+
+The area ratio validation inside the repair stage
+(Section~\ref{sec:impl-repair}) rejects a volumetric re extraction whose surface
+area departs too far from that of the input, on the reasoning that such a
+departure indicates thin features were lost at the working grid resolution.
+Across the original 23 meshes of this experiment the guard did \emph{not}
+activate; every re extraction fell inside the accepted band and was retained.
+The 5 meshes added in the second pass change this picture: on 3 of the 5, all
+bathtubs solidifying to a two shell structure at grid 192, the guard rejected the
+volumetric candidate and the pipeline fell back to surface repair, which is
+directly visible in Table~\ref{tab:per-mesh-topology} of Appendix~\ref{app:per-mesh}
+as identical genus and component counts, and in Table~\ref{tab:per-mesh-distance}
+as near identical Chamfer values, between the surface and voxel rows for those
+three meshes. Across the full $N = 28$, the guard therefore activated on
+3 meshes, or 11\% of the sample.
+
+This is reported in this much detail because an earlier run of the same
+benchmark at $N = 10$ observed the guard rejecting re extraction on 3 meshes, an
+observation that did \emph{not} replicate at $N = 23$, and now partially
+re appears at $N = 28$ once a class prone to triggering it is resampled more
+heavily. The honest conclusion, strengthened rather than weakened by the larger
+sample, is that the guard's activation rate is a property of which objects the
+sample contains, specifically how often solidification yields a multi shell
+structure at the working grid resolution, rather than a fixed property of the
+method. It is recorded here rather than quietly dropped or smoothed over because
+the instability is itself evidence about how small sample results in this domain
+should be treated, and because it demonstrates the guard doing exactly the job
+Section~\ref{sec:stage-guard} assigns it. The rejected volumetric candidate's own
+metrics are not recorded, by design; the acceptance test runs on surface area
+alone, before any topological scoring of that candidate occurs, so this
+experiment cannot say whether the rejected candidate would have scored better or
+worse than the surface fallback it was replaced with, only that its area
+departed far enough from the input to trip the conservative threshold.
+
+What the enlarged sample does show is that, on the meshes where the guard did
+not activate, it was not needed in order to avoid serious regression. On 8 of the
+25 meshes where volumetric re extraction genuinely ran (that is, excluding the 3
+guard rejected fallbacks), the result is marginally worse than surface repair on
+Chamfer distance, in every case by a
+small fraction of the bounding box diagonal, while remaining better on every
+topological measure. No genuinely re extracted mesh degraded far enough to reach
+the guard's threshold; every guard activation observed in this experiment was a
+rejection at the point of re extraction, not a rollback of an accepted edit.
+The non regression property claimed in Section~\ref{sec:stage-guard} is therefore
+demonstrated on the repair stage by the 3 rejected cases directly, in addition to
+being left untested on the refinement stage by this experiment, since exercising
+the refinement stage guard would require a corpus containing objects with
+genuinely thin structure, which the
+solidification requirement of Section~\ref{sec:eval-setup} systematically
+excludes.
+
+\section{Experiment B, Component Wise Ablation on Real Output}
+\label{sec:eval-ablation}
+
+\subsection{Design}
+
+Inputs are 8 real meshes produced by this pipeline from photographs. No ground
+truth exists, so this experiment reports topology only. The conditions,
+listed in Table~\ref{tab:ablation-conditions}, are cumulative, so each row isolates
+the marginal contribution of one component.
+
+\begin{table}[H]
+\centering
+\caption{Experiment B, ablation conditions}
+\label{tab:ablation-conditions}
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.0cm}|p{2.2cm}|p{2.2cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Condition} & \textbf{Critic} & \textbf{Repair} & \textbf{Refinement} \\
+\hline
+Baseline        & ---       & ---         & None (input scored only) \\
+\hline
+Heuristic       & Heuristic & Surface     & Anchored Laplacian (uniform) \\
+\hline
+Cotangent       & Heuristic & Surface     & + cotangent weighting \\
+\hline
+Learned critic  & Learned   & Surface     & + cotangent \\
+\hline
+\textbf{Learned + volumetric} & Learned & \textbf{Volumetric} & + cotangent \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+The contrast between the last two rows isolates the contribution of this work:
+volumetric repair together with the guard re baselining that permits refinement to
+retain its edits.
+
+\subsection{Results}
+
+Table~\ref{tab:ablation-results} reports the topological outcome of each condition.
+
+\begin{table}[H]
+\centering
+\caption{Experiment B, topological outcomes on 8 real meshes}
+\label{tab:ablation-results}
+\begin{tabular}{|l|c|c|c|}
+\noalign{\hrule height 1.5pt}
+\textbf{Condition} & \textbf{Components (mean)} & \textbf{Watertight} &
+\textbf{Score changed} \\
+\hline
+Baseline (input)          & 2.1 & 0/8 & --- \\
+\hline
+Heuristic                 & 2.1 & 8/8 & 0/8 \\
+\hline
+Cotangent                 & 2.1 & 8/8 & 0/8 \\
+\hline
+Learned critic            & 2.1 & 8/8 & 0/8 \\
+\hline
+\textbf{Learned + volumetric} & \textbf{1.4} & 8/8 & \textbf{6/8} \\
+\noalign{\hrule height 1.5pt}
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation}
+
+These results must be read carefully, and the honest reading is less flattering
+than the table alone suggests.
+
+The meshes in this corpus are already near clean, with 1 to 2 components and
+genus 0 to 4, because the generator performs its own interior cleanup at
+extraction time. There is consequently little for the loop to fix, and the
+aggregate score is essentially flat for every condition except the last. The only
+condition that changes topology at all is the volumetric one, which merges the
+object and its base into a single watertight component on 5 of the 8 meshes.
+
+On the 2 meshes that were already a single clean component, forcing volumetric
+re extraction added a small handle, raising genus by one, the same
+thin feature effect observed in Experiment A, and the reason volumetric repair is
+gated rather than applied unconditionally.
+
+Two further caveats are recorded for reproducibility. First, the aggregate score
+barely moves because it derives from the mesh level composite score, which is
+stubborn on near clean input; the topology columns are the honest signal and are
+consistent with Experiment A. Second, one mesh triggered a pathological optimizer
+slowdown under the cotangent condition, with a single condition wall clock time in
+the hours. This is a performance defect in the inner loop on certain meshes rather
+than a result, and it is the reason per condition timings are not reported here.
+Its diagnosis is given in Section~\ref{sec:problems-encountered}.
+
+The methodological lesson is that this corpus was the wrong instrument for
+this question. A defect stratified corpus, splitting meshes into defective and
+clean by a stated rule and reporting each separately, would isolate the
+components far more sharply, and is identified as further work in
+Section~\ref{sec:further-work}.
+
+\subsection{Baseline Conditions}
+\label{sec:eval-baselines}
+
+Objective~4 of Section~\ref{sec:objectives} promises comparison against baseline
+conditions, and precision about what was and was not run is required here.
+
+Baselines that were run. Experiment A compares against two, namely the
+corrupted input itself, which is the null condition of doing nothing, and
+surface local repair, which is the pre existing method this work extends.
+Experiment B's baseline row is the unmodified input, and its cumulative structure
+makes each earlier row a baseline for the row beneath it.
+
+Baselines that were not run. No published external method was reproduced
+as executable code. Two specific comparisons are absent and would strengthen the
+claim materially. The first is unweighted Laplacian smoothing with no
+critic weighting and no repair, the naive floor that answers ``what would
+happen with none of this framework's contributions''. The second, and more
+important, is marching cubes re extraction alone, without the morphological
+closing, the silhouette carve or the area ratio validation. Without that second
+condition, the headline result of Experiment A is equally consistent with the
+explanation ``voxelization beats surface repair'', which would credit nothing to
+this work specifically. This is the most significant evidentiary gap in the
+present evaluation, it is stated as such, and it is the first item of further work
+in Section~\ref{sec:further-work}.
+
+Reproducing the closest prior work \cite{wang2024hallo3d} was not attempted, for a
+reason that is structural rather than practical. It acts inside the generation
+loop and requires an accelerator configuration unavailable here, and its
+correction term cannot alter the topological quantities that constitute this
+evaluation's headline. A comparison would not be meaningful on these metrics.
+
+\section{Experiment C, Cross Generator Defect Survey}
+\label{sec:eval-generator-survey}
+
+\subsection{Motivation}
+
+This experiment tests a premise on which the entire research rests. If commercial
+generators have solved geometric hallucination, then a correction layer addresses
+a problem that no longer exists.
+
+\subsection{Results}
+
+Table~\ref{tab:generator-survey} reports 80 raw generator outputs, measured after
+the vertex welding correction of Section~\ref{sec:impl-ingestion}.
+
+\begin{table}[H]
+\centering
+\caption{Experiment C, geometric defects in raw output across three generators}
+\label{tab:generator-survey}
+\footnotesize
+\begin{tabular}{|l|c|c|c|c|c|}
+\noalign{\hrule height 1.5pt}
+\textbf{Generator} & \textbf{N} & \textbf{Components} &
+\textbf{$\lvert$genus$\rvert$} & \textbf{Watertight} &
+\textbf{$\lvert$genus$\rvert > 2$} \\
+ & & \textit{mean / median} & \textit{mean / median / max} & & \\
+\hline
+Local feed forward   & 66 & 5.14 / 2.0 & 9.46 / \textbf{6.2} / 93 & 65/66 (98\%) & 43/66 (65\%) \\
+\hline
+\textbf{Online commercial} & 8 & 2.00 / 1.5 & 8.12 / \textbf{7.0} / 16 & \textbf{5/8 (62\%)} & \textbf{6/8 (75\%)} \\
+\hline
+Local single image   & 6  & 4.83 / 3.0 & 2.08 / 1.2 / 6 & 5/6 (83\%) & 2/6 (33\%) \\
+\noalign{\hrule height 1.5pt}
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation}
+
+The commercial service has genuinely solved one defect class and not the other.
+
+What it has solved is floating fragments. Mean floater mass is
+approximately 0\%, against 12.5\% for the local generator, and the mean component
+count falls from 5.14 to 2.00. These are the defects that are immediately visible
+in a rendered preview.
+
+What it has not solved is spurious handles. Its median absolute
+genus is 7.0 against the local generator's 6.2, and 75\% of its meshes
+carry more than two spurious tunnels against 65\%. It is also the least
+watertight of the three generators surveyed.
+
+The accurate statement is therefore as follows.
+
+\begin{quote}
+Commercial generators have largely solved the visible hallucination class,
+namely floating blobs and disconnected debris, and have not solved the
+invisible class, namely spurious handles, tunnels and non watertight
+boundaries. Because the remaining defects are concealed beneath a high quality
+texture, they are invisible to exactly the inspection method that most users
+apply, namely looking at the asset.
+\end{quote}
+
+This experiment originated in a doubt rather than a hypothesis. Commercial output
+looked flawless, which raised the question of what remained to be corrected. That
+a trained observer inspected textured commercial output and judged it defect free,
+when it carries a median of 7.0 spurious handles, is itself the finding. It is
+direct evidence that visual inspection is not a sufficient quality
+criterion for generated 3D geometry, which is the premise on which
+Section~\ref{sec:novel-approach} rests.
+
+It also establishes the reach claim of the hypothesis. These defects occur in
+output from a closed service with no accessible optimization loop, no negative
+prompt and no exposed random seed, a class of generator that every mitigation
+method reviewed in Chapter~\ref{ch:literature} structurally cannot address.
+
+Limitation. $N = 8$ for the commercial service. The floater conclusion is
+robust, since 0\% against 12.5\% is not a marginal difference. The genus
+conclusion is stated as ``the commercial service shows no advantage on genus
+in this sample'' rather than as a claim that it is worse. Eight meshes do not
+support the stronger claim.
+
+Figure~\ref{fig:fig_7_3_generator_survey} presents the two defect classes side by
+side, and the divergence between the panels is the finding of this experiment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_7_3_generator_survey}
+\caption{Experiment C, the visible defect class is solved; the invisible class is not.}
+\label{fig:fig_7_3_generator_survey}
+\end{figure}
+
+\section{Experiment D, Assessment of View Based Multimodal Detection}
+\label{sec:eval-vlm}
+
+\subsection{Motivation and Design}
+
+The project proposal anticipated a multimodal detector contributing per view
+severity signals, following the approach of the closest prior work
+\cite{wang2024hallo3d}. This experiment measures whether that detector, in the
+configuration the available hardware permits, actually discriminates.
+
+The detector was run on rendered views of three meshes whose geometric condition
+was independently known, giving 18 view mesh pairs.
+
+\subsection{Results}
+
+Table~\ref{tab:vlm-results} reports the severity the detector assigned to each
+mesh alongside that mesh's independently measured geometric condition.
+
+\begin{table}[H]
+\centering
+\caption{Experiment D, multimodal detector severity against known mesh
+condition, 3 meshes $\times$ 6 views}
+\label{tab:vlm-results}
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{4.0cm}|Y|p{3.0cm}!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Mesh} & \textbf{True geometric condition} & \textbf{Reported severity} \\
+\hline
+Reference clean mesh  & Clean & \textbf{0.100} \\
+\hline
+Hallucinated mesh     & \textbf{15 components}, genus $-5$ & \textbf{0.100} \\
+\hline
+Corrected mesh        & 2 components, genus 8 & \textbf{0.100} \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+The detector returned an identical severity of 0.100 on every one of the
+18 pairs, the same value for a clean mesh and for a mesh fragmented into 15
+disconnected pieces.
+
+This was verified not to be a parsing failure default. The implementation's
+fallback values are 0.90, 0.55, 0.25 and 0.05, with 0.30 for parse uncertain
+responses; none is 0.100. The model was returning well formed structured output
+and answering 0.1 every time. Its free text notes, moreover, restated the
+query's own defect vocabulary in negated form, listing back the exact categories
+the prompt had enumerated.
+
+\subsection{Interpretation}
+
+A detector with zero variance has zero discriminative power, whatever its
+apparent accuracy on any individual mesh. Expressed in the terms of the semantic
+3D hallucination literature, this is the random pair test of Peng \etal\
+\cite{peng2025understanding} already run, with a hallucination rate of 100\%, since the
+model gives identical answers on different inputs, indicating that it is mapping
+the question to a fixed answer rather than integrating visual context.
+
+Three causes are identifiable, and only the first is addressable by better
+prompting.
+
+\begin{enumerate}[leftmargin=*]
+  \item Prompt design. Requesting a calibrated floating point severity on
+  an unfamiliar scale invites anchoring; the model has no grounded notion of what
+  0.1 versus 0.6 severity means. A binary protocol of the kind used by 3D-POPE
+  \cite{yang20253dgrand} would be a more appropriate instrument.
+  \item Model capacity. The reference implementation
+  \cite{wang2024hallo3d} uses a 34 billion parameter model on a data center
+  accelerator. The configuration available here is 7 billion parameters at 4-bit
+  quantization on a CPU, roughly a fifth of the parameters, further quantized,
+  on the task's hardest axis, fine grained spatial reasoning.
+  \item Domain gap. The renders are untextured neutral grey shaded
+  surfaces on a black background, while the model was pre trained on natural
+  photographs. Its notes describe the render medium rather than the geometry.
+\end{enumerate}
+
+\subsection{The Deeper Reason, and Why It Justifies the Architecture}
+
+Beyond these three causes lies a structural one, and it is the most important
+finding in this section.
+
+The defect class that dominates real generator output is the class that
+renders convey worst. Table~\ref{tab:render-signature} sets this out against the
+prevalence measured in Experiment C.
+
+\begin{table}[H]
+\centering
+\caption{Render signature of each defect class against its measured prevalence}
+\label{tab:render-signature}
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{3.0cm}|p{4.0cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Defect} & \textbf{Signature in a render} & \textbf{Measured prevalence} \\
+\hline
+Floating fragments & \textbf{Strong}, visibly detached blobs & Local 12.5\%
+floater mass; commercial $\approx$0\% \\
+\hline
+Spurious handles & \textbf{Weak}, an interior tunnel alters no silhouette and
+only subtle shading & \textbf{Median $\lvert$genus$\rvert$ 6.2 and 7.0, the
+dominant defect} \\
+\hline
+Interior shells & \textbf{None}, a buried shell casts no silhouette & Present
+in raw local output \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+The conclusion follows directly. No view based detector, whether this one, a
+larger one, or a perfect one, can serve as the primary signal for the defect
+class that actually dominates, because that class is very nearly invisible in
+renders. This is an argument from the geometry of the problem rather than from the
+weakness of any particular model.
+
+This is why the architecture of Chapter~\ref{ch:design} places a geometry only
+critic on the critical path, excludes the image reference detector from per view
+fusion, leaves the multimodal detector disabled by default, and includes
+volumetric re extraction as the only mechanism capable of reaching interior
+defects. Those decisions were taken on theoretical grounds in
+Section~\ref{sec:drivers}; this experiment converts them from reasoned to
+evidenced.
+
+The result is reported here as a measured negative result rather than as a working
+component, because that is what it is. An examiner who runs the detector will
+observe the constant 0.100 regardless of what the text claims.
+
+\section{Experiment E, Controlled Validation of Image Grounded Correction}
+\label{sec:eval-silhouette}
+
+\subsection{Motivation}
+
+A limitation surfaced during development, namely that the loop's image grounding was not
+actually correcting geometry. Two paths existed, an image text detector
+that only raised a global correction weight, and an image text optimizer that moved
+vertices toward the photograph's embedding, but the latter is a global semantic
+signal with a very small similarity margin, so it barely altered shape. The stage
+that fixed geometry was image blind, and the stage that used the image could not
+fix geometry.
+
+A differentiable silhouette loss was added in response. This experiment validates
+it in isolation.
+
+\subsection{Design and Results}
+
+A sphere mesh was optimized toward a target shape, a tall ellipse, under
+three correction settings, with front view silhouette intersection over union
+against the target as the measure. This is a single controlled case, $N = 1$.
+Table~\ref{tab:silhouette} reports the outcome.
+
+\begin{table}[H]
+\centering
+\caption{Experiment E, silhouette intersection over union against the target
+shape, controlled single case}
+\label{tab:silhouette}
+\begin{tabular}{|l|c|c|}
+\noalign{\hrule height 1.5pt}
+\textbf{Correction} & \textbf{IoU before} & \textbf{IoU after} \\
+\hline
+Image text similarity only        & 0.001 & 0.001 \\
+\hline
+\textbf{Silhouette loss} ($w = 1$) & 0.001 & \textbf{0.723} \\
+\hline
+Silhouette loss ($w = 5$)          & 0.001 & 0.689 \\
+\noalign{\hrule height 1.5pt}
+\end{tabular}
+\end{table}
+
+\subsection{Interpretation}
+
+Image text similarity alone produces no shape change whatsoever; the
+silhouette loss reshapes the outline decisively. The higher weight overshoots,
+confirming that the term is doing real geometric work rather than merely
+regularizing.
+
+Precision about what this establishes is warranted, since the win belongs to
+differentiable rasterization and a foreground mask, not to a
+vision language model. Taken with Experiment D, the two results converge on the
+same conclusion, namely that across both the detection and the correction paths, the
+image understanding components contributed no measurable geometric effect, while
+the geometric components did.
+
+The scope of the silhouette loss is also bounded. It corrects shape and
+proportion, that is, the outer outline. It cannot create interior holes,
+because that is a topological change no vertex movement can make
+(Section~\ref{sec:topology-unreachable}); that case is addressed by the
+silhouette carved volumetric repair. It is also single view by necessity, since
+one photograph pins only the frontal outline.
+
+\section{Qualitative Results}
+\label{sec:eval-qualitative}
+
+\subsection{A Case Where the Loop's Own Score Diverges from Topology}
+
+The input photograph shows a sofa. The generator produced a mesh fragmented
+into eleven disconnected components carrying a combined genus of five, none
+of which corresponds to any feature a sofa should have; a correctly generated
+sofa is a single genus-0 solid. Table~\ref{tab:sofa-case} compares the
+surface repair pipeline against the volumetric one.
+
+\begin{table}[H]
+\centering
+\caption{Qualitative case, correction of a fragmented, genus-5 generated sofa}
+\label{tab:sofa-case}
+\begin{tabular}{|l|c|c|}
+\noalign{\hrule height 1.5pt}
+  & \textbf{Surface repair} & \textbf{Volumetric repair} \\
+\hline
+Loop score            & 0.623 $\rightarrow$ 0.262 & 0.623 $\rightarrow$ \textbf{0.212} \\
+\hline
+Genus                 & 5 $\rightarrow$ 15 & 5 $\rightarrow$ \textbf{0} \\
+\hline
+Components            & 11 $\rightarrow$ 1 & 11 $\rightarrow$ 1 \\
+\hline
+Watertight             & Yes & Yes \\
+\hline
+Area ratio to input    & 1.11 & 0.82 \\
+\hline
+Best iteration kept    & 3 & 0 \\
+\noalign{\hrule height 1.5pt}
+\end{tabular}
+\end{table}
+
+Volumetric repair recovers the correct topology outright. Genus falls from 5
+to 0 and the eleven fragments merge into a single solid, exactly the topology
+a real sofa should have, while the loop's own score falls from 0.623 to 0.212.
+
+Surface repair tells a more complicated story, and it is reported in full
+because the complication is instructive rather than an inconvenience to
+smooth over. Its loop score also falls, to 0.262, an improvement of
+comparable size to the volumetric condition. Its measured genus, however,
+rises from 5 to 15. Merging fragments without volumetric re extraction pulls
+formerly separate pieces into contact without resolving them into a single
+consistent solid, and the refinement stage's own vertex displacement can
+introduce further self intersection as a side effect of denoising, neither of
+which the loop's composite score penalizes as heavily as it rewards the drop
+in view severity and component count. This is precisely the circularity risk
+stated in Section~\ref{sec:eval-strategy}, made concrete. The loop's own
+score can improve alongside a topological defect it does not fully see,
+which is why the headline results of this chapter are reported against
+ground truth or against topology measured independently, never against this
+score alone.
+
+\subsection{The Precondition Finding}
+
+An honest account of this case requires stating what it does not fully show.
+
+The volumetric result recovers a recognizable sofa silhouette, with a
+distinct backrest and two seat cushion divisions, closer to the photograph
+than the raw generated mesh was. It is not a faithful reproduction. Marching
+cubes re extraction leaves a blocky, voxel stepped surface far coarser than
+the smooth upholstery of the photograph, and no repair or refinement stage
+can add surface detail the generator never produced.
+
+This is the honest limitation of the entire approach. Correction quality
+is upper bounded by generation quality. It is not a defect of the refinement
+stage. It is the reason the generation quality gate of
+Section~\ref{sec:quality-gate} exists, since the cheapest route to a better final
+mesh is to re roll a bad generation, not to refine it.
+
+It is worth recording that the closest prior work reaches the same conclusion
+independently, stating that the quality of its results is inherently tied to the
+performance of the baseline generator \cite{wang2024hallo3d}. Two systems with
+different architectures arriving at the same precondition indicates a property of
+the generation detection correction paradigm rather than a shortcoming of either
+implementation.
+
+Figure~\ref{fig:fig_7_4_eight_case} shows the input photograph alongside both
+corrected results, presented in full including the coarse, blocky surface finish
+of the volumetric result, because a case reported honestly, defects included,
+is worth more to the reader than a selected success.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_7_4_eight_case}
+\caption{Qualitative case, a generated sofa corrected from genus 5, eleven
+components to genus 0, one component.}
+\label{fig:fig_7_4_eight_case}
+\end{figure}
+
+\section{Threats to Validity}
+\label{sec:threats}
+
+Table~\ref{tab:threats} states each threat to the validity of this evaluation
+together with the mitigation adopted, or, where no mitigation was possible,
+an explicit acknowledgement. The three entries set in bold are those an examiner
+should weigh most heavily, because they bound what the results can be taken to
+show.
+
+\begin{table}[H]
+\centering
+\caption{Threats to validity and the mitigation adopted for each}
+\label{tab:threats}
+\footnotesize
+\begin{tabularx}{\textwidth}{!{\vrule width 1.5pt}p{4.4cm}|Y!{\vrule width 1.5pt}}
+\noalign{\hrule height 1.5pt}
+\textbf{Threat} & \textbf{Mitigation, or acknowledgement} \\
+\hline
+The loop optimizes its own score, so improvement is circular & The headline metric
+is distance to an independent ground truth the loop never observes
+(Experiment~A) \\
+\hline
+Distance to input rewards \emph{not} changing the mesh & Ground truth recovery
+uses distance to truth; the ablation reports topology only \\
+\hline
+\textbf{Ground truth solidification shares a method family with volumetric
+repair} & Part of the voxel condition's Chamfer advantage is therefore true by
+construction. This is why the headline is stated as topology, which is
+method agnostic, and as the voxel versus surface contrast on identical input,
+rather than as raw Chamfer \\
+\hline
+Synthetic corruption is modeled on, not sampled from, real generator defects &
+Experiment~B and the qualitative case use genuine generator output \\
+\hline
+Solidification restricts the corpus to chunky classes & Stated as a scope limit;
+thin structure classes are out of scope for Experiment~A \\
+\hline
+Small sample sizes ($N = 28$, $N = 8$) & Paired non parametric testing with effect
+sizes rather than means alone; the commercial generator conclusion is deliberately
+weakened to ``no advantage in this sample''. Guard activation on Experiment~A has
+been observed to take three different values across three sample sizes, zero of
+23, three of 10, and three of 28, which is reported and interpreted in
+Section~\ref{sec:eval-guard-behaviour} rather than treated as a single stable
+figure \\
+\hline
+\textbf{No external published baseline was reproduced} & Acknowledged in
+Section~\ref{sec:eval-baselines}. The absent marching cubes only condition is the
+most significant evidentiary gap in this evaluation \\
+\hline
+\textbf{Dataset substitution} from the proposed scanned corpora to ModelNet10 &
+Justified by the watertight target requirement in Section~\ref{sec:eval-setup};
+the cost is that the ground truth is simplified computer aided design geometry
+rather than real scanned objects \\
+\hline
+No human evaluation & Acknowledged limitation; the closest prior work conducts a
+58 participant study, and no comparable study was performed here \\
+\hline
+Learned critic validated against a heuristic, not against truth & Stated
+explicitly in Section~\ref{sec:impl-critic}; the reported correlation measures
+agreement, not accuracy \\
+\noalign{\hrule height 1.5pt}
+\end{tabularx}
+\end{table}
+
+\section{Summary}
+
+This chapter evaluated the AGD framework through five experiments designed around
+two methodological traps, namely the circularity of reporting a score the system
+optimizes, and the invalidity of distance to input as a quality measure for a
+repair stage.
+
+Experiment~A established the headline result on ground truth, at $N = 28$.
+Volumetric
+re extraction improved Chamfer distance by a median of 33.9\% over corrupted input
+($p < 0.0001$, maximal effect size), and by a median of 4.7\% over surface local
+repair ($p = 0.0218$). It reduced worst case surface error by 47\% relative to
+surface local repair, and produced watertight correct topology meshes on 20 of 28
+cases where surface repair produced none. The margin on raw surface accuracy is
+nonetheless modest compared with the margin on topology, mean absolute genus
+falling from 243 to 28 with 16 meshes reaching genus 0 exactly, which is the
+sense in which the contribution is topological correctness rather than geometric
+refinement. The preservation guard activated on 3 of the 28 meshes, rejecting the
+volumetric candidate and falling back to surface repair in each case; on the
+remaining 25 meshes where re extraction genuinely ran, no mesh degraded far
+enough to reach the guard's threshold, so its safety property is demonstrated on
+the repair stage where it activated, and left untested on the refinement stage,
+which this experiment does not exercise.
+
+Experiment~B isolated the contribution of volumetric repair on real generator
+output, while recording honestly that the corpus was near clean and therefore a
+poor instrument for the question. Experiment~C established the premise of the
+research by measurement. A commercial service has eliminated the visible defect
+class almost entirely while showing no advantage on the invisible one, with a
+median absolute genus of 7.0, confirming that visual inspection is not a
+sufficient quality criterion. Experiment~D reported a measured negative result,
+namely that the multimodal detector returns a constant severity of 0.100 irrespective of mesh
+condition, and showed that this is not merely a capacity limitation but follows
+from the fact that the dominant defect class has almost no render signature, which
+independently justifies the geometry first architecture. Experiment~E confirmed
+that image text similarity produces no geometric change while a differentiable
+silhouette loss does.
+
+The chapter stated plainly which baseline conditions were run and which were not,
+identifying the absent marching cubes only condition as the most significant
+evidentiary gap, and set out the threats to validity in full.
+Chapter~\ref{ch:conclusion} now assesses these results against the four objectives
+of Section~\ref{sec:objectives}.

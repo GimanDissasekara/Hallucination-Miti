@@ -1,0 +1,49 @@
+\babel@toc {english}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Hardware used for all work reported in this thesis}}{5}{table.caption.8}%
+\contentsline {table}{\numberline {1.2}{\ignorespaces Resource constraints and the design decisions they forced}}{6}{table.caption.9}%
+\contentsline {table}{\numberline {1.3}{\ignorespaces Software stack and the role of each component in the AGD pipeline}}{7}{table.caption.10}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparative analysis of existing generative and mitigation methods}}{15}{table.caption.12}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Mechanism level comparison between Hallo3D and the proposed AGD framework}}{16}{table.caption.13}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Expected topological invariants for a well formed solid object, and the hallucination class that each deviation signals}}{22}{table.caption.14}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Discriminator penalty components and their weights}}{31}{table.caption.16}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Inputs to the AGD framework}}{37}{table.caption.17}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Outputs of the AGD framework}}{38}{table.caption.18}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Technologies employed in the AGD framework}}{43}{table.caption.20}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Mapping from research gap components to workflow stages}}{45}{table.caption.21}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Architectural decisions, their drivers, and the rejected alternatives}}{49}{table.caption.23}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Module responsibilities within the correction and analysis layers}}{52}{table.caption.25}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Substitution points and their isolation properties}}{54}{table.caption.27}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Implementation adaptations forced by the available hardware}}{59}{table.caption.29}%
+\contentsline {table}{\numberline {6.2}{\ignorespaces Effect of unmerged texture seam vertices on observed connectivity}}{60}{table.caption.30}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {7.1}{\ignorespaces Structure of the evaluation}}{76}{table.caption.36}%
+\contentsline {table}{\numberline {7.2}{\ignorespaces Metrics used, and what each is sensitive to}}{78}{table.caption.38}%
+\contentsline {table}{\numberline {7.3}{\ignorespaces Experiment A, error to ground truth, $N = 28$ meshes, normalized units}}{80}{table.caption.39}%
+\contentsline {table}{\numberline {7.4}{\ignorespaces Experiment B, ablation conditions}}{84}{table.caption.42}%
+\contentsline {table}{\numberline {7.5}{\ignorespaces Experiment B, topological outcomes on 8 real meshes}}{84}{table.caption.43}%
+\contentsline {table}{\numberline {7.6}{\ignorespaces Experiment C, geometric defects in raw output across three generators}}{86}{table.caption.44}%
+\contentsline {table}{\numberline {7.7}{\ignorespaces Experiment D, multimodal detector severity against known mesh condition, 3 meshes $\times $ 6 views}}{88}{table.caption.46}%
+\contentsline {table}{\numberline {7.8}{\ignorespaces Render signature of each defect class against its measured prevalence}}{89}{table.caption.47}%
+\contentsline {table}{\numberline {7.9}{\ignorespaces Experiment E, silhouette intersection over union against the target shape, controlled single case}}{91}{table.caption.48}%
+\contentsline {table}{\numberline {7.10}{\ignorespaces Qualitative case, correction of a fragmented, genus-5 generated sofa}}{92}{table.caption.49}%
+\contentsline {table}{\numberline {7.11}{\ignorespaces Threats to validity and the mitigation adopted for each}}{94}{table.caption.51}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {8.1}{\ignorespaces Quantitative summary of achievements}}{97}{table.caption.52}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {C.1}{\ignorespaces Per mesh distance to the ground truth solid, normalized units}}{118}{table.C.1}%
+\contentsline {table}{\numberline {C.2}{\ignorespaces Per mesh surface normal agreement with the ground truth solid}}{118}{table.C.2}%
+\contentsline {table}{\numberline {C.3}{\ignorespaces Per mesh topological outcome}}{119}{table.C.3}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {D.1}{\ignorespaces Configuration defaults used throughout the evaluation}}{121}{table.caption.54}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {F.1}{\ignorespaces Project phases, schedule and outcome}}{124}{table.caption.55}%
+\contentsline {table}{\numberline {F.2}{\ignorespaces Identified risks, mitigations and outcomes}}{126}{table.caption.56}%

@@ -1,0 +1,236 @@
+% !! GENERATED FILE -- do not edit by hand. !!
+% Produced by scripts/gen_per_mesh_table.py from
+% docs/reports/eval/gt_recovery.csv
+
+Throughout Tables~\ref{tab:per-mesh-distance}--\ref{tab:per-mesh-topology} the four condition columns are \textbf{Corr.}, the corrupted input; \textbf{Surf.}, surface local repair; \textbf{MC}, marching cubes re extraction only, which is the ablated control; and \textbf{Full}, volumetric repair with the morphological closing, filtering and area ratio validation applied. Watertightness is reported as $1$ for closed and $0$ for open.
+
+{\scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+
+\begin{longtable}{|l|r|cccc|cccc|}
+\caption{Per mesh distance to the ground truth solid, normalized units}\label{tab:per-mesh-distance}\\
+\noalign{\hrule height 1.5pt}
+\textbf{Mesh} & \textbf{Faces} & \multicolumn{4}{c|}{\textbf{Chamfer $\downarrow$}} & \multicolumn{4}{c|}{\textbf{HD95 $\downarrow$}} \\
+\cline{3-10}
+ & & Corr. & Surf. & MC & Full & Corr. & Surf. & MC & Full \\
+\hline
+\endfirsthead
+\multicolumn{10}{l}{\footnotesize\textit{Table~\ref{tab:per-mesh-distance} continued from previous page}} \\
+\noalign{\hrule height 1.5pt}
+\textbf{Mesh} & \textbf{Faces} & \multicolumn{4}{c|}{\textbf{Chamfer $\downarrow$}} & \multicolumn{4}{c|}{\textbf{HD95 $\downarrow$}} \\
+\cline{3-10}
+ & & Corr. & Surf. & MC & Full & Corr. & Surf. & MC & Full \\
+\hline
+\endhead
+\noalign{\hrule height 1.5pt}
+\endlastfoot
+Bathtub 0107 & 181730 & 0.0399 & 0.0297 & 0.0334 & 0.0298 & 0.0967 & 0.0857 & 0.0858 & 0.0846 \\
+\hline
+Bathtub 0110 & 177172 & 0.0343 & 0.0280 & 0.0184 & 0.0273 & 0.0811 & 0.0460 & 0.0162 & 0.0507 \\
+\hline
+Bathtub 0111 & 95048 & 0.0354 & 0.0154 & 0.0160 & 0.0155 & 0.0361 & 0.0177 & 0.0142 & 0.0175 \\
+\hline
+Bathtub 0112 & 190360 & 0.0395 & 0.0328 & 0.0218 & 0.0331 & 0.0917 & 0.0848 & 0.0183 & 0.0811 \\
+\hline
+Bathtub 0114 & 210008 & 0.0316 & 0.0247 & 0.0291 & 0.0247 & 0.0660 & 0.0341 & 0.0462 & 0.0366 \\
+\hline
+Bathtub 0115 & 378408 & 0.0431 & 0.0399 & 0.0422 & 0.0424 & 0.0938 & 0.0778 & 0.0784 & 0.0732 \\
+\hline
+Bathtub 0118 & 202568 & 0.0387 & 0.0279 & 0.0336 & 0.0280 & 0.0843 & 0.0640 & 0.0631 & 0.0647 \\
+\hline
+Bathtub 0120 & 163036 & 0.0301 & 0.0254 & 0.0195 & 0.0198 & 0.0753 & 0.0435 & 0.0166 & 0.0170 \\
+\hline
+Bed 0516 & 253828 & 0.0338 & 0.0301 & 0.0335 & 0.0300 & 0.0720 & 0.0406 & 0.0472 & 0.0405 \\
+\hline
+Bed 0518 & 161766 & 0.0421 & 0.0234 & 0.0189 & 0.0195 & 0.0735 & 0.0428 & 0.0162 & 0.0173 \\
+\hline
+Bed 0519 & 190056 & 0.0327 & 0.0252 & 0.0238 & 0.0234 & 0.0640 & 0.0307 & 0.0201 & 0.0199 \\
+\hline
+Dresser 0201 & 330032 & 0.0571 & 0.0534 & 0.0259 & 0.0257 & 0.1728 & 0.1727 & 0.0234 & 0.0238 \\
+\hline
+Dresser 0203 & 246124 & 0.0442 & 0.0435 & 0.0223 & 0.0223 & 0.1213 & 0.1203 & 0.0205 & 0.0205 \\
+\hline
+Dresser 0204 & 196920 & 0.0457 & 0.0347 & 0.0206 & 0.0206 & 0.1102 & 0.0908 & 0.0185 & 0.0181 \\
+\hline
+Dresser 0205 & 197044 & 0.0446 & 0.0398 & 0.0203 & 0.0202 & 0.1161 & 0.1108 & 0.0183 & 0.0182 \\
+\hline
+Monitor 0466 & 169788 & 0.0296 & 0.0181 & 0.0231 & 0.0225 & 0.0287 & 0.0191 & 0.0304 & 0.0305 \\
+\hline
+Monitor 0468 & 188672 & 0.0354 & 0.0217 & 0.0210 & 0.0215 & 0.0437 & 0.0255 & 0.0180 & 0.0255 \\
+\hline
+Monitor 0470 & 188224 & 0.0350 & 0.0233 & 0.0210 & 0.0209 & 0.0475 & 0.0370 & 0.0184 & 0.0186 \\
+\hline
+Night stand 0202 & 314632 & 0.0607 & 0.0572 & 0.0236 & 0.0239 & 0.1942 & 0.1844 & 0.0224 & 0.0222 \\
+\hline
+Night stand 0204 & 329276 & 0.0432 & 0.0380 & 0.0265 & 0.0270 & 0.1232 & 0.0718 & 0.0241 & 0.0255 \\
+\hline
+Sofa 0681 & 320040 & 0.0353 & 0.0318 & 0.0339 & 0.0347 & 0.0548 & 0.0451 & 0.0596 & 0.0601 \\
+\hline
+Sofa 0682 & 213832 & 0.0421 & 0.0249 & 0.0283 & 0.0279 & 0.0662 & 0.0394 & 0.0491 & 0.0495 \\
+\hline
+Sofa 0683 & 177188 & 0.0433 & 0.0279 & 0.0207 & 0.0209 & 0.0849 & 0.0720 & 0.0177 & 0.0180 \\
+\hline
+Sofa 0685 & 117812 & 0.0422 & 0.0207 & 0.0169 & 0.0170 & 0.0842 & 0.0290 & 0.0149 & 0.0152 \\
+\hline
+Toilet 0346 & 274822 & 0.0325 & 0.0236 & 0.0286 & 0.0298 & 0.0454 & 0.0335 & 0.0413 & 0.0457 \\
+\hline
+Toilet 0347 & 233012 & 0.0505 & 0.0426 & 0.0227 & 0.0227 & 0.1691 & 0.1535 & 0.0198 & 0.0197 \\
+\hline
+Toilet 0348 & 244016 & 0.0304 & 0.0282 & 0.0247 & 0.0251 & 0.0536 & 0.0431 & 0.0234 & 0.0242 \\
+\hline
+Toilet 0349 & 277616 & 0.0316 & 0.0270 & 0.0279 & 0.0286 & 0.0548 & 0.0404 & 0.0326 & 0.0349 \\
+\hline
+\end{longtable}
+
+\begin{longtable}{|l|r|cccc|cccc|}
+\caption{Per mesh surface normal agreement with the ground truth solid}\label{tab:per-mesh-normals}\\
+\noalign{\hrule height 1.5pt}
+\textbf{Mesh} & \textbf{Faces} & \multicolumn{4}{c|}{\textbf{Normal consistency $\uparrow$}} & \multicolumn{4}{c|}{\textbf{Mean angular error ($^\circ$) $\downarrow$}} \\
+\cline{3-10}
+ & & Corr. & Surf. & MC & Full & Corr. & Surf. & MC & Full \\
+\hline
+\endfirsthead
+\multicolumn{10}{l}{\footnotesize\textit{Table~\ref{tab:per-mesh-normals} continued from previous page}} \\
+\noalign{\hrule height 1.5pt}
+\textbf{Mesh} & \textbf{Faces} & \multicolumn{4}{c|}{\textbf{Normal consistency $\uparrow$}} & \multicolumn{4}{c|}{\textbf{Mean angular error ($^\circ$) $\downarrow$}} \\
+\cline{3-10}
+ & & Corr. & Surf. & MC & Full & Corr. & Surf. & MC & Full \\
+\hline
+\endhead
+\noalign{\hrule height 1.5pt}
+\endlastfoot
+Bathtub 0107 & 181730 & 0.636 & 0.672 & 0.639 & 0.664 & 37.7 & 34.5 & 41.2 & 34.0 \\
+\hline
+Bathtub 0110 & 177172 & 0.689 & 0.724 & 0.890 & 0.734 & 29.3 & 27.1 & 13.6 & 27.2 \\
+\hline
+Bathtub 0111 & 95048 & 0.836 & 0.915 & 0.942 & 0.915 & 17.0 & 10.2 & 8.7 & 10.5 \\
+\hline
+Bathtub 0112 & 190360 & 0.754 & 0.801 & 0.946 & 0.775 & 23.8 & 20.6 & 7.2 & 21.0 \\
+\hline
+Bathtub 0114 & 210008 & 0.737 & 0.783 & 0.772 & 0.772 & 27.6 & 24.9 & 30.2 & 24.6 \\
+\hline
+Bathtub 0115 & 378408 & 0.734 & 0.755 & 0.748 & 0.783 & 27.1 & 23.3 & 25.0 & 21.8 \\
+\hline
+Bathtub 0118 & 202568 & 0.725 & 0.769 & 0.781 & 0.761 & 28.4 & 24.9 & 28.3 & 24.2 \\
+\hline
+Bathtub 0120 & 163036 & 0.860 & 0.903 & 0.958 & 0.968 & 14.3 & 11.2 & 7.3 & 6.5 \\
+\hline
+Bed 0516 & 253828 & 0.761 & 0.793 & 0.818 & 0.794 & 25.0 & 22.1 & 20.4 & 22.0 \\
+\hline
+Bed 0518 & 161766 & 0.783 & 0.850 & 0.905 & 0.940 & 23.1 & 18.9 & 15.8 & 11.5 \\
+\hline
+Bed 0519 & 190056 & 0.874 & 0.911 & 0.923 & 0.934 & 12.2 & 9.0 & 8.1 & 7.9 \\
+\hline
+Dresser 0201 & 330032 & 0.876 & 0.904 & 0.959 & 0.968 & 12.5 & 10.0 & 6.2 & 5.1 \\
+\hline
+Dresser 0203 & 246124 & 0.855 & 0.884 & 0.961 & 0.971 & 14.6 & 12.2 & 5.8 & 5.1 \\
+\hline
+Dresser 0204 & 196920 & 0.862 & 0.908 & 0.970 & 0.978 & 13.6 & 9.3 & 4.7 & 4.0 \\
+\hline
+Dresser 0205 & 197044 & 0.875 & 0.914 & 0.970 & 0.977 & 12.8 & 9.9 & 4.3 & 3.6 \\
+\hline
+Monitor 0466 & 169788 & 0.689 & 0.728 & 0.808 & 0.867 & 30.6 & 26.7 & 22.5 & 17.8 \\
+\hline
+Monitor 0468 & 188672 & 0.851 & 0.899 & 0.906 & 0.888 & 19.0 & 14.5 & 15.4 & 15.1 \\
+\hline
+Monitor 0470 & 188224 & 0.837 & 0.885 & 0.914 & 0.946 & 17.1 & 14.2 & 14.0 & 10.2 \\
+\hline
+Night stand 0202 & 314632 & 0.906 & 0.926 & 0.973 & 0.979 & 10.2 & 7.9 & 4.3 & 4.0 \\
+\hline
+Night stand 0204 & 329276 & 0.838 & 0.865 & 0.939 & 0.962 & 16.0 & 14.9 & 7.3 & 6.3 \\
+\hline
+Sofa 0681 & 320040 & 0.742 & 0.768 & 0.872 & 0.876 & 24.7 & 22.9 & 14.2 & 14.0 \\
+\hline
+Sofa 0682 & 213832 & 0.740 & 0.788 & 0.876 & 0.910 & 26.4 & 22.2 & 16.0 & 13.0 \\
+\hline
+Sofa 0683 & 177188 & 0.810 & 0.866 & 0.952 & 0.965 & 18.7 & 14.8 & 9.0 & 6.9 \\
+\hline
+Sofa 0685 & 117812 & 0.789 & 0.853 & 0.942 & 0.966 & 21.3 & 14.6 & 9.2 & 7.2 \\
+\hline
+Toilet 0346 & 274822 & 0.433 & 0.436 & -0.527 & 0.587 & 53.6 & 52.4 & 134.0 & 40.4 \\
+\hline
+Toilet 0347 & 233012 & 0.869 & 0.910 & 0.959 & 0.971 & 13.2 & 9.8 & 7.3 & 5.7 \\
+\hline
+Toilet 0348 & 244016 & 0.780 & 0.821 & 0.911 & 0.934 & 22.9 & 19.2 & 12.7 & 10.2 \\
+\hline
+Toilet 0349 & 277616 & 0.757 & 0.782 & 0.863 & 0.908 & 25.8 & 23.2 & 20.2 & 14.7 \\
+\hline
+\end{longtable}
+
+\begin{longtable}{|l|r|cccc|cccc|cccc|}
+\caption{Per mesh topological outcome}\label{tab:per-mesh-topology}\\
+\noalign{\hrule height 1.5pt}
+\textbf{Mesh} & \textbf{Faces} & \multicolumn{4}{c|}{\textbf{Components $\downarrow$}} & \multicolumn{4}{c|}{\textbf{$\lvert$genus$\rvert$ $\downarrow$}} & \multicolumn{4}{c|}{\textbf{Watertight $\uparrow$}} \\
+\cline{3-14}
+ & & Corr. & Surf. & MC & Full & Corr. & Surf. & MC & Full & Corr. & Surf. & MC & Full \\
+\hline
+\endfirsthead
+\multicolumn{14}{l}{\footnotesize\textit{Table~\ref{tab:per-mesh-topology} continued from previous page}} \\
+\noalign{\hrule height 1.5pt}
+\textbf{Mesh} & \textbf{Faces} & \multicolumn{4}{c|}{\textbf{Components $\downarrow$}} & \multicolumn{4}{c|}{\textbf{$\lvert$genus$\rvert$ $\downarrow$}} & \multicolumn{4}{c|}{\textbf{Watertight $\uparrow$}} \\
+\cline{3-14}
+ & & Corr. & Surf. & MC & Full & Corr. & Surf. & MC & Full & Corr. & Surf. & MC & Full \\
+\hline
+\endhead
+\noalign{\hrule height 1.5pt}
+\endlastfoot
+Bathtub 0107 & 181730 & 8 & 2 & 1 & 2 & 5112 & 222.5 & 6 & 222.5 & 0 & 0 & 1 & 0 \\
+\hline
+Bathtub 0110 & 177172 & 8 & 2 & 1 & 2 & 4832 & 67.5 & 0 & 67.5 & 0 & 0 & 1 & 0 \\
+\hline
+Bathtub 0111 & 95048 & 8 & 2 & 1 & 2 & 2579 & 34.5 & 0 & 34.5 & 0 & 0 & 1 & 0 \\
+\hline
+Bathtub 0112 & 190360 & 8 & 2 & 1 & 2 & 5215 & 70 & 1 & 70 & 0 & 0 & 1 & 0 \\
+\hline
+Bathtub 0114 & 210008 & 9 & 2 & 1 & 2 & 5709 & 82 & 6 & 82 & 0 & 0 & 1 & 0 \\
+\hline
+Bathtub 0115 & 378408 & 8 & 2 & 1 & 1 & 10332 & 144 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Bathtub 0118 & 202568 & 8 & 2 & 1 & 2 & 5541 & 78 & 0 & 78 & 0 & 0 & 1 & 0 \\
+\hline
+Bathtub 0120 & 163036 & 8 & 2 & 1 & 1 & 4426.5 & 67 & 1 & 1 & 0 & 0 & 1 & 1 \\
+\hline
+Bed 0516 & 253828 & 8 & 2 & 1 & 2 & 6918.5 & 120 & 5 & 120 & 0 & 0 & 1 & 0 \\
+\hline
+Bed 0518 & 161766 & 8 & 2 & 1 & 1 & 4513 & 198.5 & 1 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Bed 0519 & 190056 & 8 & 2 & 1 & 1 & 5167 & 79 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Dresser 0201 & 330032 & 8 & 2 & 1 & 1 & 9002.5 & 114.5 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Dresser 0203 & 246124 & 8 & 2 & 1 & 1 & 6721 & 85.5 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Dresser 0204 & 196920 & 8 & 2 & 1 & 1 & 5385.5 & 70.5 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Dresser 0205 & 197044 & 8 & 2 & 1 & 1 & 5389.5 & 67.5 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Monitor 0466 & 169788 & 8 & 2 & 1 & 1 & 4656.5 & 100.5 & 14 & 6 & 0 & 0 & 1 & 1 \\
+\hline
+Monitor 0468 & 188672 & 8 & 2 & 1 & 2 & 5150 & 72.5 & 0 & 72.5 & 0 & 0 & 1 & 0 \\
+\hline
+Monitor 0470 & 188224 & 8 & 2 & 1 & 1 & 5130.5 & 71.5 & 3 & 2 & 0 & 0 & 1 & 1 \\
+\hline
+Night stand 0202 & 314632 & 8 & 2 & 1 & 1 & 8569 & 115.5 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Night stand 0204 & 329276 & 8 & 2 & 1 & 1 & 8965.5 & 119 & 1 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Sofa 0681 & 320040 & 8 & 2 & 1 & 1 & 8699 & 110.5 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Sofa 0682 & 213832 & 8 & 2 & 1 & 1 & 5842.5 & 75.5 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Sofa 0683 & 177188 & 8 & 2 & 1 & 1 & 4822.5 & 61 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Sofa 0685 & 117812 & 8 & 2 & 1 & 1 & 3199 & 49 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Toilet 0346 & 274822 & 8 & 2 & 1 & 1 & 11627.5 & 4212 & 74.5 & 31 & 0 & 0 & 0 & 1 \\
+\hline
+Toilet 0347 & 233012 & 8 & 2 & 1 & 1 & 6358 & 88 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Toilet 0348 & 244016 & 8 & 2 & 1 & 1 & 6624.5 & 99.5 & 0 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+Toilet 0349 & 277616 & 8 & 2 & 1 & 1 & 7543 & 114.5 & 1 & 0 & 0 & 0 & 1 & 1 \\
+\hline
+\end{longtable}
+
+}
